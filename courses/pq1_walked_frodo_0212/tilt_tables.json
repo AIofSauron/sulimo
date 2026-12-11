@@ -1,0 +1,452 @@
+{
+    "what":  "se3 course table, heading planned per camera tilt (tools/traj/make_tilt_tables.py); PROVISIONAL: the simulator\u0027s dynamics are extrapolated at speed and are refitted from real fast flights",
+    "trajectory":  {
+                       "keyframes":  "tools/traj/keyframes.py --approach-m 9t=3.5 --half-loop-m 4.0",
+                       "gen_traj_args":  [
+                                             "--drag",
+                                             "0.243",
+                                             "0.243",
+                                             "0.0"
+                                         ],
+                       "yaw_se3_args":  [
+                                            "--objective",
+                                            "find"
+                                        ],
+                       "plant":  null,
+                       "duration_s":  65.81,
+                       "length_m":  293.05914400936877,
+                       "course":  {
+                                      "name":  "pq1_walked_frodo_0212",
+                                      "map":  "courses/pq1_walked_frodo_0212/course_map.json",
+                                      "map_sha256":  "26cdeccab596baf898002ebbc7336caf4094046e7cbeaebe3baa7fa5b41eefc7",
+                                      "knots":  "courses/pq1_walked_frodo_0212/knots.json",
+                                      "knots_sha256":  "83b307a64ae613856d1f4522ec5d569ccd471cf534c047c6fe6419854ed707e2"
+                                  }
+                   },
+    "step_deg":  5,
+    "pattern":  "courses/pq1_walked_frodo_0212/traj_pq1_walked_frodo_0212_yaw_tilt%02d.csv",
+    "aliases":  {
+                    "courses/pq1_walked_frodo_0212/traj_pq1_walked_frodo_0212_yaw_tilt00_lap60.csv":  0,
+                    "courses/pq1_walked_frodo_0212/traj_pq1_walked_frodo_0212_yaw_tilt25_race16.csv":  25,
+                    "courses/pq1_walked_frodo_0212/traj_pq1_walked_frodo_0212_yaw_tilt25_splits12.csv":  25,
+                    "courses/pq1_walked_frodo_0212/traj_pq1_walked_frodo_0212_yaw_tilt25_hyb15.csv":  25,
+                    "courses/pq1_walked_frodo_0212/traj_pq1_walked_frodo_0212_yaw_tilt25_hyb12_safe.csv":  25,
+                    "courses/pq1_walked_frodo_0212/traj_pq1_walked_frodo_0212_yaw_tilt25_race15.csv":  25
+                },
+    "tables":  {
+                   "0":  {
+                             "file":  "traj_pq1_walked_frodo_0212_yaw_tilt00.csv",
+                             "sha256":  "abdf324d95e715a2cc79cba6b2c8912bef15d4c3ce3ab4f087a282898f85400b",
+                             "coverage":  {
+                                              "tilt_deg":  0.0,
+                                              "window_s":  40.349999999999845,
+                                              "in_view_s":  0.0,
+                                              "window_m":  176.3670094900721,
+                                              "in_view_m":  0.0,
+                                              "course_s":  65.81,
+                                              "course_m":  293.05914400936877,
+                                              "share_time":  0.0,
+                                              "share_dist":  0.0,
+                                              "centre_share_time":  0.2664188351920709,
+                                              "centre_share_dist":  0.2617877046836461,
+                                              "gaps":  {
+                                                           "last_pass_s":  64.46,
+                                                           "gsc":  {
+                                                                       "worst_s":  0.57,
+                                                                       "over_025_s":  2
+                                                                   },
+                                                           "v3":  {
+                                                                      "worst_s":  0.5,
+                                                                      "over_025_s":  3
+                                                                  }
+                                                       }
+                                          }
+                         },
+                   "25":  {
+                              "file":  "traj_pq1_walked_frodo_0212_yaw_tilt25.csv",
+                              "sha256":  "fbf4e676d653ab9ab79c93e5771c8fb09a0fe4cb66d7254321d61f8308879984",
+                              "coverage":  {
+                                               "tilt_deg":  25.0,
+                                               "window_s":  40.349999999999845,
+                                               "in_view_s":  3.049999999999997,
+                                               "window_m":  176.3670094900721,
+                                               "in_view_m":  12.013330724922197,
+                                               "course_s":  65.81,
+                                               "course_m":  293.05914400936877,
+                                               "share_time":  0.07558859975216875,
+                                               "share_dist":  0.06811552092228701,
+                                               "centre_share_time":  0.7472118959107908,
+                                               "centre_share_dist":  0.715713167894923,
+                                               "gaps":  {
+                                                            "last_pass_s":  64.46,
+                                                            "gsc":  {
+                                                                        "worst_s":  1.47,
+                                                                        "over_025_s":  6
+                                                                    },
+                                                            "v3":  {
+                                                                       "worst_s":  1.33,
+                                                                       "over_025_s":  3
+                                                                   }
+                                                        }
+                                           }
+                          }
+               },
+    "paced":  {
+                  "traj_pq1_walked_frodo_0212_yaw_tilt00_lap60.csv":  {
+                                                                          "tilt_deg":  0,
+                                                                          "sha256":  "5e37e1f37836b9768572019ef15ece48f7ff929a45baffce0d3ac910a7014c6a",
+                                                                          "trajectory":  {
+                                                                                             "keyframes":  "tools/traj/keyframes.py --approach-m 9t=3.5 --half-loop-m 4.0",
+                                                                                             "gen_traj_args":  [
+                                                                                                                   "--drag",
+                                                                                                                   "0.243",
+                                                                                                                   "0.243",
+                                                                                                                   "0.0",
+                                                                                                                   "--v-max",
+                                                                                                                   "4.5"
+                                                                                                               ],
+                                                                                             "yaw_se3_args":  [
+                                                                                                                  "--objective",
+                                                                                                                  "find"
+                                                                                                              ],
+                                                                                             "plant":  null,
+                                                                                             "duration_s":  113.79,
+                                                                                             "length_m":  293.0591440073224,
+                                                                                             "course":  {
+                                                                                                            "name":  "pq1_walked_frodo_0212",
+                                                                                                            "map":  "courses/pq1_walked_frodo_0212/course_map.json",
+                                                                                                            "map_sha256":  "26cdeccab596baf898002ebbc7336caf4094046e7cbeaebe3baa7fa5b41eefc7",
+                                                                                                            "knots":  "courses/pq1_walked_frodo_0212/knots.json",
+                                                                                                            "knots_sha256":  "83b307a64ae613856d1f4522ec5d569ccd471cf534c047c6fe6419854ed707e2"
+                                                                                                        }
+                                                                                         },
+                                                                          "coverage":  {
+                                                                                           "tilt_deg":  0.0,
+                                                                                           "window_s":  69.74999999999818,
+                                                                                           "in_view_s":  0.35,
+                                                                                           "window_m":  176.53224234588336,
+                                                                                           "in_view_m":  0.9767335884118257,
+                                                                                           "course_s":  113.79,
+                                                                                           "course_m":  293.0591440073224,
+                                                                                           "share_time":  0.005017921146953536,
+                                                                                           "share_dist":  0.005532890623448214,
+                                                                                           "centre_share_time":  0.22724014336918286,
+                                                                                           "centre_share_dist":  0.21691378611203418,
+                                                                                           "gaps":  {
+                                                                                                        "last_pass_s":  111.46,
+                                                                                                        "gsc":  {
+                                                                                                                    "worst_s":  0.03,
+                                                                                                                    "over_025_s":  0
+                                                                                                                },
+                                                                                                        "v3":  {
+                                                                                                                   "worst_s":  0.03,
+                                                                                                                   "over_025_s":  0
+                                                                                                               }
+                                                                                                    }
+                                                                                       },
+                                                                          "made_with":  "python3 tools/traj/make_tilt_tables.py --course pq1_walked_frodo_0212 --drag 0.243 0.243 0.0 --tilts 0:0:5 --paced lap60 --gen-args \"--v-max 4.5\""
+                                                                      },
+                  "traj_pq1_walked_frodo_0212_yaw_tilt25_race16.csv":  {
+                                                                           "tilt_deg":  25,
+                                                                           "sha256":  "3d09a9a280aeba1e07a1e425c4e51894111a89ac6608f3c82e283182e1fbd305",
+                                                                           "trajectory":  {
+                                                                                              "keyframes":  "tools/traj/keyframes.py --pass-m 0.0 --apex-cut-m 0.0 --half-loop-m 4.5 --gate6-north --runout-gate 2 --runout-gate 3 --stop-past-m 4.0",
+                                                                                              "gen_traj_args":  [
+                                                                                                                    "--drag",
+                                                                                                                    "0.243",
+                                                                                                                    "0.243",
+                                                                                                                    "0.0",
+                                                                                                                    "--per-seg",
+                                                                                                                    "--seg-iters",
+                                                                                                                    "60",
+                                                                                                                    "--tilt-deg",
+                                                                                                                    "62",
+                                                                                                                    "--c-max-g",
+                                                                                                                    "2.0",
+                                                                                                                    "--c-min-g",
+                                                                                                                    "0.30",
+                                                                                                                    "--rate",
+                                                                                                                    "7.0",
+                                                                                                                    "--v-max",
+                                                                                                                    "16.5",
+                                                                                                                    "--margin",
+                                                                                                                    "0.10"
+                                                                                                                ],
+                                                                                              "yaw_se3_args":  [
+                                                                                                                   "--objective",
+                                                                                                                   "find",
+                                                                                                                   "--rate-dps",
+                                                                                                                   "220",
+                                                                                                                   "--accel-dps2",
+                                                                                                                   "700",
+                                                                                                                   "--drone",
+                                                                                                                   "gimli"
+                                                                                                               ],
+                                                                                              "plant":  null,
+                                                                                              "duration_s":  35.67,
+                                                                                              "length_m":  283.85932938731384,
+                                                                                              "course":  {
+                                                                                                             "name":  "pq1_walked_frodo_0212",
+                                                                                                             "map":  "courses/pq1_walked_frodo_0212/course_map.json",
+                                                                                                             "map_sha256":  "26cdeccab596baf898002ebbc7336caf4094046e7cbeaebe3baa7fa5b41eefc7",
+                                                                                                             "knots":  "courses/pq1_walked_frodo_0212/knots.json",
+                                                                                                             "knots_sha256":  "83b307a64ae613856d1f4522ec5d569ccd471cf534c047c6fe6419854ed707e2"
+                                                                                                         }
+                                                                                          },
+                                                                           "coverage":  {
+                                                                                            "tilt_deg":  25.0,
+                                                                                            "window_s":  21.40000000000017,
+                                                                                            "in_view_s":  0.05,
+                                                                                            "window_m":  163.85498330046482,
+                                                                                            "in_view_m":  0.6170245110895802,
+                                                                                            "course_s":  35.67,
+                                                                                            "course_m":  283.85932938731384,
+                                                                                            "share_time":  0.0023364485981308227,
+                                                                                            "share_dist":  0.0037656743704775064,
+                                                                                            "centre_share_time":  0.5070093457943894,
+                                                                                            "centre_share_dist":  0.4830765607073654,
+                                                                                            "gaps":  {
+                                                                                                         "last_pass_s":  34.06,
+                                                                                                         "gsc":  {
+                                                                                                                     "worst_s":  0.53,
+                                                                                                                     "over_025_s":  3
+                                                                                                                 },
+                                                                                                         "v3":  {
+                                                                                                                    "worst_s":  0.53,
+                                                                                                                    "over_025_s":  4
+                                                                                                                }
+                                                                                                     }
+                                                                                        },
+                                                                           "made_with":  "python3 tools/traj/make_tilt_tables.py --course pq1_walked_frodo_0212 --drag 0.243 0.243 0.0 --tilts 25:25:5 --paced race16 --gen-args \"--per-seg --seg-iters 60 --tilt-deg 62 --c-max-g 2.0 --c-min-g 0.30 --rate 7.0 --v-max 16.5 --margin 0.10\" --kf-args \"--pass-m 0.0 --apex-cut-m 0.0 --half-loop-m 4.5 --gate6-north --runout-gate 2 --runout-gate 3 --stop-past-m 4.0\" --yaw-args \"--objective find --rate-dps 220 --accel-dps2 700 --drone gimli\""
+                                                                       },
+                  "traj_pq1_walked_frodo_0212_yaw_tilt25_splits12.csv":  {
+                                                                             "file":  "traj_pq1_walked_frodo_0212_yaw_tilt25_splits12.csv",
+                                                                             "sha256":  "fe42c3257a9e51acc2b7b5f1f71449602d00618343ddd54e1bd0ecf831a4d17c",
+                                                                             "tilt_deg":  25,
+                                                                             "trajectory":  {
+                                                                                                "keyframes":  "tools/traj/keyframes.py --split-s-g6 --split-s-9t --pass-m 0.0 --apex-cut-m 0.15 --runout-gate 2 --runout-gate 3 --stop-past-m 4.0",
+                                                                                                "gen_traj_args":  [
+                                                                                                                      "--c-max-g",
+                                                                                                                      "2.65",
+                                                                                                                      "--c-min-g",
+                                                                                                                      "0.25",
+                                                                                                                      "--drag",
+                                                                                                                      "0.18",
+                                                                                                                      "0.20",
+                                                                                                                      "0.0",
+                                                                                                                      "--drag-kq",
+                                                                                                                      "0.0075",
+                                                                                                                      "--allow-inverted",
+                                                                                                                      "--per-seg"
+                                                                                                                  ],
+                                                                                                "yaw_se3_args":  [
+                                                                                                                     "--objective",
+                                                                                                                     "find",
+                                                                                                                     "--find-rule",
+                                                                                                                     "gsc",
+                                                                                                                     "--launch-hold-s",
+                                                                                                                     "0.4",
+                                                                                                                     "--drag-kq",
+                                                                                                                     "0.0075"
+                                                                                                                 ],
+                                                                                                "duration_s":  28.39,
+                                                                                                "length_m":  270.1,
+                                                                                                "course":  {
+                                                                                                               "name":  "pq1_walked_frodo_0212",
+                                                                                                               "map":  "courses/pq1_walked_frodo_0212/course_map.json",
+                                                                                                               "map_sha256":  "26cdeccab596baf898002ebbc7336caf4094046e7cbeaebe3baa7fa5b41eefc7",
+                                                                                                               "knots":  "courses/pq1_walked_frodo_0212/knots.json",
+                                                                                                               "knots_sha256":  "83b307a64ae613856d1f4522ec5d569ccd471cf534c047c6fe6419854ed707e2"
+                                                                                                           }
+                                                                                            },
+                                                                             "coverage":  {
+                                                                                              "tilt_deg":  25.0,
+                                                                                              "gaps":  {
+                                                                                                           "last_pass_s":  27.41,
+                                                                                                           "gsc":  {
+                                                                                                                       "worst_s":  1.07,
+                                                                                                                       "over_025_s":  10
+                                                                                                                   }
+                                                                                                       }
+                                                                                          }
+                                                                         },
+                  "traj_pq1_walked_frodo_0212_yaw_tilt25_hyb15.csv":  {
+                                                                          "file":  "traj_pq1_walked_frodo_0212_yaw_tilt25_hyb15.csv",
+                                                                          "sha256":  "7ba579759e57c6f34b1c324a9b183b982e4fab239b42ff2b663d34cbc834197a",
+                                                                          "tilt_deg":  25,
+                                                                          "trajectory":  {
+                                                                                             "keyframes":  "tools/traj/keyframes.py --pass-m 0.0 --apex-cut-m 0.0 --split-s-g6 --half-loop-m 4.5 --runout-gate 2 --runout-gate 3 --stop-past-m 4.0",
+                                                                                             "gen_traj_args":  [
+                                                                                                                   "--allow-inverted",
+                                                                                                                   "--per-seg",
+                                                                                                                   "--seg-iters",
+                                                                                                                   "90",
+                                                                                                                   "--c-min-g",
+                                                                                                                   "0.45",
+                                                                                                                   "--c-max-g",
+                                                                                                                   "2.15",
+                                                                                                                   "--rate",
+                                                                                                                   "8.5",
+                                                                                                                   "--v-max",
+                                                                                                                   "13.5",
+                                                                                                                   "--margin",
+                                                                                                                   "0.08",
+                                                                                                                   "--drag",
+                                                                                                                   "0.18",
+                                                                                                                   "0.20",
+                                                                                                                   "0.39",
+                                                                                                                   "--drag-kq",
+                                                                                                                   "0.0085"
+                                                                                                               ],
+                                                                                             "yaw_se3_args":  [
+                                                                                                                  "--objective",
+                                                                                                                  "find",
+                                                                                                                  "--find-rule",
+                                                                                                                  "gsc",
+                                                                                                                  "--rate-dps",
+                                                                                                                  "175",
+                                                                                                                  "--accel-dps2",
+                                                                                                                  "350",
+                                                                                                                  "--launch-hold-s",
+                                                                                                                  "0.4",
+                                                                                                                  "--drag",
+                                                                                                                  "0.18",
+                                                                                                                  "0.20",
+                                                                                                                  "0.39",
+                                                                                                                  "--drag-kq",
+                                                                                                                  "0.0085",
+                                                                                                                  "--drone",
+                                                                                                                  "gimli"
+                                                                                                              ],
+                                                                                             "duration_s":  34.7,
+                                                                                             "length_m":  281.5,
+                                                                                             "course":  {
+                                                                                                            "name":  "pq1_walked_frodo_0212",
+                                                                                                            "map":  "courses/pq1_walked_frodo_0212/course_map.json",
+                                                                                                            "map_sha256":  "26cdeccab596baf898002ebbc7336caf4094046e7cbeaebe3baa7fa5b41eefc7",
+                                                                                                            "knots":  "courses/pq1_walked_frodo_0212/knots.json",
+                                                                                                            "knots_sha256":  "83b307a64ae613856d1f4522ec5d569ccd471cf534c047c6fe6419854ed707e2"
+                                                                                                        }
+                                                                                         }
+                                                                      },
+                  "traj_pq1_walked_frodo_0212_yaw_tilt25_hyb12_safe.csv":  {
+                                                                               "file":  "traj_pq1_walked_frodo_0212_yaw_tilt25_hyb12_safe.csv",
+                                                                               "sha256":  "43c4042eaa0a990628810b1b75cf62815a41237be311f688eab5be4700ae436f",
+                                                                               "tilt_deg":  25,
+                                                                               "trajectory":  {
+                                                                                                  "keyframes":  "tools/traj/keyframes.py --pass-m 0.0 --apex-cut-m 0.10 --split-s-g6 --half-loop-m 4.5 --runout-gate 2 --runout-gate 3 --stop-past-m 4.0",
+                                                                                                  "gen_traj_args":  [
+                                                                                                                        "--allow-inverted",
+                                                                                                                        "--per-seg",
+                                                                                                                        "--seg-iters",
+                                                                                                                        "90",
+                                                                                                                        "--c-min-g",
+                                                                                                                        "0.40",
+                                                                                                                        "--c-max-g",
+                                                                                                                        "2.55",
+                                                                                                                        "--rate",
+                                                                                                                        "9.5",
+                                                                                                                        "--v-max",
+                                                                                                                        "16.5",
+                                                                                                                        "--margin",
+                                                                                                                        "0.07",
+                                                                                                                        "--drag",
+                                                                                                                        "0.18",
+                                                                                                                        "0.20",
+                                                                                                                        "0.39",
+                                                                                                                        "--drag-kq",
+                                                                                                                        "0.0085"
+                                                                                                                    ],
+                                                                                                  "yaw_se3_args":  [
+                                                                                                                       "--objective",
+                                                                                                                       "find",
+                                                                                                                       "--find-rule",
+                                                                                                                       "gsc",
+                                                                                                                       "--rate-dps",
+                                                                                                                       "200",
+                                                                                                                       "--accel-dps2",
+                                                                                                                       "420",
+                                                                                                                       "--launch-hold-s",
+                                                                                                                       "0.4",
+                                                                                                                       "--drag",
+                                                                                                                       "0.18",
+                                                                                                                       "0.20",
+                                                                                                                       "0.39",
+                                                                                                                       "--drag-kq",
+                                                                                                                       "0.0085",
+                                                                                                                       "--drone",
+                                                                                                                       "gimli"
+                                                                                                                   ],
+                                                                                                  "duration_s":  28.15,
+                                                                                                  "length_m":  278.4,
+                                                                                                  "course":  {
+                                                                                                                 "name":  "pq1_walked_frodo_0212",
+                                                                                                                 "map":  "courses/pq1_walked_frodo_0212/course_map.json",
+                                                                                                                 "map_sha256":  "26cdeccab596baf898002ebbc7336caf4094046e7cbeaebe3baa7fa5b41eefc7",
+                                                                                                                 "knots":  "courses/pq1_walked_frodo_0212/knots.json",
+                                                                                                                 "knots_sha256":  "83b307a64ae613856d1f4522ec5d569ccd471cf534c047c6fe6419854ed707e2"
+                                                                                                             }
+                                                                                              }
+                                                                           },
+                  "traj_pq1_walked_frodo_0212_yaw_tilt25_race15.csv":  {
+                                                                           "file":  "traj_pq1_walked_frodo_0212_yaw_tilt25_race15.csv",
+                                                                           "sha256":  "a78bb6b229e179f77c5fd1af7cf48969fe55788087db62ee68ad9bff0c8da9fc",
+                                                                           "tilt_deg":  25,
+                                                                           "trajectory":  {
+                                                                                              "keyframes":  "tools/traj/keyframes.py --pass-m 0.0 --apex-cut-m 0.0 --half-loop-m 4.5 --gate6-north --runout-gate 2 --runout-gate 3 --stop-past-m 4.0",
+                                                                                              "gen_traj_args":  [
+                                                                                                                    "--per-seg",
+                                                                                                                    "--seg-iters",
+                                                                                                                    "90",
+                                                                                                                    "--tilt-deg",
+                                                                                                                    "62",
+                                                                                                                    "--c-min-g",
+                                                                                                                    "0.65",
+                                                                                                                    "--c-max-g",
+                                                                                                                    "2.20",
+                                                                                                                    "--rate",
+                                                                                                                    "6.5",
+                                                                                                                    "--v-max",
+                                                                                                                    "15.0",
+                                                                                                                    "--margin",
+                                                                                                                    "0.10",
+                                                                                                                    "--drag",
+                                                                                                                    "0.18",
+                                                                                                                    "0.20",
+                                                                                                                    "0.39",
+                                                                                                                    "--drag-kq",
+                                                                                                                    "0.0085"
+                                                                                                                ],
+                                                                                              "yaw_se3_args":  [
+                                                                                                                   "--objective",
+                                                                                                                   "find",
+                                                                                                                   "--find-rule",
+                                                                                                                   "gsc",
+                                                                                                                   "--rate-dps",
+                                                                                                                   "175",
+                                                                                                                   "--accel-dps2",
+                                                                                                                   "350",
+                                                                                                                   "--launch-hold-s",
+                                                                                                                   "0.4",
+                                                                                                                   "--drag",
+                                                                                                                   "0.18",
+                                                                                                                   "0.20",
+                                                                                                                   "0.39",
+                                                                                                                   "--drag-kq",
+                                                                                                                   "0.0085",
+                                                                                                                   "--drone",
+                                                                                                                   "gimli"
+                                                                                                               ],
+                                                                                              "duration_s":  35.3,
+                                                                                              "length_m":  286.9,
+                                                                                              "course":  {
+                                                                                                             "name":  "pq1_walked_frodo_0212",
+                                                                                                             "map":  "courses/pq1_walked_frodo_0212/course_map.json",
+                                                                                                             "map_sha256":  "26cdeccab596baf898002ebbc7336caf4094046e7cbeaebe3baa7fa5b41eefc7",
+                                                                                                             "knots":  "courses/pq1_walked_frodo_0212/knots.json",
+                                                                                                             "knots_sha256":  "83b307a64ae613856d1f4522ec5d569ccd471cf534c047c6fe6419854ed707e2"
+                                                                                                         }
+                                                                                          }
+                                                                       }
+              }
+}

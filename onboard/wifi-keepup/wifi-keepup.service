@@ -1,0 +1,18 @@
+# /etc/systemd/system/wifi-keepup.service -- template unit; replace <board-user> and <wifi-profile> before installing.
+# Install (needs the board's sudo password):
+#   sed -e "s|<board-user>|$USER|g" -e "s|<wifi-profile>|YOUR_NM_PROFILE|g" ~/target/wifi-keepup/wifi-keepup.service | sudo tee /etc/systemd/system/wifi-keepup.service >/dev/null
+#   sudo systemctl daemon-reload && sudo systemctl enable --now wifi-keepup
+# Watch: journalctl -u wifi-keepup -f      Remove: sudo systemctl disable --now wifi-keepup
+[Unit]
+Description=Keep the board on Wi-Fi (<wifi-profile>): retry nmcli con up every 20 s while wlP1p1s0 has no address
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /home/<board-user>/target/wifi-keepup/wifi-keepup.sh <wifi-profile> wlP1p1s0
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

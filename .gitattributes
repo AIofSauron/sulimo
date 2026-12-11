@@ -1,0 +1,11 @@
+# This repo targets Linux (the Jetson and the flight client). Every text file is
+# LF in every checkout, whatever core.autocrlf says on the host.
+* text=auto eol=lf
+
+# Patch files carry their target file's line endings INSIDE the diff body.
+# Any eol normalisation rewrites those bytes and the patch stops applying,
+# so keep them exactly as authored.
+*.patch -text
+
+# The regression baseline (regression/baseline/*/*.csv.gz): compressed, never eol-converted.
+*.gz binary

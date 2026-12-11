@@ -1,0 +1,42 @@
+# runs/gazebo.yaml -- THE COURSE IN GAZEBO: the ROS 2 graph against the simulator (stage R3 of
+# docs/architecture/cpp-port-and-ros2.md). The simulator node flies the plant and plays the FC and
+# the pilot; Gazebo renders the map's gates from the plant's pose; the real detector measures them.
+#
+#   ros2 launch aigp_nodes gazebo.launch.py args:="--fake --profile gazebo --runs-dir /tmp/runs"
+#
+# The course law on the map fusion, as runs/course_0185.yaml flies it (0185's profile; runs/course.yaml is se3 since 2026-11-11),
+# with what a simulator changes:
+law: course
+fc_mode: angle
+override_mask: 15
+gate_source: camera
+gate_map: true
+gate_map_tau_c: 0
+camera: "on"
+fake_camera_real: true        # a real picture (Gazebo's) against the simulated FC
+gate_tap_width: 960           # the board's tap: the 1920 x 1080 picture halved (INTER_LINEAR), as flown
+camera_fps: 30                # the drone's camera rate; Gazebo renders it on the GPU (gazebo.launch.py gpu:=)
+camera_pitch: file            # no pad measurement: the simulated mount's tilt IS the file's (Gollum -2.2 deg)
+hover_alt: 1.35               # m over the pad: the openings' centre in the map
+# the drone is Gollum (gazebo.launch.py drone:=gollum): its hover throttle (0.215 at 23.2 V), its
+# 6S pack and its FC gains, which the simulator's quadcopter flies too (tools/ros2/plant/gollum.yaml)
+# the whole course (2026-10-03; to gate 2 until then): both laps, 23 gate passes, as course.yaml
+# flies it (course_gates 23, the default), with its 10 minutes. A quick run to gate 2 types
+#   args:="--fake --profile gazebo --course-stop-after-gate gate_1 --course-timeout-s 60 --max-flight-s 120 ..."
+course_stop_past_m: 2
+course_yaw: handoff
+course_timeout_s: 600
+max_flight_s: 600
+mask_check: dump
+min_free_gb: 0.0
+native: both                  # the C++ filter and the C++ detector: what the nodes are
+native_cuda: allow            # the CPU dense stage does where there is no CUDA device
+params:
+  DET_CALIB: 1                # the drone's calibrated camera (since 2026-10-09; 0, the ideal 640 x 360
+                              # pinhole, until then): Gollum's K, distortion, tilt and lever arm
+                              # (calibration/gollum/camera_intrinsics.json; the launch flies Gollum,
+                              # gazebo.launch.py drone:=gollum). Gazebo renders an undistorted pinhole
+                              # with 10 % more field (2230 x 1272) and the relay distorts it into the
+                              # real 1920 x 1080 picture with OpenCV's model (tools/ros2/sim_camera.py),
+                              # then halves it to the tap. DET_CALIB also turns on DET_EDGE_REFINE,
+                              # DET_PUBLISH_PARTIAL and DET_C2BLOOM, as on the drone

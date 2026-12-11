@@ -1,0 +1,18 @@
+{
+ "sha256": "80f0ac0cf9182721be57a47cf2854752933f7f20c0e3393ff0969c1be821f35a",
+ "label_pixel_convention": "pixel-centre",
+ "note": "ML main net, recommended since 2026-11-23 (Neel): light main net L0 (docs/architecture/light-mainnet-design.md), the deployed sim90_exposure_wide epoch 1 weights rewritten exactly (Focus stem as a 6x6 stride-2 conv, dense pose convs), NOT retrained, plus stage D (the DCC on the CPU, decode rtmo_dcc_cpu); same outputs as the deployed net within FP tolerance; pixel-centre labels",
+ "input_w": 640,
+ "input_h": 384,
+ "n_priors": 1200,
+ "resized_from": "sim90_exposure_wide_epoch_1_head_only.onnx",
+ "resized_from_sha256": "bd36088be7106f09cbca5c318efbfde2eccacab0389593f6c255038d04255c95",
+ "topk": 64,
+ "topk_of": "the full-graph L0 export of the same weights (scratch, not shipped)",
+ "decoder": "rtmo_dcc_cpu",
+ "dcc_cpu": "sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx.dcc",
+ "dcc_cpu_sha256": "66b84238c2dc066d89aadb6652b99d057f0b48a12064823f5a9cd5ffe44df8e3",
+ "dcc_cpu_note": "stage D: the DCC runs on the CPU for the NMS survivors (decode rtmo_dcc_cpu, native/gate_net/dcc_cpu.cpp); the same weights as the in-graph-DCC top-64 L0 graph",
+ "model_name": "sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu",
+ "recommended_since": "2026-11-23"
+}

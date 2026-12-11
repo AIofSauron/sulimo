@@ -1,0 +1,7 @@
+# PREFLIGHT: seed the filter from the rest window just taken.
+float64 spawn_yaw_rad
+---
+bool ok
+float64 resid                   # the gravity residual, m/s2
+bool has_g_seed
+float64 g_seed

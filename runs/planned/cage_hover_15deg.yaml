@@ -1,0 +1,86 @@
+# runs/planned/cage_hover_15deg.yaml -- STAGE 1 PRACTICE CAGE HOVER AT 15 DEG CAMERA TILT
+# (3 m x 3 m net, gate 7.10 m ahead, center 1.403 m up; ml_gsc + HoverController in RATE mode, face_init_gate: true).
+#
+#   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/cage_hover_15deg.yaml drone:=legolas              DRY RUN (props off)
+#   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/cage_hover_15deg.yaml drone:=legolas fly:=true    PROPS ON
+# No environment variable is read anywhere (CLAUDE.md).
+
+drone: gimli   # pass drone:=legolas at launch once Legolas is calibrated
+profile: course
+course: cage_gate_7m10
+law: hover
+course_gates: 0
+face_init_gate: true
+
+camera_tilt_planned_deg: 15
+course_se3_table: courses/cage_gate_7m10/traj_cage_gate_7m10_yaw_tilt15.csv
+course_se3_heading: table
+
+hover_alt: 1.40
+climb_mps: 0.3
+descent_mps: 0.3
+hover_s: 20.0
+fence_xy: 0.9
+fence_up: 2.5
+tilt_max_deg: 8.0
+
+params:
+  DET_CAMERA_TILT_DEG: 15
+
+gate_detector: learned
+gate_map_preset: gpn
+gate_map_view_corr: true
+
+launch:
+  cuda_graph: true
+  detector_mode: ml_gsc
+  frame_deadline_ms: 33.3
+  fuse_on_arrival: true
+  gsc_engine: models/learned/gsc_e2l_640x384.qb_int8.int8.engine
+  gsc_fast_ncand: 0
+  gsc_fast_preempt: "8,64"
+  gsc_fast_preempt_check: false
+  gsc_fast_print_check: false
+  gsc_fast_print_pre: "4,16"
+  gsc_fast_ref_sub: "1,2"
+  gsc_fast_solve1: false
+  gsc_green_sms: 0
+  gsc_jpeg_q: 0
+  gsc_onnx: models/learned/gsc_e2l_640x384.qb_int8.onnx
+  gsc_policy: frame
+  ml_gsc_combined: true
+  net_runtime: trt
+  net_topk: 64
+  probe: true
+  probe_force: false
+  probe_strict: false
+  probe_timeout_s: 120.0
+  sink: aigplog
+  v3_classical_thread: true
+  v3_cuda: true
+
+node_params:
+  estimator:
+    state_source: filter
+  fc_link:
+    port: ""
+  gate_detector:
+    hold_s: 0.0
+    net_dcc_threads: 3
+  image_source:
+    restamp: true
+  gsc:
+    gsc_e2g_bg_max: 0.5
+    gsc_fp16: true
+    gsc_threads: 4
+    gsc_max_hz: 30.0
+    gsc_near_owner: true
+    gsc_owner_wait_s: 0.5
+    gsc_max_age_ms: 40.0
+    gsc_frame_slack_ms: 33.333333333333336
+    gsc_oosm_ms: -1.0
+
+ros:
+  domain_id: 0
+  rmw: rmw_fastrtps_cpp
+  fastdds_profile: derived

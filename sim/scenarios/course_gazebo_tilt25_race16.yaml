@@ -1,0 +1,52 @@
+# sim/scenarios/course_gazebo_tilt25_race16.yaml -- FULL GAZEBO SITL VALIDATION OF UPGRADED RACE16_25 ON WALKED VENUE COURSE
+# Flies courses/pq1_walked_frodo_0212/traj_pq1_walked_frodo_0212_yaw_tilt25_race16.csv (proven 0067_auto geometry:
+# 95% GSC findable, 0.53 s worst gap, zero apex cut) upgraded with Dz=0.35 axial-inflow FF, kq=0.008, motor_exp=1.60,
+# tilt-prioritized SO(3), ff_lead_yaw=0.03, k_yaw=2.5, oosm_s=0.22, sigma_p_max=2.0 on Betaflight 4.4.3 lockstep SITL.
+kind: sim
+description: upgraded 15.1 s race16_25 on walked venue course in Gazebo (25 deg tilt, Dz=0.35 inflow FF, motor_exp=1.60, tilt-pri, 95% vis)
+drone: gollum
+profile: course
+args: [--fake-camera-real, --camera-fps, "30", --camera-pitch, file, --min-free-gb, "0", --native-cuda, allow,
+       --cam-dt-ms, "-11", --pad-max-reproj-px, "2.5",
+       --course, pq1_walked_frodo_0212,
+       --course-se3-table, courses/pq1_walked_frodo_0212/traj_pq1_walked_frodo_0212_yaw_tilt25_race16.csv,
+       --camera-tilt-planned-deg, "25",
+       --course-se3-drag, "0.22", "0.20", "0.35",
+       --course-se3-drag-kq, "0.008",
+       --course-se3-motor-exp, "1.60",
+       --course-se3-tilt-pri,
+       --course-se3-thr-slew, "6.0",
+       --course-se3-w-max-dps, "430.0",
+       --course-se3-ex-max, "0.85",
+       --course-se3-ev-max, "2.0",
+       --course-se3-int-sigma, "3.5",
+       --course-se3-predict-s, "0.05",
+       --course-se3-ff-lead-thrust-s, "0.03",
+       --course-se3-ff-lead-yaw-s, "0.03",
+       --course-se3-k-yaw, "2.5",
+       --course-se3-tilt-max-deg, "72.0",
+       --max-tilt-deg, "82.0",
+       --max-throttle, "0.80",
+       --hover-v-tau-s, "0.5",
+       --gate-map-oosm-s, "0.22",
+       --sigma-p-max, "2.0",
+       --fence-up-margin-m, "1.5"]
+sim:
+  world: gazebo
+  fc: betaflight
+  lockstep: true
+  sitl_config: gollum_lockstep_rate
+  rtf: 0.5
+  stage: false
+  look: venue
+  world_map: courses/pq1_walked_frodo_0212/course_map.json
+  plant_file: tools/ros2/plant/gollum_plant.yaml
+  launch: {detector_mode: ml_gsc}
+score: [gates, track, freeze, seq_check, link, fixes, esterr, clocks, timing]
+timeout_s: 600
+expect:
+  exit_code: 0
+  phases: [TAKEOFF, HOVER, COURSE, LAND]
+  land_reason: stop reached
+  checks: [seq_check]
+  max: {strikes: 0, gates_outside: 0}

@@ -1,0 +1,7 @@
+# The environment of the `gz sim` child process: the ONE place a value is handed to a third-party program that can only read it from an
+# environment variable. Committed, so it is the same on every machine and every run; gz_child.py (the offline tools) and gazebo.launch.py
+# (the launch) read it and give exactly these variables to the gz process alone, and say so on their console. Nothing is read from the caller's shell.
+#
+# gpu: Mesa's D3D12 driver (Gazebo's renderer under WSL) takes the first Windows adapter whose name contains this
+#      (MESA_D3D12_DEFAULT_ADAPTER_NAME). Without it a laptop with two GPUs renders on Windows' default adapter, the integrated one here.
+gpu: NVIDIA

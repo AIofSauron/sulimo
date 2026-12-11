@@ -1,0 +1,15 @@
+# The course law in RATE (--fc-mode acro) against the fake FC: gate 1 as the first course flight flew it (the full map fusion, the yaw
+# hand-off, the stop past gate 1). onboard/test_start_sequence.py's course_gates12, as a scenario.
+kind: fake
+description: the course law to gate 1 against the fake FC
+drone: gollum
+args: [--config, "", --fake-pilot, normal, --law, course, --fc-mode, acro, --hover-throttle, "0.38",
+       --override-mask, "15", --camera, "off", --gate-source, fake, --gate-map, --gate-map-tau-c, "0",
+       --max-flight-s, "120", --course-stop-after-gate, gate_1, --course-yaw, handoff, --course-timeout-s, "15",
+       --hover-v-ref, "16.0", --hover-alt, "0.6", --hover-s, "1", --climb-mps, "0.3", --descent-mps, "0.3",
+       --preflight-every-s, "0.2", --mask-check, dump, --native, "off", --native-cuda, allow, --cells, "4",
+       --min-free-gb, "0.5", --console, all]
+timeout_s: 300
+expect:
+  exit_code: 0
+  phases: [TAKEOFF, HOVER, COURSE, LAND]

@@ -1,0 +1,55 @@
+# runs/gazebo_se3.yaml -- THE FULL STACK IN THE SIMULATOR: the se3 controller in Betaflight RATE (acro) on the real
+# Betaflight 4.4.3 SITL, Brian's first-principles plant, Gazebo with Neel's venue look, and the main net + GSC on the
+# rendered pictures (2026-12-10; Neel's V3 detector until then, 2026-11-04). runs/gazebo.yaml's camera and detector setup, with what se3 in RATE changes. Fly it
+# with tools/sim_runs/full.sh (gazebo.launch.py fc:=betaflight sitl_dir:=.../gollum_dshot_rate plant_file:=...):
+#
+#   ros2 launch aigp_nodes gazebo.launch.py fc:=betaflight sitl_dir:=/root/bf_sitl/gollum_dshot_rate \
+#     plant_file:=tools/ros2/plant/gollum_plant.yaml args:="--fake --profile gazebo_se3 --runs-dir /root/runs"
+law: course
+fc_mode: acro                 # RATE: the SITL's eeprom has no ANGLE (sitl_setup.py --rate); PREFLIGHT asserts ACRO
+override_mask: 15
+gate_source: camera
+gate_map: true
+gate_map_tau_c: 1.0           # with gate_map_view_corr: within 1 s an earlier fix of the gate counts by its view's measured
+gate_map_view_corr: true      # correlation (map_fusion.cpp view_rho). 0062-0071 (off) 6/10 both laps; 0096-0105 (on) 10/10.
+                              # NOT what 0185 flew (tau_c 0); runs/course.yaml has it too, with the view_rho model (2026-12-06)
+gate_map_near_field_m: 2.0    # a bearing on the gate being flown through is not fused: what the camera sees of it within
+                              # 2 m is not its centre (18-63 deg off, median by method), and each one pushed the estimate
+                              # towards the gate. With these four settings est - truth 0.205 -> 0.07-0.08 m rms
+                              # (diagnostics/2026-11-11_estimator_error). Not what 0185 flew (every sighting fused, the
+                              # owner's 2026-10-25 decision); runs/course.yaml has 0 since 2026-12-06, as 0185 flew
+gate_map_main_sigma_hv: measured   # the map term as the survey's measured 0.060 / 0.027 m (h / v), not an isotropic 0.5 m
+cam_dt_ms: -11                # THE SIMULATOR'S CAMERA, not the drone's (-22, autonomy.yaml): Gazebo renders the last /sim/truth
+                              # pose, 11-12 ms older than the picture's stamp (the fixes' directions against the truth, 10/10
+                              # runs). At -22 every fix was fused 11 ms early and the yaw led the truth by 12 ms
+camera: "on"
+fake_camera_real: true        # a real picture (Gazebo's) against the simulated FC
+gate_tap_width: 960           # the board's tap: the 1920 x 1080 picture halved
+camera_fps: 30
+camera_pitch: file            # no pad measurement yet: the simulated mount's tilt IS the file's (Gollum -2.2 deg)
+gate_detector: learned        # the main net + GSC, the default of every trajectory (Alexander, 2026-12-10; V3 until then)
+gate_map_preset: gpn          # ... and its fusion
+gate_upright: level           # the upright test on the attitude at capture: `body` drops every gate past ~27 deg of
+                              # tilt (gate_upright.py), which se3 in RATE exceeds
+course_law: se3
+att_source: eskf              # se3's roll and pitch from the ESKF, not Betaflight: its level runs 2-4 deg off under the course's
+                              # accelerations (the ESKF's 0.1 +-0.15 deg; diagnostics/2026-11-11_se3_tracking_error)
+course_se3_table: courses/pq1/traj_loop21_yaw.csv   # both laps, 61 s, peak 8 m/s (the table 0040-0047 flew)
+hover_alt: 1.39               # m: the table starts at the hover point at rest, 1.394 m up (tools/traj/keyframes.py)
+course_stop_past_m: 2
+course_timeout_s: 600
+max_flight_s: 600
+mask_check: dump
+min_free_gb: 0.0
+native: both                  # the C++ filter and the C++ detector: what the nodes are
+native_cuda: allow
+params:
+  DET_CALIB: 1                # Gollum's calibrated camera (calibration/gollum/camera_intrinsics.json): Gazebo renders an
+                              # undistorted pinhole with 10 % more field and the relay distorts it into the real 1920 x 1080
+  ESKF15_IMU_LAG_S: 0.005     # the FC's gyro filters' age (0062/0069): +0.31 deg of pitch at the launch's -60 deg/s (0096)
+  ESKF15_ACC_LAG_S: 0.013     # the accelerometer's age beyond the gyro's (acc_lpf_hz 10: 18-19 ms against the plant's thrust,
+                              # gyro 5.5 ms), led out of the predict's specific force. Without it the vertical speed trails 15 ms
+  ESKF15_LEVEL_FC_IN_FLIGHT: 0.0   # Betaflight's level 6 deg off under the launch's acceleration (0096). With these two and
+                              # view_corr, 0106-0115: 10/10, least margin +0.21..+0.32 m, gate 3's approach error 0.16-0.37 m
+                              # (0.31-0.66 without them). Neither is what 0185 flew: runs/course.yaml has the level off but
+                              # both IMU lags 0, as 0185 flew (Neel 2026-12-06)

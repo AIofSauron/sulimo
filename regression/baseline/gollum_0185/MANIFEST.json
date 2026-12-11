@@ -1,0 +1,69 @@
+{
+ "case": {
+  "argv": [
+   "--drone",
+   "gollum",
+   "--profile",
+   "course",
+   "--native-cuda",
+   "allow",
+   "--runs-dir",
+   "regression/baseline/gollum_0185/runs"
+  ],
+  "env": {
+   "machine": "x86_64",
+   "numpy": "1.21.5",
+   "python": "3.10.12",
+   "release": "Ubuntu 22.04.5 LTS",
+   "system": "Linux"
+  },
+  "kind": "replay",
+  "name": "gollum_0185"
+ },
+ "files": {
+  "assoc.csv.gz": {
+   "rows": 849,
+   "sha256": "a5aeecbe561dde6fd24db00a725d31c83871e6953b10e17f57b1445232b12f34"
+  },
+  "cmd.csv.gz": {
+   "rows": 8852,
+   "sha256": "3a00dfef93029c43c0e825f6a718d5600504c962cac5f8ef9956cdf2be6c931e"
+  },
+  "course.csv.gz": {
+   "rows": 7380,
+   "sha256": "092421bb65ed58900d61289fc651604dc0e36966aa12fcf00e63b3d711cdb61f"
+  },
+  "est.csv.gz": {
+   "rows": 6708,
+   "sha256": "90e9f95d2474fb454349d0da8b0aca979c9e9068bb166df95b00e85fa8cc8e6a"
+  },
+  "event.csv.gz": {
+   "rows": 111,
+   "sha256": "09668ffa94606fa1c433568e67b428d9cbb9fecd458a12d2ac7143dc771556b3"
+  },
+  "flights.json": {
+   "rows": 1,
+   "sha256": "ca1a55ce9d264479c4bd31f6f413e3522e0f7b5f3160ed3f1d6eb3643f51ccf2"
+  },
+  "hover.csv.gz": {
+   "rows": 929,
+   "sha256": "d540046488232d56d7b02bc43facabfa7446788f209cccfc4c433c1158951885"
+  },
+  "mapgate.csv.gz": {
+   "rows": 10506,
+   "sha256": "80db0d247821b5d2144a364823165c6c2924050c6b52b6819dfaf7d59be7c640"
+  },
+  "step_fc_reply.csv.gz": {
+   "rows": 45775,
+   "sha256": "33f7080b58d05af1328e6a34a09f8ae6d9270515bd7f89f43c3dbe61acc51359"
+  },
+  "step_rc_frame.csv.gz": {
+   "rows": 18310,
+   "sha256": "85669a3e25c8dda9b77b396ad1af198d9d1b2c6dd0c0bb4d6c6bda4ba194cace"
+  },
+  "step_rc_set.csv.gz": {
+   "rows": 8855,
+   "sha256": "79b4019f61cfa2cdd16e84c3be3c3adcb98e39d54e1df4cd9835bab1c8c77be9"
+  }
+ }
+}

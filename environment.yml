@@ -1,0 +1,19 @@
+name: aigp
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - opencv>=4.7           # the camera calibration needs cv2.aruco.CharucoBoard
+  - rich
+  - pyserial
+  - pyyaml
+  - pytest
+  - pip
+  - pip:
+      # the wiki (mkdocs.yml, docs/contributing.md)
+      - mkdocs>=1.6,<2        # Material for MkDocs does not work with MkDocs 2.0 (its own build warning)
+      - mkdocs-material

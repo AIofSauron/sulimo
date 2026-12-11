@@ -1,0 +1,667 @@
+{
+ "_README": [
+  "COURSE pq1_walked_frodo_0212: the WALKED map of a rebuilt pq1 course (tools/course/walked_course.py, from measured_maps/2026-12-07_frodo_walk0212/map_solve_raw.json). The openings,",
+  "their labels, race order and laps are pq1's (flight_client/course_map_pq1.json); each opening's centre and",
+  "through-axis are the walk's: the frame is where the drone sat for the walk (the start box, nose north), heights above the floor",
+  "(each at the reference stand height, the walked one in _walk; the walk's",
+  "were above the drone as it sat, less pad_camera_height_m 0.085 of frodo). A stack is one",
+  "frame: its openings share the plan centre and through-line of both landmarks. `_walk`: per gate the landmark, its sigma (the",
+  "solve's own, formal, from the pad), sightings, crossings and its shift from the reference survey. Regenerate, never hand-edit:",
+  "courses/NAME/course.json records this file's sha256."
+ ],
+ "schema_version": 1,
+ "course": "pq1_walked_frodo_0212",
+ "frame": "world_ned",
+ "source": {
+  "walk_map": "measured_maps/2026-12-07_frodo_walk0212/map_solve_raw.json",
+  "walk_map_sha256": "29cf1d43591332d469a251f7df4a5f4ac7ad9578ec4835c8ed972af43a61d517",
+  "reference": "pq1",
+  "reference_map": "flight_client/course_map_pq1.json",
+  "reference_map_sha256": "f5accec519f8a86f8021c5f8cfacce7fb966e4278a7c3fc70c1f535c97a457af"
+ },
+ "spawn": {
+  "pos_ned": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "att_euler_deg": {
+   "roll": 0.0,
+   "pitch": -17.8015,
+   "yaw": 0.0
+  },
+  "att_note": "pitch = the 17.8deg spawn-PAD tilt (the true resting attitude, NOT an IMU misalign).",
+  "a_rest_body": [
+   -2.999,
+   0.0,
+   -9.34
+  ],
+  "beta_deg": 17.801,
+  "a_rest_note": "feed to ekf.calibrate_mount_from_rest() instantly (no at-rest window needed).",
+  "measured": {
+   "n_samples": 60,
+   "pos_std": 0.0,
+   "pitch_std_deg": 0.0014,
+   "yaw_std_deg": 0.0466
+  }
+ },
+ "gates": [
+  {
+   "gate_id": 0,
+   "lap": 0,
+   "lap_gate": 1,
+   "opening_centre_ned": [
+    7.3161,
+    0.1522,
+    -1.394
+   ],
+   "through_axis_ned": [
+    0.99995,
+    0.01,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 1,
+   "lap": 0,
+   "lap_gate": 2,
+   "opening_centre_ned": [
+    17.0886,
+    1.6306,
+    -1.394
+   ],
+   "through_axis_ned": [
+    0.999997,
+    -0.002271,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 2,
+   "lap": 0,
+   "lap_gate": 3,
+   "opening_centre_ned": [
+    23.6165,
+    9.0118,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.01397,
+    0.999902,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 3,
+   "lap": 0,
+   "lap_gate": 4,
+   "opening_centre_ned": [
+    16.4015,
+    18.54,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.999981,
+    -0.006083,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 4,
+   "lap": 0,
+   "lap_gate": 5,
+   "opening_centre_ned": [
+    7.7909,
+    16.8287,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.945591,
+    -0.325357,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 5,
+   "lap": 0,
+   "lap_gate": 6,
+   "opening_centre_ned": [
+    2.5974,
+    8.4972,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.02558,
+    0.999673,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 6,
+   "lap": 0,
+   "lap_gate": 7,
+   "opening_centre_ned": [
+    -3.9209,
+    17.7163,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.998892,
+    -0.047059,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 7,
+   "lap": 0,
+   "lap_gate": 8,
+   "opening_centre_ned": [
+    -11.327,
+    14.4821,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.787647,
+    -0.616127,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 8,
+   "lap": 0,
+   "lap_gate": "9t",
+   "opening_centre_ned": [
+    -16.1711,
+    8.1988,
+    -4.093
+   ],
+   "through_axis_ned": [
+    -0.999821,
+    0.01894,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 9,
+   "lap": 0,
+   "lap_gate": "9b",
+   "opening_centre_ned": [
+    -16.1711,
+    8.1988,
+    -1.394
+   ],
+   "through_axis_ned": [
+    0.999821,
+    -0.01894,
+    -0.0
+   ]
+  },
+  {
+   "gate_id": 10,
+   "lap": 0,
+   "lap_gate": 10,
+   "opening_centre_ned": [
+    -4.473,
+    0.41,
+    -1.394
+   ],
+   "through_axis_ned": [
+    0.999841,
+    0.017814,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 11,
+   "lap": 1,
+   "lap_gate": 1,
+   "opening_centre_ned": [
+    7.3161,
+    0.1522,
+    -1.394
+   ],
+   "through_axis_ned": [
+    0.99995,
+    0.01,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 12,
+   "lap": 1,
+   "lap_gate": 2,
+   "opening_centre_ned": [
+    17.0886,
+    1.6306,
+    -1.394
+   ],
+   "through_axis_ned": [
+    0.999997,
+    -0.002271,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 13,
+   "lap": 1,
+   "lap_gate": 3,
+   "opening_centre_ned": [
+    23.6165,
+    9.0118,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.01397,
+    0.999902,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 14,
+   "lap": 1,
+   "lap_gate": 4,
+   "opening_centre_ned": [
+    16.4015,
+    18.54,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.999981,
+    -0.006083,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 15,
+   "lap": 1,
+   "lap_gate": 5,
+   "opening_centre_ned": [
+    7.7909,
+    16.8287,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.945591,
+    -0.325357,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 16,
+   "lap": 1,
+   "lap_gate": 6,
+   "opening_centre_ned": [
+    2.5974,
+    8.4972,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.02558,
+    0.999673,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 17,
+   "lap": 1,
+   "lap_gate": 7,
+   "opening_centre_ned": [
+    -3.9209,
+    17.7163,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.998892,
+    -0.047059,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 18,
+   "lap": 1,
+   "lap_gate": 8,
+   "opening_centre_ned": [
+    -11.327,
+    14.4821,
+    -1.394
+   ],
+   "through_axis_ned": [
+    -0.787647,
+    -0.616127,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 19,
+   "lap": 1,
+   "lap_gate": "9t",
+   "opening_centre_ned": [
+    -16.1711,
+    8.1988,
+    -4.093
+   ],
+   "through_axis_ned": [
+    -0.999821,
+    0.01894,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 20,
+   "lap": 1,
+   "lap_gate": "9b",
+   "opening_centre_ned": [
+    -16.1711,
+    8.1988,
+    -1.394
+   ],
+   "through_axis_ned": [
+    0.999821,
+    -0.01894,
+    -0.0
+   ]
+  },
+  {
+   "gate_id": 21,
+   "lap": 1,
+   "lap_gate": 10,
+   "opening_centre_ned": [
+    -4.473,
+    0.41,
+    -1.394
+   ],
+   "through_axis_ned": [
+    0.999841,
+    0.017814,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 22,
+   "lap": 2,
+   "lap_gate": 1,
+   "opening_centre_ned": [
+    7.3161,
+    0.1522,
+    -1.394
+   ],
+   "through_axis_ned": [
+    0.99995,
+    0.01,
+    0.0
+   ]
+  }
+ ],
+ "_walk": {
+  "gates": [
+   {
+    "gate": "1",
+    "landmark": 0,
+    "shift_ned_m": [
+     0.0009,
+     -0.7622,
+     0.0
+    ],
+    "shift_plan_m": 0.7622,
+    "turn_deg": 0.893,
+    "walked_up_m": 1.4011,
+    "sigma_ned_m": [
+     0.1147,
+     0.1407,
+     0.1228
+    ],
+    "sigma_yaw_deg": 1.635,
+    "sightings": 552,
+    "crossings": 0,
+    "fit_residual_m": 0.8076,
+    "flags": [
+     "not walked through"
+    ]
+   },
+   {
+    "gate": "2",
+    "landmark": 1,
+    "shift_ned_m": [
+     0.2591,
+     -1.1818,
+     0.0
+    ],
+    "shift_plan_m": 1.2099,
+    "turn_deg": 0.346,
+    "walked_up_m": 1.394,
+    "sigma_ned_m": [
+     0.1248,
+     0.3555,
+     0.1238
+    ],
+    "sigma_yaw_deg": 1.676,
+    "sightings": 350,
+    "crossings": 1,
+    "fit_residual_m": 0.4099,
+    "flags": []
+   },
+   {
+    "gate": "3",
+    "landmark": 2,
+    "shift_ned_m": [
+     0.0154,
+     -1.0509,
+     0.0
+    ],
+    "shift_plan_m": 1.051,
+    "turn_deg": -0.524,
+    "walked_up_m": 1.3534,
+    "sigma_ned_m": [
+     0.283,
+     0.5356,
+     0.1245
+    ],
+    "sigma_yaw_deg": 1.673,
+    "sightings": 375,
+    "crossings": 1,
+    "fit_residual_m": 0.4755,
+    "flags": []
+   },
+   {
+    "gate": "4",
+    "landmark": 3,
+    "shift_ned_m": [
+     -0.015,
+     -0.3612,
+     0.0
+    ],
+    "shift_plan_m": 0.3615,
+    "turn_deg": -0.3,
+    "walked_up_m": 1.339,
+    "sigma_ned_m": [
+     0.5455,
+     0.339,
+     0.1249
+    ],
+    "sigma_yaw_deg": 1.688,
+    "sightings": 175,
+    "crossings": 1,
+    "fit_residual_m": 0.6488,
+    "flags": []
+   },
+   {
+    "gate": "5",
+    "landmark": 4,
+    "shift_ned_m": [
+     0.2692,
+     -1.2446,
+     0.0
+    ],
+    "shift_plan_m": 1.2734,
+    "turn_deg": 1.127,
+    "walked_up_m": 1.3324,
+    "sigma_ned_m": [
+     0.497,
+     0.1483,
+     0.1243
+    ],
+    "sigma_yaw_deg": 1.681,
+    "sightings": 254,
+    "crossings": 0,
+    "fit_residual_m": 0.1011,
+    "flags": [
+     "not walked through"
+    ]
+   },
+   {
+    "gate": "6",
+    "landmark": 5,
+    "shift_ned_m": [
+     -0.0367,
+     -1.8018,
+     0.0
+    ],
+    "shift_plan_m": 1.8022,
+    "turn_deg": 0.222,
+    "walked_up_m": 1.3518,
+    "sigma_ned_m": [
+     0.2687,
+     0.1595,
+     0.1237
+    ],
+    "sigma_yaw_deg": 1.665,
+    "sightings": 293,
+    "crossings": 0,
+    "fit_residual_m": 0.6291,
+    "flags": [
+     "not walked through"
+    ]
+   },
+   {
+    "gate": "7",
+    "landmark": 7,
+    "shift_ned_m": [
+     0.4849,
+     -1.5123,
+     0.0
+    ],
+    "shift_plan_m": 1.5881,
+    "turn_deg": 1.282,
+    "walked_up_m": 1.3695,
+    "sigma_ned_m": [
+     0.5226,
+     0.308,
+     0.1258
+    ],
+    "sigma_yaw_deg": 1.702,
+    "sightings": 120,
+    "crossings": 1,
+    "fit_residual_m": 0.3246,
+    "flags": []
+   },
+   {
+    "gate": "8",
+    "landmark": 9,
+    "shift_ned_m": [
+     0.3204,
+     -1.9675,
+     0.0
+    ],
+    "shift_plan_m": 1.9934,
+    "turn_deg": 11.301,
+    "walked_up_m": 1.3783,
+    "sigma_ned_m": [
+     0.4324,
+     0.5093,
+     0.1265
+    ],
+    "sigma_yaw_deg": 1.69,
+    "sightings": 118,
+    "crossings": 2,
+    "fit_residual_m": 0.2296,
+    "flags": []
+   },
+   {
+    "gate": "9t",
+    "landmark": 10,
+    "shift_ned_m": [
+     0.8109,
+     -1.8639,
+     0.0
+    ],
+    "shift_plan_m": 2.0327,
+    "turn_deg": -2.235,
+    "walked_up_m": 4.0617,
+    "sigma_ned_m": [
+     0.2632,
+     0.6457,
+     0.1276
+    ],
+    "sigma_yaw_deg": 1.682,
+    "sightings": 127,
+    "crossings": 0,
+    "fit_residual_m": 0.393,
+    "flags": [
+     "not walked through"
+    ]
+   },
+   {
+    "gate": "9b",
+    "landmark": 8,
+    "shift_ned_m": [
+     0.8109,
+     -1.8639,
+     0.0
+    ],
+    "shift_plan_m": 2.0327,
+    "turn_deg": -2.235,
+    "walked_up_m": 1.3637,
+    "sigma_ned_m": [
+     0.2632,
+     0.6457,
+     0.1274
+    ],
+    "sigma_yaw_deg": 1.682,
+    "sightings": 189,
+    "crossings": 0,
+    "fit_residual_m": 0.3929,
+    "flags": [
+     "not walked through"
+    ]
+   },
+   {
+    "gate": "10",
+    "landmark": 6,
+    "shift_ned_m": [
+     1.402,
+     -1.6125,
+     0.0
+    ],
+    "shift_plan_m": 2.1368,
+    "turn_deg": 2.019,
+    "walked_up_m": 1.3673,
+    "sigma_ned_m": [
+     0.1191,
+     0.3219,
+     0.1254
+    ],
+    "sigma_yaw_deg": 1.719,
+    "sightings": 73,
+    "crossings": 0,
+    "fit_residual_m": 0.7658,
+    "flags": [
+     "not walked through"
+    ]
+   }
+  ],
+  "rigid": {
+   "turn_deg": -1.574,
+   "shift_m": [
+    -0.6509,
+    1.4442
+   ],
+   "rms_m": 0.5158,
+   "note": "the plan fit of the walk onto the reference, used only to match; the course map stays in the walk's frame"
+  },
+  "pad_camera_height_m": 0.085,
+  "drone": "frodo",
+  "heights": "reference",
+  "reference": "pq1",
+  "dropped_landmarks": []
+ }
+}

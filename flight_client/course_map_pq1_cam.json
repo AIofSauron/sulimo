@@ -1,0 +1,471 @@
+{
+ "_README": [
+  "CAMERA-FITTED PQ1 MAP (gsc-integrate 2026-10-29): every opening's MID-PLANE centre and level through-axis from P_non0185.json, a pose-graph bundle adjustment of detector-free same-picture observations (labeller red-edge anchors + labels) of every anchored log EXCEPT gollum 0185 (gsc-map 20023a4, map_ba.py; step3/report_map.md). 9t rides rigidly on 9b (one coplanar stack). Gauge: the rigid motion best fitting the survey centres. Written by tools/amodal_corners/gsc/board/map/write_map.py SURVEY OUT --fit FIT --plane mid --flight. Fly it with --gate-map-file cam and --gate-map-point mid (every fix at the mid-plane).",
+  "Measured map error (off 0185): ~3-5 cm horizontal, ~2 cm vertical per gate (map_fusion.MAP_SIGMA_HV_MEASURED).",
+  "Survey file's README follows:",
+  "SURVEY MAP, THE FLOWN MAP since 2026-09-21 (branch frodo-cpp-competition): opening centres N/E and through-axes from the teams' range-network survey, gauge-aligned so gate 1 sits at the PDF's position (shift dN -0.7426 dE +0.7498 m); heights are the PDF map's. Against the PDF map it replaces, gates 2-10 move 0.46-1.57 m (the west loop 1.0-1.6 m) and gate 5's axis turns -17 deg, gate 8's -8 deg; _survey.formal_sigma_cm is the survey's own 1-sigma per gate. The PDF map is in git before this commit.",
+  "Below, the PDF prior's own notes, still true of the frame, the heights and the order:",
+  "dimensioned gate-coordinate PDF. Horizontal centres and rotations follow its table;",
+  "the NED origin is the start-box centre shown on its plan grid at X=9 ft, Y=95 ft.",
+  "Transform: N=(95-Y)*0.3048 m, E=(X-9)*0.3048 m. Confirm the as-built course before flight.",
+  "Gates (2.69875 m outer / 1.4986 m inner, taped) stand on a stand that lifts the bottom edge",
+  "1.75 in (0.04445 m) off the floor, so opening centres sit 1.394 m up (2026-09-19). Gate 9 is a",
+  "vertical double gate, two frames stacked directly on top of each other, nothing between",
+  "(confirmed 2026-09-15 and 2026-09-19): its top opening (9t, 4.093 m) is flown southbound,",
+  "then its bottom opening (9b, 1.394 m) northbound.",
+  "Gate 6 is crossed eastbound and reached from the north-east, so the reference line reverses",
+  "around it in a level loop south of the gate, at the opening's own height (2026-09-19; the",
+  "knots held a vertical split-S over the top until then). The map itself is unchanged by that.",
+  "The race order is unrolled for 2 laps and ends on lap 3's gate 1 (23 crossings).",
+  "lap_gate is the operator's 1..10 numbering; through_axis_ned points along the",
+  "required direction of travel.",
+  "spawn yaw is 0 by placement: nose along gate 1's through-axis (world north, METHOD 7.2).",
+  "spawn roll/pitch and a_rest_body are the SIM pad's values carried over from course2,",
+  "not measured on the hardware."
+ ],
+ "schema_version": 1,
+ "course": "pq1_ohgp_x2laps",
+ "frame": "world_ned",
+ "source": {
+  "document": "Drone_Race_Track_Gate_Coordinates_with_doublegate_5800.pdf",
+  "pdf_frame": "track-boundary top-left; +X right, +Y down; rotation clockwise from up",
+  "track_boundary_ft": [
+   85.0,
+   165.0
+  ],
+  "ned_origin_pdf_ft": [
+   9.0,
+   95.0
+  ],
+  "metres_per_foot": 0.3048,
+  "height_note": "The PDF is plan-view only. Heights follow the confirmed geometry (2026-09-19): 2.69875 m frames on a stand 1.75 in (0.04445 m) high, centre 0.04445 + 2.69875/2 = 1.394 m; gate 9 two frames stacked directly, top centre 0.04445 + 1.5 x 2.69875 = 4.093 m. The PDF's file name says 5800; two stacked frames are 5.40 m."
+ },
+ "spawn": {
+  "pos_ned": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "att_euler_deg": {
+   "roll": 0.0,
+   "pitch": -17.8015,
+   "yaw": 0.0
+  },
+  "att_note": "pitch = the 17.8deg spawn-PAD tilt (the true resting attitude, NOT an IMU misalign).",
+  "a_rest_body": [
+   -2.999,
+   0.0,
+   -9.34
+  ],
+  "beta_deg": 17.801,
+  "a_rest_note": "feed to ekf.calibrate_mount_from_rest() instantly (no at-rest window needed).",
+  "measured": {
+   "n_samples": 60,
+   "pos_std": 0.0,
+   "pitch_std_deg": 0.0014,
+   "yaw_std_deg": 0.0466
+  }
+ },
+ "gates": [
+  {
+   "gate_id": 0,
+   "lap": 0,
+   "lap_gate": 1,
+   "opening_centre_ned": [
+    7.263,
+    1.0176,
+    -1.3761
+   ],
+   "through_axis_ned": [
+    0.999978,
+    -0.006615,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 1,
+   "lap": 0,
+   "lap_gate": 2,
+   "opening_centre_ned": [
+    16.7552,
+    2.7522,
+    -1.3882
+   ],
+   "through_axis_ned": [
+    0.999999,
+    -0.001641,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 2,
+   "lap": 0,
+   "lap_gate": 3,
+   "opening_centre_ned": [
+    23.5394,
+    10.0745,
+    -1.3989
+   ],
+   "through_axis_ned": [
+    -0.008855,
+    0.999961,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 3,
+   "lap": 0,
+   "lap_gate": 4,
+   "opening_centre_ned": [
+    16.4272,
+    18.8577,
+    -1.3869
+   ],
+   "through_axis_ned": [
+    -0.999969,
+    0.007902,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 4,
+   "lap": 0,
+   "lap_gate": 5,
+   "opening_centre_ned": [
+    7.4906,
+    18.124,
+    -1.3957
+   ],
+   "through_axis_ned": [
+    -0.948137,
+    -0.317861,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 5,
+   "lap": 0,
+   "lap_gate": 6,
+   "opening_centre_ned": [
+    2.5861,
+    10.3141,
+    -1.4019
+   ],
+   "through_axis_ned": [
+    -0.003281,
+    0.999995,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 6,
+   "lap": 0,
+   "lap_gate": 7,
+   "opening_centre_ned": [
+    -4.409,
+    19.15,
+    -1.4014
+   ],
+   "through_axis_ned": [
+    -0.999933,
+    0.011582,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 7,
+   "lap": 0,
+   "lap_gate": 8,
+   "opening_centre_ned": [
+    -11.5796,
+    16.3509,
+    -1.3989
+   ],
+   "through_axis_ned": [
+    -0.908354,
+    -0.418203,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 8,
+   "lap": 0,
+   "lap_gate": "9t",
+   "opening_centre_ned": [
+    -16.865,
+    10.0554,
+    -4.0649
+   ],
+   "through_axis_ned": [
+    -0.999805,
+    0.019731,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 9,
+   "lap": 0,
+   "lap_gate": "9b",
+   "opening_centre_ned": [
+    -16.8478,
+    10.0528,
+    -1.3659
+   ],
+   "through_axis_ned": [
+    0.999805,
+    -0.01973,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 10,
+   "lap": 0,
+   "lap_gate": 10,
+   "opening_centre_ned": [
+    -5.8173,
+    2.1327,
+    -1.4261
+   ],
+   "through_axis_ned": [
+    0.999574,
+    -0.029199,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 11,
+   "lap": 1,
+   "lap_gate": 1,
+   "opening_centre_ned": [
+    7.263,
+    1.0176,
+    -1.3761
+   ],
+   "through_axis_ned": [
+    0.999978,
+    -0.006615,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 12,
+   "lap": 1,
+   "lap_gate": 2,
+   "opening_centre_ned": [
+    16.7552,
+    2.7522,
+    -1.3882
+   ],
+   "through_axis_ned": [
+    0.999999,
+    -0.001641,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 13,
+   "lap": 1,
+   "lap_gate": 3,
+   "opening_centre_ned": [
+    23.5394,
+    10.0745,
+    -1.3989
+   ],
+   "through_axis_ned": [
+    -0.008855,
+    0.999961,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 14,
+   "lap": 1,
+   "lap_gate": 4,
+   "opening_centre_ned": [
+    16.4272,
+    18.8577,
+    -1.3869
+   ],
+   "through_axis_ned": [
+    -0.999969,
+    0.007902,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 15,
+   "lap": 1,
+   "lap_gate": 5,
+   "opening_centre_ned": [
+    7.4906,
+    18.124,
+    -1.3957
+   ],
+   "through_axis_ned": [
+    -0.948137,
+    -0.317861,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 16,
+   "lap": 1,
+   "lap_gate": 6,
+   "opening_centre_ned": [
+    2.5861,
+    10.3141,
+    -1.4019
+   ],
+   "through_axis_ned": [
+    -0.003281,
+    0.999995,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 17,
+   "lap": 1,
+   "lap_gate": 7,
+   "opening_centre_ned": [
+    -4.409,
+    19.15,
+    -1.4014
+   ],
+   "through_axis_ned": [
+    -0.999933,
+    0.011582,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 18,
+   "lap": 1,
+   "lap_gate": 8,
+   "opening_centre_ned": [
+    -11.5796,
+    16.3509,
+    -1.3989
+   ],
+   "through_axis_ned": [
+    -0.908354,
+    -0.418203,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 19,
+   "lap": 1,
+   "lap_gate": "9t",
+   "opening_centre_ned": [
+    -16.865,
+    10.0554,
+    -4.0649
+   ],
+   "through_axis_ned": [
+    -0.999805,
+    0.019731,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 20,
+   "lap": 1,
+   "lap_gate": "9b",
+   "opening_centre_ned": [
+    -16.8478,
+    10.0528,
+    -1.3659
+   ],
+   "through_axis_ned": [
+    0.999805,
+    -0.01973,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 21,
+   "lap": 1,
+   "lap_gate": 10,
+   "opening_centre_ned": [
+    -5.8173,
+    2.1327,
+    -1.4261
+   ],
+   "through_axis_ned": [
+    0.999574,
+    -0.029199,
+    0.0
+   ]
+  },
+  {
+   "gate_id": 22,
+   "lap": 2,
+   "lap_gate": 1,
+   "opening_centre_ned": [
+    7.263,
+    1.0176,
+    -1.3761
+   ],
+   "through_axis_ned": [
+    0.999978,
+    -0.006615,
+    0.0
+   ]
+  }
+ ],
+ "_survey": {
+  "gauge_gate": "1",
+  "shift_ned": [
+   -0.7426000000000004,
+   0.7498
+  ],
+  "yaw_from_survey": true,
+  "formal_sigma_cm": {
+   "1": {
+    "x": 6.1,
+    "y": 3.4
+   },
+   "2": {
+    "x": 8.0,
+    "y": 3.9
+   },
+   "3": {
+    "x": 5.5,
+    "y": 6.7
+   },
+   "4": {
+    "x": 5.8,
+    "y": 3.9
+   },
+   "5": {
+    "x": 5.3,
+    "y": 3.1
+   },
+   "6": {
+    "x": 4.6,
+    "y": 3.8
+   },
+   "7": {
+    "x": 5.7,
+    "y": 3.2
+   },
+   "8": {
+    "x": 10.8,
+    "y": 8.5
+   },
+   "9t": {
+    "x": 4.5,
+    "y": 3.8
+   },
+   "9b": {
+    "x": 4.5,
+    "y": 3.8
+   },
+   "10": {
+    "x": 5.5,
+    "y": 3.5
+   }
+  }
+ },
+ "point": "mid"
+}

@@ -1,0 +1,16 @@
+# CPU-only simulator setup (no NVIDIA GPU, CUDA, or TensorRT required).
+# Builds Betaflight 4.4.3 lockstep SITL, configures Gollum's RATE EEPROM, builds the native C++ Python modules
+# with the CPU stub (--cuda 0), and builds the ROS 2 Humble workspace with -DAIGP_CORE_CUDA=OFF -DAIGP_GPU_NODES=OFF.
+# Paths come from local.yaml (betaflight_lockstep, sitl_configs, ros_ws). Run once per machine or after C++ edits.
+kind: setup
+description: CPU-only setup for Gazebo Harmonic + Betaflight 4.4.3 lockstep SITL (no CUDA or TensorRT required)
+setup:
+  betaflight: [lockstep]
+  sitl_configs:
+    - {name: gollum_lockstep_rate, drone: gollum, build: lockstep, rate: true}
+  native: true
+  native_args: [--cuda, "0"]
+  ros_ws: true
+  cmake_args: [-DAIGP_CORE_CUDA=OFF, -DAIGP_GPU_NODES=OFF]
+  ros_workers: 4
+timeout_s: 7200

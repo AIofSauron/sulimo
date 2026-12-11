@@ -1,0 +1,157 @@
+[
+ {
+  "armed_s": 47.999999999956344,
+  "boxes": [
+   "ARM",
+   "ANGLE",
+   "HORIZON",
+   "MSP OVERRIDE",
+   "BEEPER"
+  ],
+  "camera_pitch": null,
+  "end_reason": "pilot disarmed in WAIT_DISARM",
+  "engaged": true,
+  "estimator_predict_max_ms": 0.0,
+  "handback": false,
+  "have_baro": true,
+  "killed": false,
+  "land_reason": "outside the fence box (N -3.0..26.6, E -3.0..15.1): p [26.6, 0.1, 1.1]",
+  "override_config": [
+   true,
+   "mask 15 (0b1111: roll+pitch+throttle+yaw); ARM AUX1 1600-2100, OVERRIDE AUX5 1700-2100"
+  ],
+  "poller": {
+   "imu": 11147,
+   "ticks": 14665,
+   "timeouts": 0
+  },
+  "verdict": [
+   [
+    "MSP link",
+    true,
+    true,
+    "402 replies, 0 timeouts, error None"
+   ],
+   [
+    "FC status",
+    true,
+    true,
+    "ok"
+   ],
+   [
+    "disarmed",
+    true,
+    true,
+    "ok"
+   ],
+   [
+    "ANGLE mode",
+    true,
+    true,
+    "active now (modes ['ANGLE'])"
+   ],
+   [
+    "PID profile",
+    true,
+    true,
+    "3 in the Configurator (CLI profile 2)"
+   ],
+   [
+    "mode names",
+    true,
+    true,
+    "5 modes from MSP_BOXIDS"
+   ],
+   [
+    "override switch off",
+    true,
+    true,
+    "off"
+   ],
+   [
+    "override mask and switches",
+    true,
+    true,
+    "mask 15 (0b1111: roll+pitch+throttle+yaw); ARM AUX1 1600-2100, OVERRIDE AUX5 1700-2100"
+   ],
+   [
+    "arming blockers",
+    true,
+    true,
+    "[]"
+   ],
+   [
+    "attitude level",
+    true,
+    true,
+    "roll 0.0 pitch 0.1 deg"
+   ],
+   [
+    "battery",
+    true,
+    true,
+    "16.40 V, 4S (pinned), 4.10 V/cell (min 3.4 on the pad; no floor in flight)"
+   ],
+   [
+    "hover throttle",
+    false,
+    true,
+    "0.38 (measured)"
+   ],
+   [
+    "barometer",
+    false,
+    true,
+    "FC reports a baro"
+   ],
+   [
+    "logging",
+    true,
+    true,
+    "last record 0.0 s ago, <n> GB free in <runs>"
+   ],
+   [
+    "camera",
+    false,
+    false,
+    "off (--camera off)"
+   ],
+   [
+    "IMU at rest",
+    true,
+    true,
+    "200 Hz, |a| 9.80 m/s2 (std 0.03), |w| 0.00 deg/s (min 40.0 Hz)"
+   ],
+   [
+    "estimator seeded",
+    true,
+    true,
+    "gravity residual 0.000 m/s2, gravity 9.7958 m/s2 from the seed, spawn yaw 0.0 deg, gyro bias [-0.0, -0.0, -0.0] deg/s"
+   ],
+   [
+    "estimator at rest",
+    false,
+    "True",
+    "at_rest 68% of 1.5 s, |v| 0.000, tilt [-0.03, 0.02] deg, sig_p 1.73 m"
+   ],
+   [
+    "native modules",
+    true,
+    true,
+    "estimator in C++"
+   ],
+   [
+    "vision cross-check",
+    false,
+    false,
+    "not implemented: gate 1 vs the map needs the detector on real frames (TODO 6)"
+   ],
+   [
+    "geofence",
+    true,
+    true,
+    "the course's box: N -3.0..26.6 m, E -3.0..15.1 m, 2.39 m up (the path to the stop +- 3 m, 2 m behind the start, its top + 1 m), from the pad"
+   ]
+  ]
+ }
+]

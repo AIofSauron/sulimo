@@ -1,0 +1,55 @@
+# runs/candidates/offline_best_2026-11-05.yaml -- the offline-best arm GPN (checkpoint/2026-11-05, CHECKPOINT_2026-11-05.md there):
+# detector AND fusion. Validated offline / in replay. It is what detector_modes ml_gsc and ml add as --run-config
+# (onboard/seqlib/run_file.py DETECTOR_MODES), so it is part of the default drone run (runs/planned/ml_gsc_course*.yaml).
+#
+# Detector: the main net (sim90_exposure_wide epoch 1; in the graph the C++ ml node on TensorRT; DET_NET_BACKEND ort below is the
+# offline replay's) through v2's chain, the fallback to V3 OFF (DET_NET_FALLBACK off: no classical detector on a frame the net leaves
+# empty; the C++ refuses any other value), and GPN's detector switches: ring span, D' (a ring standing behind a far gate is background),
+# near-owner, and the amodal fallback's own pose NOT published (GSC owns the out-of-frame gate).
+# GSC (the out-of-frame net, E2 L + the A3 chain): gsc_node's class (C++ / TensorRT), by default in ONE process with the main net
+# (ml_gsc_node, ml_gsc_combined:=true), publishing rank-k partial rows on /vision/sightings. A run config cannot start a node: the
+# launch's detector_mode does. Offline: gsc_frame_parity.py net + gsc_fpm.py -> tools/replay/run.py --sightings.
+# Fusion: gate_map_preset gpn (seqlib/args.py: partial rows with their own covariance and the correlated-error states, alias-consider,
+# stack-kind association, partial map sigma 0.055, the mid-plane point, the measured main-net map term, the measured floors, row
+# covariance, near-field 2.0 m, capture epochs; a value any layer sets wins: runs/course.yaml's near-field 0). The map stays per run
+# (--gate-map-file; the held-out map for a judge log).
+#
+# Verified on main (integration/2026-11-08-main-port): frodo 0200 end to end (detector replay + streaming GSC + the C++ fusion,
+# --native-est on) against the checkpoint's offline GPN; see the merge commit's message for the numbers.
+#
+# The ONNX files are not in git (tools/fetch_models.sh installs them; manifest tools/models_manifests/models-2026-12-06.txt): the main
+# net at the path below, since 2026-11-23 sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx (27.2 MB, sha256 80f0ac0c, with its .onnx.json
+# and .onnx.dcc): the same weights as the deployed sim90_exposure_wide epoch 1 net, rewritten exactly (L0), a top-64 graph whose DCC runs
+# on the CPU for the NMS survivors (decode rtmo_dcc_cpu; docs/architecture/light-mainnet-design.md). Its engine is X.engine beside it
+# (onboard/net_engine.py build X.onnx --decode rtmo_dcc_cpu; ml_setup.hpp engine_path), selected by nothing else. Until 2026-11-23 this
+# line named the full graph sim90_exposure_wide_epoch_1_head_only.onnx (+ its .top64 cut), now OBSOLETE (models/learned/obsolete/).
+# GSC: qb INT8 (gsc_onnx:= default, models/learned/gsc_e2l_640x384.qb_int8.onnx).
+gate_detector: learned
+gate_map_preset: gpn
+
+params:
+  # --- the main net replay (tools/eval/det_ml_replay.yaml, the ~/stk det_ml_ort.yaml every GPN detector arm used) ---
+  DET_NET_BACKEND: ort
+  DET_NET_ENGINE: models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx   # the ML main net since 2026-11-23
+  DET_NET_ORT_THREADS: 4
+  DET_NET_DECODE: rtmo_dcc_cpu            # stage D (the engine's sidecar says the same; the C++ refuses an engine that is not stage D)
+  DET_NET_SCORE_MIN: 0.5
+  DET_NET_MAX_INST: 6
+  DET_NET_CORNER_CONF: 0.3
+  DET_NET_FALLBACK: "off"
+  DET_NET_REQUIRE_GATE: false
+  DET_NET_LAT_P99_MS: 10000.0
+  DET_NET_SELFTEST_N: 20
+  DET_V3_SEG_CHROMA: true
+  DET_V3_FILTER_COLOUR_GUARD_FIX: true
+  DET_MERGE_IOU: 0.6
+  DET_V2_FILTER_MIN_CONFIRMED: 3
+  DET_V3_PARTIAL_DIM: true
+  DET_V3_PARTIAL_DIM_GROW: 0.1
+  DET_V3_PARTIAL_DIM_MAX_OFF_DEG: 30.0
+  # --- GPN's detector switches (gap185 env.sh PA + PD, the near-owner rule) ---
+  DET_V2_RING_SPAN: true                  # the 2+2 strip fit is not range-trusted (det-closemodes)
+  DET_NET_AUX_POSE_PUBLISH: false         # the amodal fallback's own pose is NOT published: GSC owns the out-of-frame gate
+  DET_V3_EXT_BG_BEHIND: true              # D': a ring standing behind a far candidate is background (det-fargate)
+  DET_V3_EXT_BG_BEHIND_THROUGH: true      # D': ... unless its blocked side stays red through the band
+  DET_NET_AUX_NEAR_OWNER: true            # near-owner: the fallback owns gates nearer than any ranged main-net fix (gap185)

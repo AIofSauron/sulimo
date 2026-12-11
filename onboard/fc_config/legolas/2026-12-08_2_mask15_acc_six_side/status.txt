@@ -1,0 +1,14 @@
+MCU H743 (Rev.V) Clock=480MHz, Vref=3.33V, Core temp=64degC
+Stack size: 2048, Stack address: 0x2001fff8
+Configuration: CONFIGURED, size: 5254, max available: 131072
+Devices detected: SPI:1, I2C:1
+Gyros detected: gyro 1 locked dma
+GYRO=ICM42688P, ACC=ICM42688P, BARO=DPS310
+OSD: MAX7456 (30 x 16)
+System Uptime: 103 seconds
+CPU:13%, cycle time: 124, GYRO rate: 8064, RX rate: 15, System rate: 10
+Voltage: 2368 * 0.01V (6S battery - OK)
+I2C Errors: 3
+SD card: Startup failed
+FLASH: JEDEC ID=0x00ef4018 16M
+Arming disable flags: RXLOSS CLI

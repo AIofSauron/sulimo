@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# ./cal DRONE -- walk one drone through its calibrations from the laptop, archiving what is
+# live first: FC backup, six-side accelerometer (asks before installing), a short static IMU
+# log, camera intrinsics, the tape measurements, a fresh FC dump for PREFLIGHT.
+#
+#   ./cal frodo                    every step, each announced and skippable
+#   ./cal gollum --wifi            over Wi-Fi;  --host ALIAS for another ssh alias
+#   ./cal frodo --from static      start at a step;  --only camera,tape for just those
+#   ./cal frodo --list             the steps
+#   ./cal frodo --python PY        this laptop's Python (default: local.yaml's `python:`)
+#
+# The walk-through is tools/calibrate_drone.py, its settings calibration/cal.yaml, the
+# procedure docs/runbooks/calibrate-a-drone.md. This file only finds a python with PyYAML:
+# Git Bash's python3 is the Store stub or MSYS's, which has none.
+#
+# No environment variable is read or set here (CLAUDE.md): the Python comes from --python, then
+# local.yaml's `python_windows:` / `python:`, then the names and the aigp env, as ./walk-course
+# resolves it. The home directory is the shell's own tilde, never $HOME.
+
+set -u
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+home_dir=~                                     # this user's home by tilde expansion (tools/test_no_environment.py)
+
+local_cfg() {     # `KEY_windows` first under Windows, flat `key: value` lines
+	local f="$HERE/local.yaml" k v
+	[ -f "$f" ] || return 0
+	for k in $(command -v cygpath >/dev/null 2>&1 && echo "$1_windows") "$1"; do
+		v=$(sed -n "s/^$k:[[:space:]]*//p" "$f" | head -1 | tr -d '\r' \
+			| sed -e 's/[[:space:]]\{1,\}#.*$//' -e 's/[[:space:]]*$//' -e "s/^[\"']//" -e "s/[\"']$//")
+		if [ -n "$v" ]; then echo "$v"; return 0; fi
+	done
+}
+
+PY_ARG=""; ARGS=()
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--python) shift; [ -n "${1:-}" ] || { echo "--python needs a path"; exit 2; }; PY_ARG=$1 ;;
+		*) ARGS+=("$1") ;;
+	esac
+	shift
+done
+
+for c in "$PY_ARG" "$(local_cfg python)" python3 python \
+	"$home_dir/anaconda3/envs/aigp/python.exe" "$home_dir/miniconda3/envs/aigp/python.exe" \
+	"$home_dir/AppData/Local/anaconda3/envs/aigp/python.exe" \
+	"$home_dir/anaconda3/envs/aigp/bin/python" "$home_dir/miniconda3/envs/aigp/bin/python" \
+	"$home_dir/anaconda3/python.exe"; do
+	[ -n "$c" ] || continue
+	if command -v "$c" >/dev/null 2>&1 || [ -x "$c" ] 2>/dev/null; then
+		"$c" -c 'import yaml' >/dev/null 2>&1 && exec "$c" -u "$HERE/tools/calibrate_drone.py" "${ARGS[@]+"${ARGS[@]}"}"
+	fi
+done
+echo "no Python on this laptop has PyYAML. Create the aigp env (environment.yml), then set python_windows: or python: in local.yaml, or pass --python PY."
+exit 1

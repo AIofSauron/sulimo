@@ -1,0 +1,35 @@
+{
+ "_note": "Measured corner noise for pose_uncertainty.py, native (1920) px. Fitted 2026-10-16 on real Gollum 0185 against CoTracker+PnP label poses (tools/pose_unc/calibrate.py, winsorised likelihood: the CORE of the error; the gross tail is the NIS gate's). Read diagnostics/2026-10-16_pose_uncertainty_in_fusion/README.md for every number's n, its held-out score, and what it does not cover. (copy without the bearing model: the A/B arm)",
+ "classical": {
+  "model": "classical",
+  "floor_px": 0.56,
+  "size_frac": 0.0015,
+  "blur_gain": 0.0,
+  "resid_gain": 0.97,
+  "common_mode_px": 0.0,
+  "inner_only_scale": 5.0
+ },
+ "v2": {
+  "model": "classical",
+  "floor_px": 0.5,
+  "size_frac": 0.0,
+  "blur_gain": 0.0,
+  "resid_gain": 0.8,
+  "common_mode_px": 0.0
+ },
+ "net": {
+  "model": "net",
+  "floor_px": 0.54,
+  "size_frac": 0.0,
+  "conf_gain_px": 4.0,
+  "conf_missing": 0.5,
+  "resid_gain": 1.54,
+  "common_mode_px": 0.0
+ },
+ "partial": {
+  "model": "partial",
+  "across_px": 1.5,
+  "bias_frac": 0.15,
+  "normal_sigma_deg": 8.0
+ }
+}

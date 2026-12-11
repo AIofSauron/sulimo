@@ -1,0 +1,156 @@
+# Sulimo documentation site built with MkDocs Material (docs/contributing.md).
+#   mkdocs serve             live preview while writing, http://127.0.0.1:8000
+#   mkdocs build --strict    writes site/ (gitignored) for local viewing or GitHub Pages
+# Pages marked Generated come from tools/gen_docs.py and are committed.
+site_name: Sulimo
+site_description: Open-source autonomous drone racing stack (ROS 2 Humble, SE(3) control, TensorRT perception, Gate SLAM, and Gazebo + Betaflight Lockstep SITL).
+docs_dir: docs
+site_dir: site
+use_directory_urls: false
+strict: true
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+plugins:
+  - search
+  - offline
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  # Material that lives outside docs/ (runs/README.md, calibration/<drone>/README.md) is
+  # included, not copied, so it has one source. Paths are from the repository root.
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - getting-started/setup.md
+      - getting-started/first-run.md
+      - Where it stands: status.md
+      - The detectors: detectors.md
+  - Tutorials:
+      - Running Your First Simulated Race: tutorials/first-simulated-race.md
+      - Adding and Tuning a New Drone: tutorials/add-and-tune-drone.md
+      - Changing Parameters: tutorials/changing-parameters.md
+      - Generating Custom Trajectories: tutorials/custom-trajectories.md
+      - Calibrating a Real Quadcopter: tutorials/calibrating-quadcopter.md
+      - Reading and Analyzing Flight Logs: tutorials/analyzing-flight-logs.md
+  - Architecture:
+      - architecture/overview.md
+      - architecture/flight-sequence.md
+      - architecture/estimation.md
+      - architecture/vision.md
+      - V3_CANDIDATE.md
+      - V3_XRAY.md
+      - V3_EXPOSURE.md
+      - architecture/mlnet-realtime.md
+      - architecture/gsc-realtime.md
+      - architecture/perception-60fps-25w.md
+      - architecture/main-net-architecture-probe.md
+      - architecture/light-mainnet-design.md
+      - architecture/visibility-uncertainty-head.md
+      - architecture/mapping-guidance.md
+      - architecture/course-mapping.md
+      - architecture/control.md
+      - architecture/fc-link.md
+      - architecture/logging.md
+      - architecture/cpp-port-and-ros2.md
+      - architecture/ros2.md
+      - architecture/quad-model.md
+      - architecture/simulator.md
+      - architecture/timing.md
+  - Configuration:
+      - configuration/layers.md
+      - configuration/params.md
+      - configuration/params-reference.md
+      - configuration/autonomy-reference.md
+      - configuration/tuning.md
+      - configuration/se3-limits.md
+  - Runbooks:
+      - runbooks/sim-full-stack.md
+      - runbooks/get-the-models.md
+      - runbooks/run-file.md
+      - runbooks/scenarios.md
+      - runbooks/add-a-drone.md
+      - runbooks/calibrate-a-drone.md
+      - runbooks/walk-the-course.md
+      - runbooks/slam-how-to-run.md
+      - runbooks/deploy-and-fly.md
+      - runbooks/flight-test.md
+      - runbooks/flight-test-commands.md
+      - runbooks/collaborator-handoff.md
+      - runbooks/trajectories-and-speed-tuning.md
+      - runbooks/day-one-preflight.md
+      - runbooks/day-one-test-matrix.md
+      - runbooks/mode-probe.md
+      - runbooks/use-gsc.md
+      - runbooks/fly-v3.md
+      - runbooks/dla-engines.md
+      - runbooks/after-each-fast-flight.md
+      - runbooks/piloted-plant-flight.md
+      - runbooks/tune-a-param.md
+      - runbooks/fake-flight.md
+      - runbooks/troubleshooting.md
+      - learned/RUNTIME.md
+  - Drones:
+      - drones/gollum.md
+      - drones/gimli.md
+      - drones/legolas.md
+      - drones/gandalf.md
+      - drones/frodo.md
+      - drones/bilbo.md
+  - Testing:
+      - testing/running-tests.md
+      - testing/regression.md
+      - testing/replay.md
+      - testing/test-inventory.md
+  - Reference:
+      - reference/nodes.md
+      - history/decisions.md
+      - history/provenance.md
+      - contributing.md
+      - BRANCHES.md

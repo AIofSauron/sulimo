@@ -1,0 +1,55 @@
+{
+  "date": "2026-09-16",
+  "drone": "frodo",
+  "tool": "accel_calibrate.py --apply-to-fc, install finished by hand",
+  "session": "20231121_210624_accel_cal (board clock unset; real date 2026-09-16)",
+  "raw_units_per_count": 4.0,
+  "raw_units_per_count_note": "not probed on this board -- the tool probe was contaminated (see note). Taken as 4 exactly: the ICM42688P reports 2048 LSB/g and MSP_RAW_IMU 512 counts/g. Bilbo probed 4.0023 on the same sensor.",
+  "offset_counts": [
+    0.552,
+    -1.405,
+    -3.131
+  ],
+  "installed": [
+    2,
+    -6,
+    -13,
+    1
+  ],
+  "verification": {
+    "level_accel_before_counts": [
+      13.1,
+      -6.3,
+      508.3
+    ],
+    "level_accel_after_counts": [
+      12.4,
+      -5.1,
+      512.0
+    ],
+    "predicted_shift_counts": [
+      -0.5,
+      1.5,
+      3.25
+    ],
+    "measured_shift_counts": [
+      -0.7,
+      1.2,
+      3.7
+    ],
+    "norm_after_counts": 512.2,
+    "norm_after_g": 1.0004,
+    "note": "residual x 12.4, y -5.1 is the bench about 1.4 deg off level, not sensor error"
+  },
+  "tool_failure": "--apply-to-fc did not complete. Its raw-units probe compares a level reading before and after writing a known z zero; the drone was moved between the two measurements (before z = -1.4, i.e. on its side; after z = 253.3 = 512 - 256, i.e. level with the probe offset applied), so the delta came out negative and it refused. A second attempt through fc_cli.write_settings hit the same 15 s post-reboot MSP timeout Bilbo hit. The save reached EEPROM before the reboot in both cases; confirmed by reading it back after a power cycle.",
+  "eskf15_accel_scale_candidate": [
+    0.99742,
+    0.9992,
+    1.00024
+  ],
+  "gyro_offset_dps": [
+    -0.0072,
+    0.006,
+    -0.0223
+  ]
+}

@@ -1,0 +1,485 @@
+# tools/ros2/plant/gollum.yaml -- Gollum as the simulator's quadcopter (native/sim/quad_plant.hpp,
+# 2026-10-03). tools/ros2/bundle.py reads it for a run with --drone gollum, and the simulator node
+# then flies this model instead of its toy (docs/architecture/ros2.md, "The simulator").
+#
+# What the plant flies (2026-10-14 evening, branch gollum-plant-nominal-from-fit-and-literature): the `nominal`
+# set below, by default (start_sequence --sim-plant nominal). Where Gollum's PQ1 flights measured a value (the
+# `fit` block at the end: tools/sysid/fit_gollum_plant.py over 23 runs and tools/sysid/fit_thrust_chain.py over 91,
+# the real drone) the fit is the nominal;
+# where they did not, the literature or the physics of the FC's own settings is. `distribution` gives each a
+# range for a robustness study to draw from (tools/sim_racing/patch_bundle.py sets a drawn value in a bundle:
+# `bundle_key`). `legacy` is the set every run flew before this (--sim-plant legacy), kept for A/B.
+#
+# What the plant does NOT own, bundle.py adds from where the stack reads it, so the two cannot drift apart:
+#   the stack     hover_throttle 0.215 at hover_v_ref 23.2 V, hover_v_exp 1 (autonomy.yaml), cells 6 (--cells).
+#                 The plant's thrust is anchored there: at the stack's hover throttle and v_ref it holds 1 g,
+#                 whatever its exponent. The stack's thrust map (thrust_map_exp 2, the law's --course-thrust-exp)
+#                 is the LAW's model of the airframe; the plant's exponent is its own (`thrust_exp`)
+#   the FC dump   onboard/fc_config/gollum/<newest>/dump_all.txt, the file PREFLIGHT reads: PID
+#                 profile --pid-profile (2): p, i, d_min, angle_level_strength, level_limit;
+#                 the active rate profile's yaw rates; min_check, dshot_idle_value. With `fc_terms` (below) also
+#                 thr_mid / thr_expo (the rate profile), thrust_linear, tpa_mode / tpa_rate / tpa_breakpoint,
+#                 dyn_idle_* (dshot_bidir must be ON), feature AIRMODE and airmode_start_throttle_percent
+#
+# Labels: [measured: run, method] / [literature: citation, the figure or table used] / [estimate: why].
+#
+# Gollum's hardware as the repositories record it (2026-10-14, a search of PQ1 and PQ2: every doc, the FC dumps, the
+# logs): NO file gives the all-up mass, the frame or its wheelbase, the motors (make, stator, KV), the props (size,
+# pitch, blades), the ESC or the pack's brand and weight; PQ1 website/docs/hardware/index.md:53 says so itself
+# ("not recorded anywhere"). What is recorded: a 6S lithium pack, "5 Ah" (PQ1 flight_plans/2026-09-19_pm.md:48, a
+# charger note); PID profile 2 is named `8"`, the vendor's 8-inch tune (PQ1 onboard/seqlib/args.py:872); Betaflight
+# 4.4.3 on an H743 (BF_BLOCK2), DSHOT300 with bidirectional telemetry, motor_poles 14, AIRMODE on; the Jetson Orin
+# NX 16 GB on a Seeed A603, the IMX477. From the logs: Bilbo's (built the same) props-off ESC telemetry, run 0007
+# (2026-09-16), 9700-10900 rpm at motor outputs 0.389-0.407 on 23.1 V: 1050-1090 rpm per volt of drive, so a
+# motor KV of ~1100-1150 (no-load at ~95 % of KV x V) [measured: PQ1 Logs/bilbo/0007_.../csv/fc_esc.csv and
+# fc_motor.csv at t 704.5 s; mechanical rpm, 14 poles]. A scale reading of the drone replaces the mass prior below.
+#
+# The FC's throttle path (Betaflight 4.4.3 source: fc/rc.c rcLookupThrottle and initRcProcessing, flight/mixer.c
+# mixTable / applyMixerAdjustment / applyMixToMotors, flight/pid.c pidCompensate/ApplyThrustLinearization, the dump
+# 2026-09-22_1_acclpf10, rate profile 0, PID profile 2): min_check 1050, then the throttle curve thr_mid 54 / thr_expo
+# 68, then thrust_linear 40 (compensated on the collective, applied per motor), then the motor range (dynamic idle on,
+# dyn_idle_min_rpm 2900, so the range starts at DSHOT_MIN_THROTTLE and the idle is a PID on the slowest rotor). Since
+# 2026-10-14 evening the plant EMULATES it (quad_plant.hpp Betaflight; `fc_terms` below switches each term on per set):
+# the stack's hover throttle 0.215 is rcCommand 1304, a mixer throttle 0.304 (past TPA's 0.300 breakpoint), 0.263 after
+# thrust_linear's compensation and a collective motor output of 0.320 -- what the plant's thrust map is anchored on
+# (the legacy set: 0.219). So `thrust_exp` is the motor's own, thrust against the ESC's command at the pack's terminal
+# voltage: the motor's physics (duty x V = R i + w / KV, the torque ~ w^2, thrust ~ w^2) gives 1.83-1.96 for a
+# resistive drop of 5-20 % of the drive at full duty, 2.0 with none, 1.72 at 30 %; Gollum's piloted flights, read
+# through the whole path with the pack's measured fast sag in the plant, give 2.0 (fit.thrust_chain). The drive at the hover is
+# then 0.32 x 23.2 V = 7.4 V, ~8300 rpm at KV 1100 unloaded: an 8-inch prop holding ~1.4-1.9 kg (UIUC APC 8x4 ct
+# 0.098-0.13), where the plant's legacy collective 0.219 would give ~5600 rpm and 0.7 kg.
+
+nominal:                # what the plant flies for --drone gollum (bundle.py, --sim-plant nominal, the default)
+  mass_kg: 1.745        # [measured: weighed, 1.745 kg, reported by the owner 2026-10-18 (taken as the all-up flying weight
+                        #  with its pack). Replaces the 1.8 estimate, whose two cross-checks were:
+                        #  the hover's drive (7.4 V at KV ~1100: ~8300 rpm) with an 8-inch prop's static ct 0.098-0.13
+                        #  (UIUC Propeller Data Site, APC 8x4 static, via tools/quad/quad8.yaml) holds 1.4-1.9 kg; the
+                        #  hover's power (run 0090: 14.8 A mean, 19.8 A peak, 23.4 V, less ~20 W for the Jetson and FC)
+                        #  through momentum theory, P = (m g)^1.5 / sqrt(2 rho A) / (FM eta) on four 8-inch disks, FM eta
+                        #  0.35-0.55 (0.43 is Bauersfeld & Scaramuzza 2022's racing quad: 130 W to hover 0.752 kg on
+                        #  5.1-inch props, arXiv 2109.04741 Sec. VII) gives 1.6-2.2 kg. A scale reading replaces it]
+  arm_m: 0.18           # [estimate: the centre to a motor; 8-inch props need >= 0.144 m on a QUADX, 8-inch frames
+                        #  are 330-380 mm motor to motor]
+  ixx: 0.012            # [estimate: kg m^2, roll. Lumped masses: four motors and props (0.067 kg each) on the 0.18 m
+  iyy: 0.014            #  arms, the arms as rods (0.03 kg each), the rest (1.4 kg) a 0.16 x 0.10 x 0.10 m box with the
+  izz: 0.022            #  pack 5 cm off the CG: 0.0093 / 0.0112 / 0.0142; the F450's bifilar-measured 0.0107 / 0.0111
+                        #  / 0.0229 at 1.06 kg and 0.225 m arms (arXiv 2105.14231, the parameter table of Sec. 2),
+                        #  scaled by m r^2 to 1.8 kg and 0.18 m: 0.0116 / 0.0121 / 0.0249. The legacy 0.025 / 0.025 /
+                        #  0.045 is about twice both]
+  yaw_torque_m: 0.0132  # [literature: a rotor's reaction torque per newton, cp D / (2 pi ct) = 0.040 x 0.2032 /
+                        #  (2 pi 0.098) from UIUC's APC 8x4 static data (tools/quad/quad8.yaml); PX4/RotorS's x500 use
+                        #  0.016 (the legacy value); a higher pitch or three blades raise cp more than ct]
+  rot_damping: 0.002    # [estimate: N m s / rad, the rotors' and the body's angular damping; unconstrained]
+  twr: 6.0              # [estimate: thrust to weight at the motors' ceiling, a hard cap. The FC's throttle path above
+                        #  puts the hover at a collective of 0.32, so (1 / 0.32)^2 = 9.7 at full duty with no resistive
+                        #  drop, 7.4-9.1 with 5-20 %; KV ~1100 on ~22 V under load (~20,000 rpm) with UIUC APC 8x4's ct
+                        #  gives 2.4 kg a motor, 5.4 at 1.8 kg. The plant's own pack sag (r_int, current ~ thrust^1.5)
+                        #  holds full stick to ~4 g before the cap binds; legacy 4.0]
+  radius_m: 0.27        # [estimate: the prop tips' circle, 8-inch props on the 0.18 m arms; what repeats.py and
+                        #  rungs_report.py judge clearance with (RADIUS 0.27)]
+  thrust_exp: 2.0       # [measured: fit.thrust_chain, tools/sysid/fit_thrust_chain.py on Gollum's eight piloted
+                        #  flights 0077-0086 (2026-09-18) through Betaflight's whole throttle path: thrust ~ (o /
+                        #  o_hover)^n in the ESC's command o AFTER the curve, RC smoothing, throttle boost and
+                        #  thrust_linear, at the pack's terminal voltage. The flights read an APPARENT 1.79 (run
+                        #  bootstrap 1.77-1.84) over 0.55-1.47 g (stick 0.165-0.282, collective 0.25-0.40): the pack's
+                        #  fast sag rides on every thrust change and reads it low. The plant flown the same way with
+                        #  its own pack (r_int 0.061, i_hover 16.7, below) and read by the same fit gives 1.79 at 2.01
+                        #  (1.77-1.84 at 1.99-2.05; the fit's modelling choices move the 1.79 by +-0.04, 1.95-2.10).
+                        #  The motor's physics' 1.83-1.96 (above) assumed no pack. The first nominal's 1.45 and the
+                        #  literature prior 1.9 are retired. Differential thrust per unit of PID output at the hover,
+                        #  n / o_hover x thrust_linear's slope = 2.0 / 0.320 x 1.062 = 6.6 x the hover thrust; the
+                        #  legacy set's 8.6. NOT the stack's: the law keeps its own --course-thrust-exp]
+  rpm_hover: 7700       # [estimate: a rotor's speed at the hover's thrust, rpm, read only by the FC's dynamic idle
+                        #  (rpm ~ sqrt(thrust)): KV 1100-1150 (Bilbo's run 0007, above) x the 7.4 V drive at the
+                        #  0.320 collective x 0.85-0.97 under load. Gollum's ESC telemetry was never logged]
+  motor_tau_s: 0.05     # [estimate: the throttle-to-thrust lag, params.yaml MODEL_TAU_A (the stack's V4/V5 vehicle
+                        #  model, ESC included). Literature, 5-inch racing quads: 33 ms (Bauersfeld et al. 2021,
+                        #  NeuroBEM, arXiv 2106.08015 Sec. IV-D, 2306 motors), 39.1 ms (Foehn et al. 2022, Agilicious,
+                        #  arXiv 2307.06100 Fig. 3C); an 8-inch prop on a ~1100 KV motor: rotor inertia ~4-6x, the
+                        #  motor's electrical damping kt^2 / R ~2.5-5x, so 1.1-2.3x those: 36-90 ms]
+  drag_kl: 0.243        # [measured: fit.drag_horizontal, 16 runs 0123-0185, linear 0.243 /s (p05-p95 0.166-0.279) at
+                        #  <= 2.5 m/s. The rotors' drag, linear in the airspeed (Faessler, Franchi & Scaramuzza 2018,
+                        #  RA-L, arXiv 1712.02402 Sec. VII-C: dx 0.42-0.54, dy 0.24-0.39 /s on a 0.61 kg 6-inch quad;
+                        #  RotorS/PX4's 8.06e-5 N s/m per rad/s gives 0.17 /s for 1.8 kg at its hover rotor speed):
+                        #  Gollum's is plausible. Linear holds at the line's advance ratio (12 / ~95 m/s tip = 0.13)]
+  drag_kq: 0.012        # [literature: the body's parasitic drag, 0.5 rho Cd A / m, quadratic: A 0.035 m^2 (the
+                        #  reference areas of Bauersfeld & Scaramuzza 2022, arXiv 2109.04741 Fig. 1 / Table III: 200 cm^2
+                        #  for a 0.75 kg 5-inch quad, 800 cm^2 for a 5 kg 12-inch one), Cd 1.0, 1.8 kg: 0.012 /m. The
+                        #  flights cannot see it (0.05 m/s^2 at 2 m/s; both terms fitted together: kq 0.024, -0.12..0.20).
+                        #  The V5 0.0493 /m would be a 0.15 m^2 plate]
+  drag_dz: 0.40         # [measured: fit.thrust_chain, 1/s along body z, fitted with the exponent on the eight piloted
+                        #  flights (vertical speeds sd 0.55-0.70 m/s): 0.24 (0.21-0.30), which the plant flown the
+                        #  same way returns at 0.37 (0.33-0.45; a gust of 0.3 m/s^2 instead of 0.2 moves it up ~0.1):
+                        #  the closed loop through the pilot reads the drag low. Consistent with the physics, which it
+                        #  replaces: params.yaml MODEL_DZ (V5) 0.495; blade-element theory at the hover
+                        #  (sigma a / 4 ~ 0.14, lambda_h = v_i / (w R) ~ 0.08-0.1) gives dT/T per m/s ~ 0.05-0.06,
+                        #  so 0.5-0.6 /s. At racing it is the larger drag: 12 m/s at 50
+                        #  deg of tilt puts 9.2 m/s through the disks (4.6 m/s^2 of thrust lost) and 7.7 m/s across.
+                        #  NeuroBEM's quadratic thrust model misses the vertical force by 7.96 N rms on a 0.75 kg quad
+                        #  at up to 18 m/s (arXiv 2106.08015 Table II, `Fit`): the effect is real and large]
+  capacity_ah: 5.0      # [measured: "both packs on the charger -- 5 Ah" (PQ1 flight_plans/2026-09-19_pm.md:48,
+                        #  2026-09-20_am.md:55). The dump's bat_capacity 20000 is the vendor's default, not the pack]
+  cell_v_rest: 4.123    # [measured] run 0090 (2026-09-18): 24.74 V resting, 6S
+  cell_v_empty: 3.5     # [estimate] where the linear charge curve ends
+  r_int: 0.061          # [measured: fit.pack, the pack's FAST resistance: each takeoff's logged voltage (the FC's
+                        #  0.33 Hz display filter put in the model) against its logged current as two branches, one
+                        #  instant and one slow; 35 Gollum takeoffs p10-p90 0.052-0.068 (Frodo's 30: 0.057-0.066).
+                        #  Any lag on it beyond the current meter's own worsens the fit (0.2 s: rms x1.24). The slow
+                        #  branch, 0.035 ohm at tau 8-20 s, is NOT modelled (below). Run 0090's 0.0816 (and the
+                        #  2-7 s step's 0.081 over 16 runs) is the two together]
+  i_hover: 16.7         # [measured: fit.pack, the current at 1 g (the IMU's specific force over the second before
+                        #  each 1 Hz current sample), 49 Gollum runs p10-p90 13.6-18.0 A; run 0090 read 19]
+  i_idle: 1.0           # [estimate] the FC, the Jetson and the motors at idle
+
+# A range per value for a robustness study. `bundle_key`: the bundle's dotted key (patch_bundle.py KEY=VALUE, or
+# KEY*=FACTOR for type `scale`). Types: uniform [lo, hi]; loguniform [lo, hi] (ln uniform); scale [lo, hi] (a factor
+# on the bundle's own value, the stack's for the hover throttle); fixed (not drawn). Draws independent, except that
+# `with: X` draws at X's quantile. The nominal is the `nominal` set's value (1 for a scale).
+distribution:
+  mass_kg:      {type: uniform, range: [1.72, 1.77], bundle_key: sim.plant.airframe.mass_kg,
+                 source: "measured: 1.745 kg weighed (owner, 2026-10-18); +-25 g for the scale and pack-to-pack spread"}
+  arm_m:        {type: uniform, range: [0.165, 0.19], bundle_key: sim.plant.airframe.arm_m,
+                 source: "estimate: 330-380 mm motor to motor, 8-inch frames"}
+  ixx:          {type: loguniform, range: [0.008, 0.020], bundle_key: sim.plant.airframe.ixx,
+                 source: "estimate: the lumped model 0.0093 and the F450 scaled 0.0116 (arXiv 2105.14231), x 0.7-1.6"}
+  iyy:          {type: loguniform, range: [0.009, 0.022], bundle_key: sim.plant.airframe.iyy, with: ixx,
+                 source: "estimate: as ixx (0.0112 lumped, 0.0121 the F450 scaled)"}
+  izz:          {type: loguniform, range: [0.014, 0.035], bundle_key: sim.plant.airframe.izz,
+                 source: "estimate: 0.0142 lumped, 0.0249 the F450 scaled"}
+  yaw_torque_m: {type: uniform, range: [0.011, 0.020], bundle_key: sim.plant.airframe.yaw_torque_m,
+                 source: "literature: UIUC APC 8x4 0.0132, PX4/RotorS 0.016; a higher pitch or three blades to ~0.02"}
+  rot_damping:  {type: loguniform, range: [0.0005, 0.005], bundle_key: sim.plant.airframe.rot_damping,
+                 source: "estimate: unconstrained"}
+  twr:          {type: uniform, range: [4.0, 8.0], bundle_key: sim.plant.airframe.twr,
+                 source: "estimate: 5.4 from KV and UIUC ct, 7.4-9.7 from the FC's hover collective; the pack's sag binds first"}
+  thrust_exp:   {type: uniform, range: [1.8, 2.4], bundle_key: sim.plant.airframe.thrust_exp, with: r_int,
+                 source: "measured: the plant's exponent that reads Gollum's apparent 1.79 (1.77-1.84) through the same fit, 1.99-2.05; the fit's modelling choices (the accelerometer's filter, the dead time's sign, the FC's filters) +-0.04 on the 1.79 widen it to 1.95-2.10. Drawn WITH r_int (at its quantile): a faster sag reads the exponent lower (n 2.0 reads 1.84 at r_int 0.045, 1.73 at 0.075), so the two together keep the plant reading 1.76-1.82; WIDENED to 2.4 (2026-10-16, fastest-runs-validate-plant 8f2507e): the pooled 3-drone refit reads 2.26 (95 % 1.98-2.46), absorbing Betaflight's RC smoothing and throttle boost New gear (e6fecb1): 1.83 (1.71-1.95) free, but only 5 of 868 windows move the stick > 0.03 and a constant download on the noodles reads x1.17 high; bottom lowered to 1.8, nominal 2.0 kept (costs the new-gear fit 11)."}
+  rpm_hover:    {type: uniform, range: [6500, 9000], bundle_key: sim.plant.airframe.rpm_hover,
+                 source: "estimate: KV 1100-1150 x 7.4 V x 0.8-1.05; only the dynamic idle reads it"}
+  motor_tau_s:  {type: loguniform, range: [0.035, 0.09], bundle_key: sim.plant.airframe.motor_tau_s,
+                 source: "literature: 33 ms (NeuroBEM) and 39.1 ms (Agilicious) on 5-inch props, x 1.1-2.3 for an 8-inch"}
+  drag_kl:      {type: uniform, range: [0.166, 0.36], bundle_key: sim.plant.airframe.drag_kl,
+                 source: "measured p05-p95 0.166-0.279 at the hover's thrust; the top raised to 0.36: the rotors' drag goes as the rotor speed (Faessler 2018; RotorS), sqrt(T / T_hover) = 1.25-1.48 at the line's 1.56-2.2 g, which a constant kl cannot follow"}
+  drag_kq:      {type: uniform, range: [0.0, 0.04], bundle_key: sim.plant.airframe.drag_kq,
+                 source: "literature: A 0.02-0.05 m^2, Cd 0.7-1.2, m 1.5-2.2 kg (Bauersfeld & Scaramuzza 2022); the fit's both-terms 0.024 at the top; WIDENED to uniform 0-0.035 (2026-10-16, fastest-runs-validate-plant 8f2507e): the pooled logs (<= ~3.5 m/s) fit kq 0 (95 % -0.036..0.022) with kl 0.259; kl/kq trade off (r -0.94), 2.3-7.7 m/s^2 at 12 m/s New gear 2026-10-16 (fastest-runs-validate-plant e6fecb1): log-only quadratic 0.0183 (0.0095-0.033), grid minimum exactly 0.012; top raised to 0.04."}
+  drag_dz:      {type: uniform, range: [0.15, 1.2], bundle_key: sim.plant.airframe.drag_dz,
+                 source: "measured: 0.33-0.45 through the plant from the piloted flights' 0.21-0.30, to 0.55 for a larger gust than the logs' residual shows; V5 0.495 and blade-element 0.5-0.6 at the hover inside it. Forward flight lowers the induced inflow (less loss), the inflow's own rise steepens it (more): the flights are all under 2.5 m/s; WIDENED to 1.2 (2026-10-16, fastest-runs-validate-plant 8f2507e): the pooled refit reads 0.89 (95 % 0.36-1.27), part of it Betaflight's throttle chain the plant lacks New landing gear only (e6fecb1, hover band, stick 0.20-0.22): 0.22 (0.18-0.28) at n=2 -- the same log-level read the closed-loop check above shows reads low (0.24 -> 0.37 through the plant), so the nominal stays 0.40 and only the bottom is lowered to 0.15."}
+  hover_throttle: {type: scale, range: [0.95, 1.05], bundle_key: sim.plant.airframe.hover_throttle,
+                 source: "measured: the plant's hover off the law's. Gollum's hover at 23.2 V was 0.209-0.215 on 2026-09-21/22, 0.228-0.238 on 09-19/20 (another landing gear); fly_repeats.py --disturbed draws the same U(-5 %, +5 %)"}
+  r_int:        {type: uniform, range: [0.045, 0.075], bundle_key: sim.plant.airframe.r_int,
+                 source: "measured: the fast branch, p10-p90 over 35 Gollum takeoffs 0.052-0.068 and Frodo's 30 0.057-0.066, widened by the packs that never flew a logged takeoff"}
+  capacity_ah:  {type: fixed, bundle_key: sim.plant.airframe.capacity_ah, source: "measured: the 5 Ah packs"}
+  radius_m:     {type: fixed, bundle_key: sim.plant.airframe.radius_m,
+                 source: "the judge's geometry (repeats.py RADIUS 0.27); draw it as arm_m + 0.09 only if the judge reads the drawn circle"}
+
+# Betaflight 4.4.3's terms the plant emulates (quad_plant.hpp Betaflight, tools/ros2/bundle.py FC_TERMS), per set; each
+# off in a set that does not name it. Their numbers come from the dump. The legacy set names none: Alex's plant, bit for
+# bit (the gtests, test_timed_line_law's legacy recorded flight)
+fc_terms:
+  nominal: [throttle_curve, thrust_linear, tpa, airmode, dyn_idle]
+  legacy: []
+
+# NOT modelled (the plant's structure or its Betaflight emulation would have to change), for the robustness study:
+#   - throttle boost (5, a 15 Hz high-pass on the throttle), anti-gravity (160), feedforward (f 108 / 146 / 280), the D
+#     boost (d_max_gain 28; d_min is the D), iterm_relax (RP, setpoint), RC smoothing, the gyro / D-term / notch / RPM
+#     filters, the 4 kHz PID loop (pid_process_denom 2; the plant's 1 kHz), the crash and yaw-spin recoveries
+#   - in the emulated terms: TPA from the step's own throttle (the FC: the loop before's, 0.25 ms); the I-term reset
+#     before the step's PID (the FC: after it); the dynamic idle's rotor speed from the plant's thrust and rpm_hover (the
+#     FC: the ESCs' telemetry), and its I term starting at 0 on the arm (the FC's winds to 5 % while disarmed)
+#   - AIRMODE OFF as 4.4.3 flies it: the legacy set's mixer is Alex's (the mix scaled into range, the throttle clamped
+#     only above 0.5), not 4.4.3's airmode-off applyMixerAdjustment (authority halved at zero throttle)
+#   - the rotors' drag growing with the rotor speed (a constant kl; the range covers it), the thrust's dependence on
+#     the airspeed beyond the linear body-z term (translational lift, Faessler 2018's kh 0.009 /m; blade flapping's
+#     pitch moment with speed), flying down through the own wake
+#   - the rotors' inertia: spin-up against spin-down, a rotor's acceleration torque in yaw, gyroscopic coupling
+#   - ground effect (Cheeseman-Bennett, 1 / (1 - (R / 4 z)^2): +0.4 % at the 0.40 m look height, +7 % at 0.10 m)
+#   - the pack: a linear charge curve, a constant r_int (the fast branch); its slow branch (fit.pack: 0.035 ohm at
+#     tau 8-20 s, ~0.5 V at the hover after a minute) -- the plant's pack reads that much high late in a flight; the
+#     ESC's current limit; the motors' ceiling a hard clip
+#   - the thrust map's curvature: the piloted flights' log thrust against log collective bends by -0.04 (-0.11..0.00)
+#     per (log o)^2 about the hover, the plant's (the pack's fast sag, current ~ thrust^1.5) by -0.13..-0.21: the real
+#     map is straighter than the plant's beyond the flights' 0.55-1.47 g, by 2-4 % of thrust at 2.5 g. Not explained
+#     (the prop's thrust coefficient rising with Reynolds number would do it; nothing measures it)
+#   - wind and turbulence (sim_node push_ned is a constant push), frame flex, vibration, the FC's level off the truth
+#     (sim_node fc_att_bias_deg), the graph's own dead time (sim_node stick_delay_s: the measured 70-80 ms is the chain)
+
+# The set every run flew until 2026-10-14 evening (--sim-plant legacy): these estimates, the stack's thrust_map_exp as
+# the plant's exponent, params.yaml's MODEL_TAU_A and MODEL_DZ, the drag's `high` end, the dump's bat_capacity.
+legacy:
+  airframe:
+    mass_kg: 1.8          # [estimate] an 8-inch frame with a Jetson Orin NX, a camera and a 6S pack
+    arm_m: 0.18           # [estimate] the centre to a motor (a ~360 mm wheelbase)
+    ixx: 0.025            # [estimate] kg m^2: roll
+    iyy: 0.025            # [estimate] kg m^2: pitch
+    izz: 0.045            # [estimate] kg m^2: yaw
+    yaw_torque_m: 0.016   # [estimate] a rotor's reaction torque per newton of thrust
+    rot_damping: 0.002    # [estimate] N m s / rad
+    twr: 4.0              # [estimate] thrust to weight at full throttle
+    radius_m: 0.27        # [estimate] the prop tips' circle: 8-inch props on the 0.18 m arms
+    rpm_hover: 8000.0     # [unused: this set has no dynamic idle] quad_plant.hpp's default
+  battery:
+    cell_v_rest: 4.123    # [measured] run 0090 (2026-09-18): 24.74 V resting, 6S
+    cell_v_empty: 3.5     # [estimate] where the linear charge curve ends
+    r_int: 0.0816         # [measured] run 0090: (24.74 - 23.19) V at 19 A
+    i_hover: 19.0         # [measured] run 0090: 19 A in the steady hover
+    i_idle: 1.0           # [estimate] the FC, the Jetson and the motors at idle
+
+# The horizontal drag's two ends (start_sequence --sim-drag high|low, bundle.py). Asked for, an end replaces the set's
+# own drag, in either set: `high` the V5 quadratic (the legacy set's drag), `low` the linear term the flights measure.
+# Racing speed (12-15 m/s) is an extrapolation from every flight Gollum has flown (<= 2.5 m/s) either way. The nominal
+# at 12 m/s, body level: 0.243 x 12 + 0.012 x 144 = 4.6 m/s^2 (the distribution's ends 2.6 and 7.8); high 7.1, low 2.9.
+drag:
+  high:                 # [estimate: params.yaml MODEL_KQ 0.0493 /m, the V5 vehicle model, which airframe not recorded;
+    kl: 0.0             #  7.1 m/s^2 at 12 m/s. bundle.py takes kq from params.yaml]
+  low:                  # [measured: fit.drag_horizontal below: linear only, 0.243 /s (p05-p95 over the runs
+    kl: 0.243           #  0.166-0.279); 2.9 m/s^2 at 12 m/s. Both terms together fit no better (residual 0.8755
+    kq: 0.0             #  m/s^2 for linear alone and for both, 0.8759 for quadratic alone)]
+
+fit:                    # what Gollum's PQ1 flights measure (2026-10-14, tools/sysid/fit_gollum_plant.py). The nominal set
+                        # takes the drag's linear term from it; the hover throttle is the stack's (0185's 0.214 = the
+                        # flown 0.215); the attitude loop is the FC emulation's outcome, checked against it (lag 170 ms)
+  attitude_loop:        # [measured: fit_gollum_plant.py, the FC's ANGLE target (stick x level_limit 55) to the FC's
+                        #  own attitude, first-order lag + dead time + gain over each HOVER/COURSE span on a 100 Hz
+                        #  grid; 12 roll and 14 pitch spans of runs 0099-0185 where the target moved (std > 1 deg) and
+                        #  the fit held (rms < 1.5 deg); median (p10-p90)]
+    dead_time_s: {roll: 0.08, pitch: 0.07, range: [0.05, 0.10]}
+    lag_s: {roll: 0.17, pitch: 0.17, range: [0.14, 0.21]}
+    gain: {roll: 0.976, pitch: 0.972, range: [0.935, 0.994]}
+    # Frodo's box steps 0170-0176 (PQ1 tools/sysid_step.py, pitch): 80 ms (one run 100), 150-180 ms, 0.94-0.98.
+    # The dead time is the whole chain the stack sees (its tick, the RC frame, the FC, the attitude reply). On the
+    # ROS graph the plant's ANGLE is a 158 ms lag (level_strength 50) and the graph's own chain ~35 ms: the
+    # disturbed repeats' added 45 ms (sim_node stick_delay_s) makes the measured 80.
+  thrust_map:
+    hover_throttle_at_23_2_v:   # [measured: the IMU's |f_z| against the throttle sent and the loaded voltage, the
+                                #  exponent held at 2, each run's airborne span over 0.25 m]
+      runs_2026_09_19_20: [0.228, 0.238]     # 0123-0137, 0132-0133 (on the noodles)
+      runs_2026_09_21_22: [0.209, 0.215]     # 0154-0185 (the new landing gear); 0185: 0.214, flown with 0.215
+      run_0090: 0.236                        # [measured: run 0090, the static hover, 19 A at 23.19 V]
+    exponent: 2.0       # [the flown thrust_map_exp, on the STICK: the autonomous runs alone cannot identify it (the
+                        #  throttle moves +-5 % about the hover and the loop closes on it; thrust_chain below shows
+                        #  why). The plant's own exponent, on the collective after the FC's path, is thrust_chain's]
+    voltage_exponent: 1.0   # [measured: thrust_chain.voltage, between runs 0.99 (0.85-1.18) on 46 Gollum runs over
+                        #  21.4-24.0 V: the hover's collective goes as 1 / V. The stack's hover_v_exp 1 stays]
+  drag_horizontal:      # the V5 quadratic (MODEL_KQ 0.0493 /m) gives 0.2 m/s^2 at 2 m/s, 7.1 at 12; what Gollum's flights
+                        # measure:
+    linear_per_s: 0.243 # [measured: 16 Gollum runs 0123-0185, the IMU's body-x/y specific force (thrust has none
+                        #  there, so it is the drag: 0.49 m/s^2 at 2 m/s) against the body-frame velocity (est.csv
+                        #  rotated by the ESKF's attitude), 0.2 s means, each run and axis its own accelerometer
+                        #  offset; p05-p95 over the runs (bootstrap) 0.166-0.279 /s; 2.9 m/s^2 at 12 m/s]
+    linear_p05_p95: [0.166, 0.279]
+    quadratic_alone_per_m: 0.138    # [measured: the same; p05-p95 0.090-0.157. 20 m/s^2 at 12 m/s: not a quad's]
+    note: >-
+      At <= 2.5 m/s (speed p50 1.4, p95 1.9) the data cannot tell linear from quadratic: both together kl 0.20
+      (-0.15..0.48) and kq 0.024 (-0.12..0.20), residual rms 0.8755 / 0.8759 / 0.8755 m/s^2 for linear, quadratic,
+      both. sysid_step.py's form (dv/dt = a(-g tan pitch) - c v + b along the heading) on the same runs, where it
+      explains half the variance or more: c 0.08-0.25 /s (0185 0.083, R2 0.75); on Frodo's box steps 0170-0176
+      0.12-0.29 /s (PQ1 docs/METHOD.md 6.5). Racing speed (12-15 m/s) is an extrapolation from every flight.
+  drag_body_z_per_s: 0.40   # [measured: thrust_chain below, fitted with the exponent on the piloted flights and carried
+                            #  through the plant (0.24 read, 0.37 meant); V5's 0.495 inside the range]
+  thrust_chain:         # tools/sysid/fit_thrust_chain.py (2026-10-14 late): the IMU's body-z specific force against the
+                        # throttle through Betaflight's WHOLE path from the dump (min_check, the curve, RC smoothing's PT3
+                        # at 10 Hz, throttle boost 5 at 15 Hz, thrust_linear, dynamic idle's range; the accelerometer's
+                        # biquad at the run's acc_lpf_hz), each run its own dead time, rotor lag and intercept, 0.1 s
+                        # means, the run's 4-sigma outliers dropped; tests in tools/sysid/test_fit_thrust_chain.py
+    piloted:            # [measured: Gollum's eight piloted flights 0077, 0078, 0081-0086 (2026-09-18, acc_lpf_hz 10),
+                        #  the pilot's stick from fc_rc.csv at 25 Hz, the IMU at 25-65 Hz, 394 s airborne, 2977 bins]
+      apparent_exponent: 1.790          # run bootstrap (2000): 1.767-1.836; per run 1.75-1.92 (p10-p90 1.77-1.88)
+      apparent_exponent_p025_p975: [1.767, 1.836]
+      drag_dz_read: 0.238               # 0.205-0.302; corr with the exponent 0.77
+      stick_p02_p98: [0.165, 0.282]     # the throttle range that sets it: collective 0.248-0.400, specific force
+      collective_p02_p98: [0.248, 0.400]   # 0.55-1.47 g (p02-p98 over the runs)
+      dead_time_s: [-0.06, 0.02]        # per run (the IMU stamped on its MSP reply, the RC on its send)
+      rotor_lag_s: [0.0, 0.06]          # per run, beyond the FC's filters; the plant at motor_tau_s 0.05 reads 0-0.04
+      modelling_choices: >-
+        The 1.79 moves with the choices the logs cannot settle: 1.82 with no FC filters at all (the first pass),
+        1.805 with the accelerometer's filter chosen by the data (it picks 100 Hz on flights flown at 10), 1.746 with
+        the dead time held >= 0, 1.79 with all three right. The drag's velocity is the IMU's own vertical speed
+        high-passed at 2 s; on the first pass 1, 2, 4, 8 s gave 1.83 / 1.82 / 1.81 / 1.82, the vision replay's on 0077
+        -0.05, and drag_dz held at 0 / 0.3 / 0.495 / 0.8 gave 1.72 / 1.82 / 1.87 / 2.02 (the two are confounded; the
+        joint fit picks 0.24 now).
+      curvature_per_log_o2: -0.040      # log f = n log o + k (log o - log 0.32)^2: -0.105..-0.002 (run bootstrap)
+    through_the_plant: >-
+      [measured, indirect: tools/sim_racing/plant.py at the nominal set flown as the pilot flew (a random throttle
+      +-0.011 held 0.2-1.0 s on a slow height hold through 0.3 s of latency, RC smoothing, the IMU through a 10 Hz
+      biquad at 57 Hz with 0.02 g of noise, the throttle at 25 Hz) with a vertical gust of 0.2 m/s^2 (0.5 s), which
+      gives the logs' residual (rms 0.021 against 0.016-0.029) and their throttle and speed spread, eight flights a
+      point, read by the same fit. Pooled apparent exponent at plant exponent 1.95 / 2.00 / 2.05 / 2.10: 1.74 / 1.78
+      / 1.82 / 1.87 (r_int 0.061, i_hover 16.7): the logs' 1.79 is 2.01 (1.77-1.84: 1.99-2.05). The pack's sag reads
+      the exponent low by ~0.22: at r_int 0 the fit returns the plant's own (1.9 -> 1.92, sd 0.03), at 0.0816 (the
+      old nominal) 1.9 -> 1.63. The gust biases it by -0.02 at 0.15 m/s^2, -0.05 at 0.3 (r_int 0). The drag read
+      at drag_dz 0.3 / 0.4 / 0.5 / 0.6: 0.18 / 0.27 / 0.37 / 0.45, so the logs' 0.24 is 0.37 (0.33-0.45); 0.1 higher
+      at a gust of 0.3.]
+    curvature_note: >-
+      The piloted flights' map is straighter than the plant's: -0.04 (-0.105..-0.002) against -0.13..-0.21 for the
+      plant at any exponent 1.95-2.10 with the instant r_int 0.061 (current ~ thrust^1.5). A lagged sag would
+      straighten the plant's (a 1 s lag: -0.02..-0.05) but the takeoffs' voltage rejects any lag on the fast branch
+      (pack below). Not explained; the plant's thrust beyond 1.5 g is 2-4 % under a straight extrapolation.
+    autonomous: >-
+      [measured: the hover law's runs, +-1-2 % of throttle against its own estimate's noise, pooled per drone: Gollum
+      46 runs 1.25 (0.86-1.60), per run p10-p90 1.00-1.75; Frodo 37 runs 1.34 (0.99-1.64). The plant flown under the
+      same law (n 2.15, the gust 0.2): 1.16 (0.4 gust: 1.26), R2 0.23-0.42 against the logs' 0.21-0.90 (p10-p90, median 0.41) -- the
+      closed loop explains it; they cannot set n. Their hover throttle at 23.2 V (n 1.79, m 0.73 held): Gollum
+      0090-0116 0.228-0.239 (0094 0.204), 0122-0141 0.229-0.238, 0154-0185 0.209-0.214 (0185 0.214); Frodo 0142-0145
+      0.226-0.228, 0147-0200 0.206-0.215 (0158 0.178)]
+    voltage: >-
+      [measured: the exponent m in (o V^m)^n with n and drag_dz held at the piloted flights': between runs (one
+      intercept per landing-gear window: Gollum to 0119 / 0120-0141 / from 0150) 0.987 (0.853-1.176) over 46 Gollum
+      runs at 21.44-24.03 V; within runs 0.73 (0.52-0.92), lower because the logged voltage lags (the FC's display
+      filter, the pack's slow branch) and the pack warms. Frodo: within 0.77 (0.58-1.03), between unconstrained
+      (22.5-24.0 V)]
+  pack:                 # tools/sysid/fit_thrust_chain.py pack_branches / pack_step (2026-10-14 late)
+    fast_resistance_ohm: 0.061          # [measured: 35 Gollum takeoffs p10-p90 0.052-0.068; Frodo 30: 0.057-0.066]
+    slow_resistance_ohm: 0.035          # [measured: Gollum p10-p90 0.024-0.055, tau 8-20 s (median 20, the grid's end); Frodo 0.031 (0.020-0.050)]
+    method: >-
+      Each autonomous takeoff from 8 s before the arm to 40 s past the takeoff (or the landing), the FC's logged
+      voltage (MSP_ANALOG at ~1 Hz, the FC's 0.33 Hz display PT1 applied to the model) against its logged current:
+      V = V0 + s t - R0 PT1_tau0(I) - R1 PT1_tau1(I). The fast branch is instant: a lag on it beyond the current
+      meter's own worsens the fit (rms x1.24 at 0.2 s, x1.46 at 0.4, x1.96 at 1.0, Gollum medians); one branch alone
+      through one lag fits 7-8x worse than two. Runs with a current over 25 A (course climbs) or an ill-conditioned
+      split are left out. The step from the rest before the arm to the hover's first 2-7 s reads 0.081 (16 runs,
+      0.075-0.087): both branches. A 6S 5 Ah pack's ohmic part alone is ~0.02-0.04 ohm; the rest is the cells'
+      charge transfer, the wiring and the connectors.
+    current_at_1g_a: 16.7               # [measured: 49 Gollum runs p10-p90 13.6-18.0; Frodo 13.5 (12.8-15.7)]
+    current_exponent: 1.5               # [literature: momentum theory, P ~ T^1.5. The logs cannot fit it: 1 Hz current,
+                                        #  +-5 % of thrust on the autonomous runs, no current on the piloted ones]
+  silent: >-
+    What the logs cannot set, so the literature stays: the current's exponent (above); the drag above 2.5 m/s (no
+    flight was faster: drag_horizontal); the rotor's lag beyond 'consistent with 0.05 s' (the dead time and the
+    IMU's stamp trade against it); the motors' ceiling (twr; no flight saturated). No Gollum or Frodo run logged
+    MSP_MOTOR or ESC rpm. Bilbo's props-off run 0007 (built the same; 696 ESC samples at outputs 0.06-0.53, 23.0-23.3 V):
+    rpm / (o V) 1107 (p10-p90 1050-1162), flat over 0.06-0.35 and 1060 above, rpm ~ o^0.93 -- the ESC's drive is linear
+    in its command, so o is the duty; unloaded, it gives the KV, not the thrust.
+    Frodo's first liftoffs (0023, 0028, 0035) are not on this machine.
+
+
+# Measured disturbances beyond the plant, SIMULATOR ONLY (2026-10-16), each set a bundle key `sim.plant.disturbance_sets.<name>`
+# that sim_node reads when launched with `disturbance:=<name>` (racing.launch.py, gazebo.launch.py). Every term is OFF without it:
+# the simulator then flies exactly as before (native/sim/disturbance.hpp; ros2_ws/src/aigp_core/test/test_disturbance.cpp pins it).
+# One set turns all of its terms on together; an explicit stick_delay_s or push_ned launch argument that is not zero wins over the set.
+#
+# `pq1_0185_fit`: what Gollum 0185 (the 17-crossing PQ1 flight, cruise 1.5 m/s, law gains 4 / 2.5) did that the simulator at those
+# settings did not, read off the run against five rung-4 flights (diagnostics/2026-10-16_sim_against_0185_at_pq1_settings, sections 7
+# and 8, `fitted_disturbance_numbers.json`). Where a number is a median over the runs the fit calls "low floor" (0185 and Frodo
+# 0199, 0200: an accelerometer quiet enough to read the force), it is that median; the rest are 0185's own. Frame notes: the force
+# is a specific force on the body in NED (the fit read the body x, y, z accelerometer beyond the thrust; an isotropic gust is the
+# same either way for n and e); the level drift is the FC's attitude against the truth (what ANGLE flies and /fc/attitude reports).
+disturbance_sets:
+  # se3's latency margin (2026-11-05): the sticks only, later than the lockstep link's own 10 ms (sim_node LOCKSTEP_LINK_S,
+  # which a set's stick_delay_s replaces) by 20 and by 44 ms -- 44 the dead time 0185 showed beyond the old simulator,
+  # which the lockstep stack with Betaflight's own loop and Brian's motors may already carry in part (not measured in RATE)
+  delay_plus20:
+    source: "se3 robustness bracket: +20 ms on the sticks"
+    stick_delay_s: 0.030
+  delay_plus44:
+    source: "se3 robustness bracket: +44 ms on the sticks (pq1_0185_fit's dead-time excess)"
+    stick_delay_s: 0.054
+  pq1_0185_fit:
+    source: "Gollum 0185 and the low-floor runs Frodo 0199, 0200 (fit_disturbance.py); sensor noise: 0185 against five rung-4 flights"
+    # [measured: the command-to-FC-attitude transfer function, coherence 0.83-0.87 over 0.25-3 Hz: dead time 82-84 ms on 0185 and
+    #  on all eight real runs 70-89 ms, against 38-40 ms in the simulator; the difference 37-57 ms, 0185's 42.6, the median 44]
+    stick_delay_s: 0.044
+    # [measured: the vertical integrator's mean over COURSE, 0185 +0.195 m/s^2 against the simulator's +0.026 (Frodo 0160, 0192, 0199:
+    #  +0.39, +0.38, +0.26): the real airframe makes about 1.7 % MORE thrust than the law's thrust map at the hover, so the integrator
+    #  holds a downward command. The same as a hover throttle 0.9 % too high with thrust ~ throttle^2. NED, up is negative.]
+    push_ned: [0.0, 0.0, -0.17]
+    # [measured: the force the accelerometer reads beyond the thrust, an OU process fitted on 0.25-3 Hz to the excess PSD (real less
+    #  the simulator's), median of the three low-floor runs: lateral sigma 0.050 (0.048-0.077) m/s^2, tau 0.26 (0.19-0.59) s;
+    #  vertical sigma 0.101 (0.081-0.181), tau 0.244 (0.204-0.318). 0185's own: 0.077 / 0.59 and 0.181 / 0.204]
+    force_sigma_ned: [0.05, 0.05, 0.10]
+    force_tau_s: [0.26, 0.26, 0.24]
+    # [measured: the slow part of FC attitude minus ESKF attitude: roll 0.60 deg (0.60-0.77), pitch 0.62 (0.43-0.66), tau 4.9-6.4 s
+    #  roll, 1.5-3.5 s pitch; 0185's 0.77 / 0.66 deg at 4.9 / 3.5 s, against 0.13 in the simulator. Betaflight 4.4.3 corrects its
+    #  attitude only on accelerometer samples inside 0.9-1.1 g, so the legs' vibration walks it (CLAUDE.md, acc_lpf_hz)]
+    level_sigma_deg: [0.6, 0.6]
+    level_tau_s: [5.0, 5.0]
+    # [measured: the IMU's arrival at the board over the MSP link: interval p50 4.65 ms, p99 16.3 ms, std 3.35 ms (0185; the eight
+    #  runs 2.5-3.8 ms), mean rate 189 Hz, against the simulator's 5.0 / 5.6 / 0.54 ms at 200 Hz. An exponential wait of mean 2.4 ms
+    #  (std of the interval sqrt(2) x 2.4 = 3.4 ms), samples kept in order so a long wait is followed by a burst]
+    imu_delay_mean_s: 0.0024
+    imu_hz: 189.0
+    # [measured, simulator-only constants this replaces: sim_node.cpp added 0.2 deg of white noise to every /fc/attitude sample
+    #  (PSD 1.6e-3 deg^2/Hz flat, 75-160 times the real 1.2e-5 at 10-25 Hz and 2e-6 at 25-50): the real FC reports decidegrees from the integrated
+    #  gyro, so what is left above 1 Hz is the 0.1 deg quantisation (floor 3.3e-5 deg^2/Hz at 50 Hz, the real 3-10 Hz band 3.7e-5).
+    #  0: the quantisation alone]
+    fc_attitude_noise_tenths: 0.0
+    # [measured: the gyro's 30-100 Hz band rms, 0185 0.21 / 0.125 / 0.092 deg/s (roll / pitch / yaw rate) against the simulator's flat
+    #  0.262 / 0.264 / 0.270 at its 8 counts on every axis: 8 x real / simulated. The accelerometer's z, 0.0305 against 0.0566 m/s^2;
+    #  x and y already agree (0.0566 / 0.0537 against 0.0567 / 0.0549), so they keep 5 counts]
+    imu_gyro_noise_counts: [6.4, 3.8, 2.7]
+    imu_acc_noise_counts: [5.0, 5.0, 2.7]
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# realism (2026-10-16, branch sim-plant-realism): nine MORE physical effects a ~1.6 kg 8-inch quad shows at 0-12 m/s that the
+# nominal set above does not, each its own switch in native/sim/quad_plant.hpp `Realism` (Python twin tools/sim_racing/plant.py
+# REALISM_TERMS). EVERY SWITCH IS OFF unless a run asks: `start_sequence --fake --sim-realism rotor_drag,inflow` (or `all`) puts the
+# named terms in the bundle's sim.plant.realism, and a bundle without that key flies the plant exactly as before (bit for bit,
+# tools/sim_racing/test_plant_realism.py). NOTHING IN `nominal` ABOVE IS CHANGED by these: a term acts around the nominal's
+# measured values (the rotor drag scales the measured kl by rotor speed, the inflow adds the blade-element thrust change less its own linearisation about the hover, the measured drag_dz keeps the linear slope
+# ), so at the hover each term is 1.0 / 0.
+#
+# Each entry below: the value, then [source: what it is]. "measured" = a number from a log or the FC dump in this repository;
+# "literature" = a published value scaled to these props (MA 3M 8x4.1, 0.2032 m, 2 blades, ~1100 KV, 6S, ~1.6 kg: the blind mass
+# estimate diagnostics/2026-10-16_blind_mass_estimate); "estimate" = a judgment, with the range a study should draw from.
+# Equations and the size of each effect at 2, 6 and 12 m/s: diagnostics/2026-10-16_plant_realism_and_pq1_robustness/README.md.
+realism:
+  params:
+    # --- rotor_drag: the horizontal drag's linear part follows the rotors' mean speed; it acts at the rotor plane, a moment
+    rotor_drag_exp: 1.0     # [literature: Faessler, Franchi, Scaramuzza RA-L 2018 ("Differential flatness of quadrotor dynamics subject to rotor
+                            #  drag"): the drag force is proportional to the sum of the rotor speeds times the in-plane velocity, exponent 1; Kai,
+                            #  Mellinger, Hamel 2017 give the same from blade flapping + induced drag. The nominal kl 0.243 /s is MEASURED at the hover's
+                            #  rotor speed (<= 2.5 m/s, 1-1.5 g) so the term is kl x (mean rotor speed / hover rotor speed)^exp: 1.0 at the hover]
+    rotor_height_m: 0.03    # [estimate: the rotor plane above the CG, 8-inch frame with the pack under the plates: 0.01-0.06 m. The drag force acts
+                            #  there, so it pitches the nose up in forward flight (the classic blade-flapping sign, Mahony/Kumar/Corke 2012)]
+    # --- inflow: the thrust at a fixed rotor speed against the air through the disc (axial climb/descent, translational lift, vortex ring)
+    prop_radius_m: 0.1016   # [measured: 8 in / 2]
+    air_density: 1.2        # [measured: standard sea level, 20 C; the venue is Ohio (~300 m): 1.19]
+    blade_solidity: 0.125   # [estimate: 2 blades x 0.020 m mean chord / (pi x 0.1016 m); the chord is not measured, 17-22 mm for an 8x4 prop]
+    lift_slope: 5.5         # [literature: Leishman, Principles of Helicopter Aerodynamics, a = 5.5-5.7 /rad for thin sections at low Reynolds number]
+    inflow_gain: 0.4        # [FITTED to the real flights: 0.4, the lower end of the literature range (1.0 before 2026-10-16): the mean z-force error of the
+                            #  1731 real 1.5 s windows (90 runs) rises with the gain, 0.0167 g at 0 to 0.0203 at 1.0 and 0.0237 at 1.3, and is flat to
+                            #  0.4; the literature value is rejected (+0.0043 g, 95 % [0.0036, 0.0053]); the data cannot say below 0.4. The windows never
+                            #  exceed 3.6 m/s (99 % under 2.3), so this is the AXIAL part of the term; the translational lift at 6-12 m/s is not
+                            #  constrained by any real window we hold. diagnostics/2026-10-16_plant_realism_and_pq1_robustness/inflow_fit.json.
+                            #  What it was: a multiplier on the blade-element sensitivity dT/T per unit inflow ratio, sigma a / (4 Ct): 11.5 here. It
+                            #  reads a 63 % thrust loss at the advance ratio J = 0.28 (9.2 m/s along the thrust axis at the 12 m/s line's 50 deg): the
+                            #  APC 8x4 curve of the UIUC propeller database reaches zero thrust near J 0.45, so a linear Ct(J) reads ~ -60 % at 0.28
+                            #  (recalled from the database, not re-fetched). Range 0.4-1.3 a study should draw]
+    vortex_ring_depth: 0.15 # [literature: a ~15 % thrust dip in the vortex-ring state, descent 0.5-1.5 v_induced, vanishing past 0.5 v_induced of
+                            #  forward speed (Leishman ch. 5; Brown/Whitehouse). Range 0.05-0.30; the PQ1 course never descends at 1 v_induced (7 m/s)]
+    inflow_min: 0.3         # [limit: the thrust factor is held to 0.3-1.6 so a bad state cannot run away]
+    inflow_max: 1.6
+    # --- ground_effect: Cheeseman and Bennett 1955, per rotor
+    ground_gain: 1.0        # [literature: T/T_inf = 1 / (1 - gain (R / 4 z)^2 / (1 + (V / v_i)^2)), z the rotor's height above the floor, R the
+                            #  radius, V the forward speed; the cap z >= R/2. Range 0.5-1.5. At the course's 1.35 m: 0.04 %]
+    # --- spool: the lag on the rotor speed, slower down than up
+    spool_down_ratio: 1.8   # [estimate: Gollum runs bidirectional DShot but no active braking figure is logged; a quad rotor spools down 1.5-3x
+                            #  slower than up without active freewheeling (Bangura & Mahony 2014 model the asymmetry; 5-inch NeuroBEM 33 ms up). The
+                            #  nominal motor_tau_s 0.05 is the UP time constant here. Range 1.0-3.0]
+    # --- rotor_inertia: a rotor (prop + bell) about its axis
+    rotor_inertia_kgm2: 4.5e-5  # [estimate: a 12 g 8-inch two-blade prop, m L^2 / 12 = 4.1e-5, plus a 2807 bell ~ 4e-6. Range 3e-5 - 7e-5]
+    # --- rc_smoothing: Betaflight rc.c, a PT3 on the sticks and on the throttle
+    rc_setpoint_hz: 15.0    # [measured: Gollum's FC dump 2026-09-22_1_acclpf10 `rc_smoothing_setpoint_cutoff 15` (nonzero: the manual cutoff, not the auto factor)]
+    rc_throttle_hz: 10.0    # [measured: the same dump, `rc_smoothing_throttle_cutoff 10` (fit_thrust_chain.py emulates the same PT3)]
+    # --- fc_filters: gyro low-pass 1 and 2, D-term low-pass 1 (dynamic with the throttle) and 2
+    gyro_lpf1_hz: 200.0     # [measured: dump `gyro_lpf1_type PT1`, `gyro_lpf1_static_hz 200`]
+    gyro_lpf2_hz: 400.0     # [measured: dump `gyro_lpf2_static_hz 400`]
+    dterm_lpf1_min_hz: 30.0 # [measured: dump `dterm_lpf1_dyn_min_hz 30`, `_max_hz 60`, `_expo 5`; the dynamic law is Betaflight's as recalled, the cutoff
+    dterm_lpf1_max_hz: 60.0 #  moves between 30 and 60 Hz with the throttle]
+    dterm_lpf1_expo: 5.0
+    dterm_lpf2_hz: 60.0     # [measured: dump `dterm_lpf2_static_hz 60`]
+    # --- iterm_relax: Betaflight pid.c applyItermRelax, SETPOINT type, roll and pitch
+    iterm_relax_cutoff_hz: 3.0       # [measured: dump `iterm_relax RP`, `iterm_relax_type SETPOINT`, `iterm_relax_cutoff 3`]
+    iterm_relax_threshold_dps: 40.0  # [source: Betaflight's ITERM_RELAX_SETPOINT_THRESHOLD, 40 deg/s]
+    # --- throttle_boost: mixer.c, the throttle plus boost x its high-pass
+    boost_gain: 0.5         # [measured: fit_thrust_chain.py reads PID profile 2's throttle_boost 5 as 0.5 (the dump's printed profile shows 0; range 0-1)]
+    boost_cutoff_hz: 15.0   # [measured: dump `throttle_boost_cutoff 15`]
+  # what a robustness study may draw for the parameters it is unsure of (term, range): a loguniform or uniform on the key
+  distribution:
+    rotor_drag_exp:       {term: rotor_drag, type: uniform, range: [0.7, 1.3]}
+    rotor_height_m:       {term: rotor_drag, type: uniform, range: [0.0, 0.06]}
+    inflow_gain:          {term: inflow, type: loguniform, range: [0.2, 1.3]}
+    vortex_ring_depth:    {term: inflow, type: uniform, range: [0.05, 0.30]}
+    ground_gain:          {term: ground_effect, type: uniform, range: [0.5, 1.5]}
+    spool_down_ratio:     {term: spool, type: uniform, range: [1.0, 3.0]}
+    rotor_inertia_kgm2:   {term: rotor_inertia, type: uniform, range: [3.0e-5, 7.0e-5]}
+    boost_gain:           {term: throttle_boost, type: uniform, range: [0.0, 1.0]}

@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-09",
+  "drone": "gimli",
+  "tool": "fc_cli.write_settings, as ./cal (tools/calibrate_drone.py install_acc_zero) does it; run by hand after the session, which had declined the install",
+  "session": "0070_accel_cal",
+  "raw_units_per_count": 4.0,
+  "raw_units_per_count_note": "from calibration/cal.yaml, not probed in this session",
+  "offset_counts": [
+    0.483,
+    -0.979,
+    -4.349
+  ],
+  "before": [
+    5,
+    -7,
+    -8,
+    1
+  ],
+  "installed": [
+    2,
+    -4,
+    -17,
+    1
+  ],
+  "read_back": [
+    2,
+    -4,
+    -17,
+    1
+  ],
+  "eskf15_accel_scale_candidate": [
+    1.00298,
+    0.99606,
+    0.99534
+  ],
+  "gyro_offset_dps": [
+    -0.0227,
+    0.0122,
+    -0.0131
+  ],
+  "fc_backup_after": "0074_fc_backup (onboard/fc_config/gimli/2026-12-09_7_acc_recal/)",
+  "at_rest_after": {
+    "norm_g_raw": 1.0044,
+    "norm_g_with_accel_scale": 0.9997,
+    "samples": 3000,
+    "note": "MSP_RAW_IMU at 460800, all 3000 samples with |gyro| < 2 deg/s on every axis; ./cal expects within 0.005 g of 1 g"
+  }
+}

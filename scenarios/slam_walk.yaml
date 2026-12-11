@@ -1,0 +1,13 @@
+# The course map from a hand-carried walk (docs/runbooks/walk-the-course.md, Recording a walk). Copy this file, set `path:` to the walk's folder and run
+# it: the same solve `./walk-course gollum map` does, with a score and a pass mark.
+kind: slam
+description: SLAM on a recorded walk (edit path to the walk's folder first)
+slam:
+  source: walk
+  path: flightlogs/quick/gollum/NNNN_walk      # the walk's run folder; a relative path is from the repository root
+  # camera: calibration/gollum/camera_intrinsics.json   # solve the same pixels through another lens file
+  reference: flight_client/course_map_pq1.json         # `none` when the course has no map yet
+  show_map: true
+expect:
+  exit_code: 0
+  min: {landmarks: 11}

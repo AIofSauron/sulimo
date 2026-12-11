@@ -1,0 +1,60 @@
+{
+ "what": "stationary 20 s se3 hover table for practice cage course cage_gate_7m10 (0 deg camera tilt)",
+ "trajectory": {
+  "keyframes": "stationary hover at (0, 0, -1.403), psi=0, 20.0 s at 100 Hz",
+  "gen_traj_args": [],
+  "yaw_se3_args": [],
+  "plant": null,
+  "duration_s": 20.0,
+  "length_m": 0.0,
+  "course": {
+   "name": "cage_gate_7m10",
+   "map": "courses/cage_gate_7m10/course_map.json",
+   "map_sha256": "701b8b4f1a47ddcb7472af6387b909e0569eb25ad9db58819885791c5361ffc3",
+   "knots": "courses/cage_gate_7m10/knots.json",
+   "knots_sha256": "7bc6938e854c872db91ac9b46207932219f4e5627a8b9b241cdc6d270860120b"
+  }
+ },
+ "step_deg": 5,
+ "pattern": "courses/cage_gate_7m10/traj_cage_gate_7m10_yaw_tilt%02d.csv",
+ "aliases": {},
+ "tables": {
+  "0": {
+   "file": "traj_cage_gate_7m10_yaw_tilt00.csv",
+   "sha256": "0405a43909ef71b9d0a53dbdca9eb32d87c15e1084ad69f9c8e9e90c60fd6cc7",
+   "coverage": {
+    "tilt_deg": 0.0,
+    "course_s": 20.0,
+    "course_m": 0.0
+   }
+  },
+  "5": {
+   "file": "traj_cage_gate_7m10_yaw_tilt05.csv",
+   "sha256": "0405a43909ef71b9d0a53dbdca9eb32d87c15e1084ad69f9c8e9e90c60fd6cc7",
+   "coverage": {
+    "tilt_deg": 5.0,
+    "course_s": 20.0,
+    "course_m": 0.0
+   }
+  },
+  "15": {
+   "file": "traj_cage_gate_7m10_yaw_tilt15.csv",
+   "sha256": "0405a43909ef71b9d0a53dbdca9eb32d87c15e1084ad69f9c8e9e90c60fd6cc7",
+   "coverage": {
+    "tilt_deg": 15.0,
+    "course_s": 20.0,
+    "course_m": 0.0
+   }
+  },
+  "25": {
+   "file": "traj_cage_gate_7m10_yaw_tilt25.csv",
+   "sha256": "0405a43909ef71b9d0a53dbdca9eb32d87c15e1084ad69f9c8e9e90c60fd6cc7",
+   "coverage": {
+    "tilt_deg": 25.0,
+    "course_s": 20.0,
+    "course_m": 0.0
+   }
+  }
+ },
+ "paced": {}
+}

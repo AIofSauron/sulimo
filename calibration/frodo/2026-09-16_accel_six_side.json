@@ -1,0 +1,205 @@
+{
+  "frame": "x forward, y left, z up (METHOD 3.4)",
+  "acc_1g": 512.0,
+  "gyro_counts_per_dps": 16.4,
+  "sides": {
+    "zup": {
+      "acc_mean_counts": [
+        -3.991,
+        -0.052,
+        508.993
+      ],
+      "gyro_mean_dps": [
+        0.0015,
+        -0.003,
+        -0.0006
+      ],
+      "samples": 750,
+      "duration_s": 7.52
+    },
+    "zdown": {
+      "acc_mean_counts": [
+        4.084,
+        -8.995,
+        -515.256
+      ],
+      "gyro_mean_dps": [
+        -0.0039,
+        0.0011,
+        -0.0213
+      ],
+      "samples": 750,
+      "duration_s": 7.52
+    },
+    "xdown": {
+      "acc_mean_counts": [
+        -510.129,
+        -17.824,
+        -8.413
+      ],
+      "gyro_mean_dps": [
+        0.0188,
+        -0.027,
+        -0.0206
+      ],
+      "samples": 750,
+      "duration_s": 7.52
+    },
+    "xup": {
+      "acc_mean_counts": [
+        511.233,
+        -21.697,
+        -23.46
+      ],
+      "gyro_mean_dps": [
+        -0.0334,
+        0.0378,
+        -0.0267
+      ],
+      "samples": 750,
+      "duration_s": 7.52
+    },
+    "yup": {
+      "acc_mean_counts": [
+        -3.761,
+        510.183,
+        -40.551
+      ],
+      "gyro_mean_dps": [
+        -0.0037,
+        0.0055,
+        -0.0298
+      ],
+      "samples": 750,
+      "duration_s": 7.52
+    },
+    "ydown": {
+      "acc_mean_counts": [
+        4.515,
+        -512.993,
+        -0.905
+      ],
+      "gyro_mean_dps": [
+        -0.0223,
+        0.0213,
+        -0.035
+      ],
+      "samples": 750,
+      "duration_s": 7.52
+    }
+  },
+  "fit": {
+    "offset_counts": [
+      0.552,
+      -1.405,
+      -3.131
+    ],
+    "offset_mss": [
+      0.0106,
+      -0.0269,
+      -0.06
+    ],
+    "scale": [
+      0.99742,
+      0.9992,
+      1.00024
+    ],
+    "notes": [],
+    "T": [
+      [
+        1.003298,
+        0.009108,
+        0.008876
+      ],
+      [
+        0.039683,
+        1.000972,
+        -0.002292
+      ],
+      [
+        0.042726,
+        0.073501,
+        0.999943
+      ]
+    ],
+    "misalignment_deg": {
+      "xy": 0.52,
+      "xz": 0.507,
+      "yx": 2.27,
+      "yz": -0.131,
+      "zx": 2.447,
+      "zy": 4.204
+    },
+    "checks": {
+      "zup": {
+        "corrected_counts": [
+          0.0,
+          0.0,
+          512.0
+        ],
+        "norm_g": 1.0
+      },
+      "zdown": {
+        "corrected_counts": [
+          -1.07,
+          -6.28,
+          -512.5
+        ],
+        "norm_g": 1.00106
+      },
+      "xdown": {
+        "corrected_counts": [
+          -512.56,
+          -36.69,
+          -28.31
+        ],
+        "norm_g": 1.00518
+      },
+      "xup": {
+        "corrected_counts": [
+          512.0,
+          -0.0,
+          0.0
+        ],
+        "norm_g": 1.0
+      },
+      "yup": {
+        "corrected_counts": [
+          0.0,
+          512.0,
+          -0.0
+        ],
+        "norm_g": 1.0
+      },
+      "ydown": {
+        "corrected_counts": [
+          -0.66,
+          -511.93,
+          -35.21
+        ],
+        "norm_g": 1.00223
+      }
+    },
+    "fc_acc_calibration": {
+      "before": [
+        -72,
+        -37,
+        2,
+        1
+      ],
+      "during": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "after": null,
+      "note": "COULD NOT write the FC's acc_calibration (CliError: probe did not move the z reading as expected (-1.4 -> 253.3)); it is probably still [0, 0, 0, 1]. Restore by hand in the CLI: set acc_calibration = -72,-37,2,1 then save"
+    },
+    "gyro_offset_dps": [
+      -0.0072,
+      0.006,
+      -0.0223
+    ]
+  }
+}

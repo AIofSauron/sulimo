@@ -1,0 +1,19 @@
+# The course map on a course that is not PQ1: tools/slam/tracks.py's `stacks` (two double stacks, a gate 2.6 m up and out of reach,
+# a double-wide pair, and a start box that sees no gate), walked the whole way (synthetic_walk.py --pattern full: before each gate,
+# through it, behind it facing back, a turn on the spot, and back to the first gate at the end), with no sighting of a gate more than
+# 60 deg off its axis and every frame hiding what is behind it. Scored against the track itself (the walk's input/walk/track.json),
+# and against the truth with nothing fitted (summary.json gates_vs_truth). 2026-11-28: 8 of 8 gates, 1.1 cm plan rms fitted; 12.0 cm
+# against the truth with nothing fitted, because no gate is in view from the start and the carry to the first one is the map's only
+# tie to the pad. Every track and walk: tools/slam/track_study.py and diagnostics/2026-11-28_slam_tracks/.
+kind: slam
+description: SLAM on a synthetic full walkthrough of a test track with stacks, a high gate and a double-wide pair (about a minute)
+slam:
+  source: synthetic
+  track: stacks
+  pattern: full
+  max_off_axis: 60
+  occlusion: true
+expect:
+  exit_code: 0
+  max: {plan_rms_m: 0.05}
+  min: {landmarks: 8}

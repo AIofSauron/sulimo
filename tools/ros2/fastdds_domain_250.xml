@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- tools/ros2/sim_isolation.yaml, slots slot250..slot259: Fast DDS's port mapping for ROS domains 250-259. The default (port base 7400, domain gain
+     250) needs a port past 65535 above domain 232 ("Calculated port number is too high"); with port base 1000
+     domain 250 lands on 63500-63750, a range no domain 0-232 with the default mapping reaches. -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <participant profile_name="milestonevid_domain_250" is_default_profile="true">
+    <rtps>
+      <port>
+        <portBase>1000</portBase>
+      </port>
+    </rtps>
+  </participant>
+</profiles>

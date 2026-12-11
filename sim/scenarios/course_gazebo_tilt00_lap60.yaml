@@ -1,0 +1,60 @@
+# DAY ONE'S FIRST AUTONOMOUS RUN in the simulator: the run file itself, runs/planned/ml_gsc_course_tilt00_lap60.yaml (Neel 2026-12-05:
+# the course with the camera 0 deg up at about a minute a lap), layered by --run-file over the profile it names, with only what the
+# simulator must change (listed below, with why) and the camera stage at the exposure the drone flies:
+#   --run-file planned/ml_gsc_course_tilt00_lap60.yaml: its camera_tilt_planned_deg 0, its paced table
+#     (courses/pq1/traj_loop21_yaw_tilt00_lap60.csv), DET_CAMERA_TILT_DEG 0 (Gazebo's mount, the detectors and the estimator) and
+#     its detector options (ml_gsc: --gate-detector learned, gpn; the view correlation on since 2026-12-06); detector_mode ml_gsc below is its mode;
+#   --camera-pitch pad: the pad measures the camera on gate 1 and refuses a tilt more than 4 deg from the plan, as on the drone
+#     (the tilt scenarios, course_gazebo_tilt05.yaml to tilt25, use the file's tilt instead); --pad-max-reproj-px 2.5 is the
+#     simulator's pad bar (2026-11-12);
+#   what the simulator must change, each because the drone's value needs hardware the simulator has not got (resolved and
+#   compared with runs/gazebo_se3.yaml on 2026-11-11; these notes were course_gazebo_default.yaml's until 2026-12-08):
+#     --fake-camera-real   Gazebo's picture against the simulated FC
+#     --camera-fps 30      the rendered camera's rate (the board's 0: the camera's own)
+#     --min-free-gb 0      the board's 2 GB logging floor
+#     --native-cuda allow  no CUDA device needed (the board: require)
+#     --cam-dt-ms -11      Gazebo's picture is 11 ms older than its stamp (the board's camera: -22, autonomy.yaml)
+#     and, in the tilt scenarios only: --camera-pitch file (no pad measurement: the simulated mount's tilt IS the file's) and
+#     DET_CALIB 1 (Gazebo renders through Gollum's calibrated camera; the board derives it from the file).
+#     The board's detector budget (DET_V2_BUDGET_MS 30, DET_V2_PIPELINE) stays: it is part of what flies.
+#   the camera stage (stage: true) at the stage's default exposure, 2 ms (tools/ros2/camera_stage.py EXPOSURE_MS), the camera's
+#   pin (onboard/sysid_logger.yaml camera.argus_props exposuretimerange 2000000 ns), plus match flight sharpness (the stage's
+#   default for every drone, tools/ros2/plant/flight_sharpness_fit.json; launch: {stage_match_flight_sharpness: false} turns it off:
+#   real flight frames lose sharpness beyond what motion blur explains, cause unknown; it makes the sim's frames as sharp as real
+#   flight frames; Gollum's flight frames carry extra edge spread with no rotation too, so no exposure
+#   reproduces it; its mechanism is not pinned, so the measured distribution (fitted on 0135 only) is drawn per frame; the
+#   3.5 ms stand-in of part of 2026-12-06 is withdrawn). Neel 2026-12-06: "do whatever exposure is
+#   most like the real footage"; his rule: fix the sim to measured reality. The worst case for blur (the old 5-15 ms margin) is its
+#   own scenario: course_gazebo_tilt00_lap60_worst_blur.yaml (15 ms); this file ran at 10 ms until 2026-12-06, 3.5 ms that day. The heading: the run file's (course_se3_heading table); the face-gate heading
+#   is course_gazebo_tilt00_lap60_face_gate.yaml.
+# No params block (the ml_gsc mode refuses a second --run-config; DET_CALIB is true by default). The plant's realism terms are the
+# plant file's defaults (unchanged). SIMULATOR ONLY and PROVISIONAL (the dynamics are extrapolated at speed; this pace, 3.8 m/s peak,
+# is nearer what the plant was fitted on than the fast tables are).
+# The run file pins ROS domain 0 (the drone's), so this run has no isolation slot: run nothing else with ROS 2 on the machine while it
+# flies (2026-12-05: two runs were spoiled by another graph on domain 0). 2026-12-05, 4 clean runs at 10 ms: 4/4 complete, 23/23 inside, laps
+# 59.1-59.3 s, worst valid gap 0.42-0.62 s (gate 10 to 1, once a lap; docs/history/decisions.md). Those runs flew the 3 m half loop;
+# the 4 m table: one run, 2026-12-07, at the 2 ms default: complete, 23/23 inside, laps 57.0 s, worst valid gap 0.59 s (the same turn).
+kind: sim
+description: day one's first autonomous run (tilt 0, ~1 min a lap, ml_gsc) on Gazebo, camera stage at 2 ms (the flown pin) + match flight sharpness, pad tilt check on
+drone: gollum
+profile: course
+args: [--run-file, planned/ml_gsc_course_tilt00_lap60.yaml, --fake-camera-real, --camera-fps, "30", --camera-pitch, pad, --min-free-gb, "0",
+       --native-cuda, allow, --cam-dt-ms, "-11", --pad-max-reproj-px, "2.5"]
+sim:
+  world: gazebo
+  fc: betaflight
+  lockstep: true
+  sitl_config: gollum_lockstep_rate
+  rtf: 0.5
+  stage: true
+  look: venue
+  plant_file: tools/ros2/plant/gollum_plant.yaml
+  launch: {detector_mode: ml_gsc}      # stage_exposure_ms: the stage's default, 2 ms (the flown pin); stage_match_flight_sharpness: true (default)
+score: [gates, track, freeze, seq_check, link, fixes, esterr, clocks, timing]
+timeout_s: 1200
+expect:
+  exit_code: 0
+  phases: [TAKEOFF, HOVER, COURSE, LAND]
+  land_reason: stop reached
+  checks: [seq_check]
+  max: {strikes: 0, gates_outside: 0}

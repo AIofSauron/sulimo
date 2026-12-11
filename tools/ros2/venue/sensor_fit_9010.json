@@ -1,0 +1,272 @@
+{
+ "source": "tools/learned/augment/sensor.py + sensor_params.json, learned-detector-blur 31428d0",
+ "gamma": 1.2411892385014884,
+ "beta": 0.0153126705853613,
+ "a_0185_sensor_params": 0.018156283972380328,
+ "a_0185_same_frames": 0.0041599747080413585,
+ "b_0185_same_frames": 7.214178422692745e-19,
+ "a_target": 0.0041599747080413585,
+ "rest_width_target_px": 2.94,
+ "psf_sigma_px": 1.81640625,
+ "a_pre": 0.0,
+ "b_pre": 0.0,
+ "width_psf_only_px": 2.909090909090909,
+ "width_px": 2.911764705882353,
+ "measured": {
+  "stage": "joint3",
+  "psf": 1.81640625,
+  "a_pre": 0.43344268839193917,
+  "a": 0.004356089262768037,
+  "b": 4.80258519098552e-27,
+  "w": 2.911764705882353,
+  "n_edges": 855
+ },
+ "sharp": {
+  "stage": "sharp",
+  "psf": 0.0,
+  "a_pre": 0.0,
+  "a": 2.476213423334822e-13,
+  "b": 1.1876718355076793e-13,
+  "w": 1.476923076923077,
+  "n_edges": 854
+ },
+ "iterations": [
+  {
+   "stage": "psf0",
+   "psf": 1.0,
+   "a_pre": 0.0,
+   "a": 3.1307641342115575e-12,
+   "b": 3.1495092622781746e-15,
+   "w": 1.92,
+   "n_edges": 854
+  },
+  {
+   "stage": "psf1",
+   "psf": 2.0,
+   "a_pre": 0.0,
+   "a": 7.611489034786713e-13,
+   "b": 6.17857408616828e-14,
+   "w": 3.0,
+   "n_edges": 854
+  },
+  {
+   "stage": "psf2",
+   "psf": 1.5,
+   "a_pre": 0.0,
+   "a": 1.0729675765545458e-12,
+   "b": 1.6807394924914807e-14,
+   "w": 2.4615384615384617,
+   "n_edges": 854
+  },
+  {
+   "stage": "psf3",
+   "psf": 1.75,
+   "a_pre": 0.0,
+   "a": 9.207912992321255e-13,
+   "b": 3.210096935981206e-14,
+   "w": 2.742857142857143,
+   "n_edges": 854
+  },
+  {
+   "stage": "psf4",
+   "psf": 1.875,
+   "a_pre": 0.0,
+   "a": 8.2452262574553e-13,
+   "b": 4.7720126060352946e-14,
+   "w": 2.823529411764706,
+   "n_edges": 854
+  },
+  {
+   "stage": "psf5",
+   "psf": 1.9375,
+   "a_pre": 0.0,
+   "a": 7.586503121560592e-13,
+   "b": 6.183665943195576e-14,
+   "w": 2.909090909090909,
+   "n_edges": 854
+  },
+  {
+   "stage": "noise0",
+   "psf": 1.9375,
+   "a_pre": 0.004159974708041358,
+   "a": 2.3659745349241225e-12,
+   "b": 1.69872101351013e-14,
+   "w": 2.909090909090909,
+   "n_edges": 854
+  },
+  {
+   "stage": "noise1",
+   "psf": 1.9375,
+   "a_pre": 2.039601605226216,
+   "a": 0.01017275867652039,
+   "b": 3.697785493223493e-31,
+   "w": 3.2,
+   "n_edges": 854
+  },
+  {
+   "stage": "noise2",
+   "psf": 1.9375,
+   "a_pre": 0.09211238294725424,
+   "a": 0.0024483433556274116,
+   "b": 1.4622325739176675e-26,
+   "w": 3.0,
+   "n_edges": 854
+  },
+  {
+   "stage": "noise3",
+   "psf": 1.9375,
+   "a_pre": 0.43344268839193917,
+   "a": 0.004275602443875502,
+   "b": 2.0470940490485256e-28,
+   "w": 3.1666666666666665,
+   "n_edges": 854
+  },
+  {
+   "stage": "joint0",
+   "psf": 0.96875,
+   "a_pre": 0.43344268839193917,
+   "a": 0.0043157756028893695,
+   "b": 2.611129596281549e-28,
+   "w": 2.103191489361702,
+   "n_edges": 854
+  },
+  {
+   "stage": "joint1",
+   "psf": 1.453125,
+   "a_pre": 0.43344268839193917,
+   "a": 0.00431586631406362,
+   "b": 1.3903673454520333e-29,
+   "w": 2.5384615384615383,
+   "n_edges": 854
+  },
+  {
+   "stage": "joint2",
+   "psf": 1.6953125,
+   "a_pre": 0.43344268839193917,
+   "a": 0.004244471371554841,
+   "b": 7.415292509077511e-27,
+   "w": 2.7142857142857144,
+   "n_edges": 854
+  },
+  {
+   "stage": "joint3",
+   "psf": 1.81640625,
+   "a_pre": 0.43344268839193917,
+   "a": 0.004356089262768037,
+   "b": 4.80258519098552e-27,
+   "w": 2.911764705882353,
+   "n_edges": 855
+  }
+ ],
+ "clip_centres": [
+  60,
+  604,
+  1149,
+  1694,
+  2239,
+  2784,
+  3329,
+  3874,
+  4419,
+  4964
+ ],
+ "rest_clip_centres": [
+  31,
+  184,
+  337,
+  789
+ ],
+ "noise_frames": [
+  45,
+  55,
+  65,
+  75,
+  589,
+  599,
+  609,
+  619,
+  1134,
+  1144,
+  1154,
+  1164,
+  1679,
+  1689,
+  1699,
+  1709,
+  2224,
+  2234,
+  2244,
+  2254,
+  2769,
+  2779,
+  2789,
+  2799,
+  3314,
+  3324,
+  3334,
+  3344,
+  3859,
+  3869,
+  3879,
+  3889,
+  4404,
+  4414,
+  4424,
+  4434,
+  4949,
+  4959,
+  4969,
+  4979
+ ],
+ "renders": "<render_0185>/frames",
+ "converged": true,
+ "a_pre_clips": 0.43344268839193917,
+ "whole_run_checks": [
+  {
+   "a_pre": 0.433,
+   "a": 0.008932,
+   "package": "gazebo/9004_sim_0185_venue_sensor"
+  },
+  {
+   "a_pre": 0.11,
+   "a": 0.005599,
+   "b": 0.0222
+  },
+  {
+   "a_pre": 0.046,
+   "a": 0.003759,
+   "b": 0.00169,
+   "rest_width_px": 2.82,
+   "fit_noise_sampler_a": 0.004203,
+   "package": "gazebo/9006_sim_0185_venue_sensor2"
+  }
+ ],
+ "note": "a_pre is set from whole-run packages (sensor_sim.py check-run), not the clips: a whole run keeps about twice the noise the 60-frame clips keep at the same a_pre. 0185 on the same frames: a 0.00416, rest width 3.03 px on the label quads (2.94 on the detector quads, the blur branch README).",
+ "chroma_sigma_px": 6.0,
+ "chroma_note": "Cr/Cb Gaussian blur, full-res px, after T: fitted on the ring red dominance r - max(g, b) of published gates by range (0185: 94 / 95 / 78 / 55 / 52 at 3-6 / 6-10 / 10-15 / 15-18 / 18-30 m; sim 9006 96 / 96 / 95 / 85 / 66; with sigma 6: 92 / 88 / 76 / 64 / 51; sigma 3 and 10 bracket it). Not refit: a_pre and the PSF.",
+ "chroma_noise": {
+  "sigma_px": 0.7,
+  "levels": [
+   12.0,
+   36.0,
+   64.0,
+   104.0,
+   164.0
+  ],
+  "cr_std": [
+   2.078,
+   18.596,
+   13.216,
+   15.093,
+   6.649
+  ],
+  "cb_std": [
+   1.481,
+   12.818,
+   7.549,
+   6.683,
+   1.088
+  ],
+  "rescale": "9009 chroma_noise (sensor_fit.json) per level x sqrt(0185 / 9009) of the whole-run full-resolution Cr/Cb variances (9009 sensor_check.json); then x sqrt(0185 / measured) once more on the whole run of that table at a_pre 0 (mr_cn10: a 0.00984)"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "plan_rms_m": 0.3003106638732713,
+ "plan_rms_scaled_m": 0.29481290001601423,
+ "scale": 0.9960812619292109,
+ "yaw_rms_deg": 5.316024731246947,
+ "tilt_deg": 2.5378934028768154,
+ "landmarks": 11,
+ "reference_gates": 11,
+ "unmatched": [],
+ "reference": "flight_client/course_map_pq1_pdf.json"
+}

@@ -1,0 +1,32 @@
+# THE WORST CASE FOR MOTION BLUR: day one's first autonomous run in the simulator (course_gazebo_tilt00_lap60.yaml, the same run file,
+# arguments and plant) with the camera stage exposed 15 ms instead of the default 2 ms (the camera's pin; match_flight_sharpness stays on,
+# as in every sim run), the top of the old 5-15 ms margin (Neel 2026-10-23: "please use a 5 ms -15 ms exposure";
+# 2026-12-06: "a worst case scenario with the most motion blur" stays one name away, the default "whatever exposure is most like the
+# real footage"). 15 ms smears 7.5x what 2 ms does (gsc-exposure's table at 2 ms: 4.5 px at the 960 tap at 27 deg/s, 25 px at
+# 150 deg/s). Another exposure: copy this file and change stage_exposure_ms (the 10 ms the day-one scenario flew until 2026-12-06,
+# 12.5, ...); one-off: `ros2 launch aigp_nodes gazebo.launch.py ... stage_exposure_ms:=10`. SIMULATOR ONLY. Domain 0 (the run file's):
+# run nothing else with ROS 2 on the machine while it flies.
+kind: sim
+description: WORST-CASE BLUR - day one's first autonomous run (tilt 0, ~1 min a lap, ml_gsc) on Gazebo, camera stage at 15 ms, pad tilt check on
+drone: gollum
+profile: course
+args: [--run-file, planned/ml_gsc_course_tilt00_lap60.yaml, --fake-camera-real, --camera-fps, "30", --camera-pitch, pad, --min-free-gb, "0",
+       --native-cuda, allow, --cam-dt-ms, "-11", --pad-max-reproj-px, "2.5"]
+sim:
+  world: gazebo
+  fc: betaflight
+  lockstep: true
+  sitl_config: gollum_lockstep_rate
+  rtf: 0.5
+  stage: true
+  look: venue
+  plant_file: tools/ros2/plant/gollum_plant.yaml
+  launch: {detector_mode: ml_gsc, stage_exposure_ms: 15}      # the worst case: 15 ms (the default is 2, the flown pin)
+score: [gates, track, freeze, seq_check, link, fixes, esterr, clocks, timing]
+timeout_s: 1200
+expect:
+  exit_code: 0
+  phases: [TAKEOFF, HOVER, COURSE, LAND]
+  land_reason: stop reached
+  checks: [seq_check]
+  max: {strikes: 0, gates_outside: 0}

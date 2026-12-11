@@ -1,0 +1,37 @@
+# runs/gazebo_pq1_course.yaml -- SIMULATOR ONLY: the PQ1 course as Gollum flew it for run 0185 (both laps,
+# 23 gate passes, cruise 1.5 m/s, tilt 10 deg; the course law's numbers are the flight defaults, which are
+# 0185's) on the sim rungs' quadcopter plant, for comparing course laws at PQ1's envelope
+# (diagnostics/2026-10-14_course_law_pq1_and_ohio/README.md). It is runs/gazebo_racing_line_50deg.yaml's
+# simulator setup with the line, its speeds and its camera taken back out; everything about the course is
+# the flight's.
+#
+#   bundle:  python3 -s tools/ros2/bundle.py --out B.json -- --fake --drone gollum --profile gazebo_pq1_course
+#   rung 1:  ros2 launch aigp_nodes racing.launch.py bundle:=B.json rung:=truth sink:=rosbag2
+#   rung 2:  ros2 launch aigp_nodes racing.launch.py bundle:=B.json rung:=corners \
+#                camera_file:=<repo>/calibration/gollum/camera_intrinsics.json sink:=rosbag2
+law: course
+fc_mode: angle
+override_mask: 15
+gate_source: fake             # the map fake feeds the fusion (rung 1); rung 2 replaces it with the corner camera
+gate_map: true
+gate_map_tau_c: 0
+camera: "off"
+camera_pitch: pad             # measured on the pad as on the board
+pad_camera_height: -0.013     # [the drone's taped 0.085] the simulator's quad stands with its CG on the floor
+                              # (runs/gazebo_racing_line_50deg.yaml); the camera is the calibration file's own tilt
+hover_alt: 1.35               # 0185's: the openings' centre
+native: eskf                  # the C++ filter; no detector runs (no pictures)
+native_cuda: allow
+mask_check: dump
+min_free_gb: 0.0
+sim_lift_bounds: true         # --course-law ohio needs it; no bound below is past the pad's
+course_knots: nominal
+course_yaw: handoff
+course_yaw_dps: 45            # 0185's
+thr_slew: 0.3                 # 0185's (meta.json args)
+course_stop_past_m: 2
+course_timeout_s: 600         # two laps at 1.5 m/s: 0185's COURSE took 153.5 s
+max_flight_s: 600
+max_session_s: 900
+params:
+  DET_CALIB: 1                # Gollum's calibration loaded: the lever arm the fusion takes out of each fix

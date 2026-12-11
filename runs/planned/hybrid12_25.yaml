@@ -1,0 +1,102 @@
+# runs/planned/hybrid12_25.yaml -- ~11.9 s HYBRID (GATE 6 SPLIT-S 101 DEG + UPRIGHT GATE 9, ZERO APEX CUT, 0.49-2.36 g) AT 25 DEG TILT
+# Gate 6 Split-S ONLY + upright Gate 9 half-loop (--split-s-g6 --half-loop-m 4.5 --apex-cut-m 0.0).
+#   - 11.91 / 11.96 s flying laps (27.80 s total); peak 15.6 m/s, 101.0 deg tilt, 0.49-2.36 g, zmin 0.92 m, 208 deg/s yaw.
+#   - Gazebo + Betaflight 4.4.3 lockstep (gimli_plant.yaml, AIRMODE OFF): PASS 25/25 gates, 0 strikes, +0.13 m min clearance (G6 Split-S +0.01/+0.03 m), esterr p95 0.112 m.
+#
+#   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/hybrid12_25.yaml drone:=gimli              DRY RUN (props off)
+#   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/hybrid12_25.yaml drone:=gimli fly:=true    PROPS ON
+#   python3 tools/preflight_day_one.py --drone gimli --run runs/planned/hybrid12_25.yaml
+# No environment variable is read anywhere (CLAUDE.md).
+
+drone: gimli
+profile: course
+course: pq1_walked_frodo_0212
+
+camera_tilt_planned_deg: 25
+course_se3_table: courses/pq1_walked_frodo_0212/traj_pq1_walked_frodo_0212_yaw_tilt25_hyb12_safe.csv
+course_se3_heading: table
+course_se3_drag: [0.18, 0.20, 0.39]
+course_se3_drag_kq: 0.0085
+course_se3_motor_exp: 1.53
+course_se3_tilt_pri: true
+course_se3_kp: [16.0, 16.0, 16.0]
+course_se3_kv: [8.5, 8.5, 8.5]
+course_se3_ki: [1.0, 1.0, 1.2]
+course_se3_allow_inverted: true
+course_se3_ex_max: 0.85
+course_se3_ev_max: 2.0
+course_se3_int_sigma: 3.5
+course_se3_predict_s: 0.05
+course_se3_ff_lead_thrust_s: 0.03
+course_se3_ff_lead_yaw_s: 0.03
+course_se3_k_yaw: 2.5
+course_se3_thr_slew: 7.0
+course_se3_w_max_dps: 800.0
+max_tilt_deg: 82.0
+max_throttle: 0.92
+hover_v_tau_s: 0.5
+poll_hz: "imu=200,attitude=50,altitude=2,rc=5,battery=10"
+sigma_p_max: 2.0
+fence_up_margin_m: 1.5
+
+params:
+  DET_CAMERA_TILT_DEG: 25
+
+gate_detector: learned
+gate_map_preset: gpn
+gate_map_view_corr: true
+gate_map_oosm_s: 0.22
+
+launch:
+  cuda_graph: true
+  detector_mode: ml_gsc
+  frame_deadline_ms: 33.3
+  fuse_on_arrival: true
+  gsc_engine: models/learned/gsc_e2l_640x384.qb_int8.int8.engine
+  gsc_fast_ncand: 0
+  gsc_fast_preempt: "8,64"
+  gsc_fast_preempt_check: false
+  gsc_fast_print_check: false
+  gsc_fast_print_pre: "4,16"
+  gsc_fast_ref_sub: "1,2"
+  gsc_fast_solve1: false
+  gsc_green_sms: 0
+  gsc_jpeg_q: 0
+  gsc_onnx: models/learned/gsc_e2l_640x384.qb_int8.onnx
+  gsc_policy: frame
+  ml_gsc_combined: true
+  net_runtime: trt
+  net_topk: 64
+  probe: true
+  probe_force: false
+  probe_strict: false
+  probe_timeout_s: 120.0
+  sink: aigplog
+  v3_classical_thread: true
+  v3_cuda: true
+
+node_params:
+  estimator:
+    state_source: filter
+  fc_link:
+    port: ""
+  gate_detector:
+    hold_s: 0.0
+    net_dcc_threads: 3
+  image_source:
+    restamp: true
+  gsc:
+    gsc_e2g_bg_max: 0.5
+    gsc_fp16: true
+    gsc_threads: 4
+    gsc_max_hz: 30.0
+    gsc_near_owner: true
+    gsc_owner_wait_s: 0.5
+    gsc_max_age_ms: 40.0
+    gsc_frame_slack_ms: 33.333333333333336
+    gsc_oosm_ms: -1.0
+
+ros:
+  domain_id: 0
+  rmw: rmw_fastrtps_cpp
+  fastdds_profile: derived

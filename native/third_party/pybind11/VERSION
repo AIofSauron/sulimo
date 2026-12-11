@@ -1,0 +1,1 @@
+pybind11 2.13.6 headers, from the PyPI wheel (supports numpy 1.21 on the boards and numpy 2 on the laptop). BSD (LICENSE).

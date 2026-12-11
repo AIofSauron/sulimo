@@ -1,0 +1,16 @@
+# The course map from a synthetic walk that never goes through a gate: a stop before and behind each one on its line,
+# round its side, and a turn on the spot (synthetic_walk.py --pattern open), with no sighting of a gate seen more than
+# 60 deg off its axis. The map is also solved at 12 moments along the walk (map_over_time/). 2026-11-11: 11 of 11
+# gates, 1.9 cm plan rms. Walking round the gates loses only which way each is raced (docs/runbooks/walk-the-course.md).
+kind: slam
+description: SLAM on a synthetic walk round the gates, never through one (about 3 minutes)
+slam:
+  source: synthetic
+  pattern: open
+  max_off_axis: 60
+  steps: 12
+  reference: flight_client/course_map_pq1.json
+expect:
+  exit_code: 0
+  max: {plan_rms_m: 0.05}
+  min: {landmarks: 11}

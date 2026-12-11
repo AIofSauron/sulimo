@@ -1,0 +1,120 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# native/build.sh output (built per machine, never committed) and its source hash
+*.so
+*.so.build-hash
+native/detector_v2/cuda/build/
+native/sim_camera/cuda/build/
+native/gsc/cuda/build/
+
+# onboard/start_sequence.py --fake writes its runs here
+fake_runs/
+
+# the boards' pulled trees: working copies of Gollum and Gimli, not source trees (each README.md explains)
+jetson-mirror/target/gollum/*
+!jetson-mirror/target/gollum/README.md
+jetson-mirror/target/gimli/*
+!jetson-mirror/target/gimli/README.md
+jetson-mirror/target/legolas/*
+!jetson-mirror/target/legolas/README.md
+jetson-mirror/target/frodo/*
+!jetson-mirror/target/frodo/README.md
+jetson-mirror/target/gandalf/*
+!jetson-mirror/target/gandalf/README.md
+
+# flight logs never live in the repo (hundreds of MB of video per session)
+*.mkv
+flightlogs/
+Logs/
+logs/
+*.log
+
+# the fake flight counter beside fake_runs/
+.fake_runs_counter
+
+# the wiki, built by `mkdocs build` (docs/contributing.md)
+site/
+
+# tools/replay/run.py: the console of each baseline case (wall-clock timings; not part of the baseline)
+regression/baseline/*.console.txt
+# ... and each case's own run folders and their counter (the raw run; the baseline is the files beside it)
+regression/baseline/*/runs/
+regression/baseline/*/.runs_counter
+
+# this machine's settings (tools/localcfg.py; local.example.yaml documents the keys)
+local.yaml
+
+# colcon (ros2_ws/build.sh): built per machine
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# recorded videos (tools/quad/fly.py gazebo's gazebo.mp4, kept here by hand): never committed
+videos/
+
+# the reference papers (publishers' copyright): kept locally, never committed
+docs/papers/
+# tools/learned: venvs (rebuilt with uv, never copied), labelled data and review output (learned_data in
+# local.yaml), CVAT exports, generated auto seeds, and the training runs/checkpoints (multi-GB)
+tools/learned/.venv*/
+tools/learned/data/
+tools/learned/review/
+tools/learned/cvat/
+tools/learned/label/seeds/*_auto*.json*
+tools/learned/label/seeds/*_v1pv2*.json*
+tools/learned/train/runs/*
+!tools/learned/train/runs/I6_REPORT.md
+!tools/learned/train/runs/ABLATIONS_V3.md
+!tools/learned/train/runs/recipe_v3/
+!tools/learned/train/runs/recipe_v3_aug/
+!tools/learned/train/runs/recipe_v3_s2/
+!tools/learned/train/runs/i6_controller.log
+!tools/learned/train/runs/overfit/
+!tools/learned/train/runs/bis*/
+# I6 ablations (tools/learned/train/ABLATIONS_V3.md): configs, logs and eval
+# reports are tracked; checkpoints and predictions stay out.
+!tools/learned/train/runs/abl*/
+!tools/learned/train/runs/run2_reference/
+!tools/learned/train/runs/I7*/
+!tools/learned/train/runs/sched_w5*/
+tools/learned/train/runs/*/onnx/
+tools/learned/train/runs/**/*.onnx
+tools/learned/train/runs/*/predictions*.json
+tools/learned/train/runs/*/*.pth
+tools/learned/train/runs/*/vis_data/
+tools/learned/train/runs/
+# the YOLOv8-Pose replication (D-142): checkpoints and ONNX graphs stay out; the curves and the export check go in
+tools/learned/train_yolo_pose/runs/**/*.pt
+tools/learned/train_yolo_pose/runs/**/*.onnx
+tools/learned/train/checkpoints/
+# model files under tools/learned never get committed (rejected / experimental nets: onboard/seqlib/launch_record.py REJECTED_MODELS)
+tools/learned/**/*.onnx
+tools/learned/**/*.engine
+tools/learned/**/*.plan
+tools/learned/**/*.pt
+tools/learned/**/*.pth
+tools/learned/label/negatives_*.parquet
+tools/learned/label/seeds/*_gated.json*
+tools/learned/label/seeds/*_gated_*
+tools/learned/label/seeds/*_refine1920.json
+# tools/learned/export/out: run 2's export (PQ1's untracked export_out/, moved 2026-10-10). The reports,
+# the json numbers and the scripts are tracked; the graphs, the tensors and the frames are not.
+tools/learned/export/out/**/*.onnx
+tools/learned/export/out/**/*.npz
+tools/learned/export/out/frames/
+tools/learned/train/runs/overfit/*/predictions_*.json
+tools/learned/train/runs/I7_decomp/pred_*.json
+
+# on-drone learned-detector models: the ONNX graphs and TensorRT engines (+ their .json sidecars),
+# copied or built per machine (docs/learned/RUNTIME.md); never committed
+# the weights are installed from ml_detector_models/ (or release assets via --url): docs/runbooks/get-the-models.md, tools/fetch_models.sh
+models/
+
+#vscode
+.vscode/
+
+.venv
+jetson-mirror/target/aragorn/*
+!jetson-mirror/target/aragorn/README.md

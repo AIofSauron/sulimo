@@ -1,0 +1,18 @@
+# Build what the sim scenarios need, once per machine (Linux with ROS 2 Humble and Gazebo Harmonic; on Windows it runs in
+# WSL): Betaflight 4.4.3's SITL both ways (tools/betaflight/build_sitl.sh: it clones Betaflight, installs Betaflight's own
+# ARM compiler into the clone, patches and builds), Gollum's dump into each configuration the scenarios name
+# (tools/betaflight/sitl_setup.py), and the ROS workspace and native modules from THIS checkout. Where each goes is
+# local.yaml's (betaflight_lockstep, betaflight, sitl_configs, ros_ws). Run it again after changing C++.
+kind: setup
+description: build Betaflight's SITL, its Gollum configurations, the ROS workspace and the native modules
+setup:
+  betaflight: [lockstep, realtime]
+  sitl_configs:
+    - {name: gollum_lockstep, drone: gollum, build: lockstep}                   # ANGLE kept: the flown mode
+    - {name: gollum_lockstep_rate, drone: gollum, build: lockstep, rate: true}
+    - {name: gollum_dshot, drone: gollum, build: realtime, dshot: true}
+    - {name: gollum_dshot_rate, drone: gollum, build: realtime, dshot: true, rate: true}
+  ros_ws: true
+  native: true
+  ros_workers: 4
+timeout_s: 7200

@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-08",
+  "drone": "legolas",
+  "tool": "./cal (tools/calibrate_drone.py), fc_cli.write_settings",
+  "session": "0002_accel_cal",
+  "raw_units_per_count": 4.0,
+  "raw_units_per_count_note": "from calibration/cal.yaml, not probed in this session",
+  "offset_counts": [
+    0.544,
+    -0.985,
+    -3.211
+  ],
+  "before": [
+    -72,
+    -37,
+    2,
+    1
+  ],
+  "installed": [
+    2,
+    -4,
+    -13,
+    1
+  ],
+  "read_back": [
+    2,
+    -4,
+    -13,
+    1
+  ],
+  "eskf15_accel_scale_candidate": [
+    0.99918,
+    1.00004,
+    0.99987
+  ],
+  "gyro_offset_dps": [
+    0.0005,
+    0.0072,
+    -0.0176
+  ]
+}

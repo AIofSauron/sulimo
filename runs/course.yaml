@@ -1,0 +1,237 @@
+# runs/course.yaml -- THE PQ1 COURSE, THE DEFAULT: se3 in Betaflight RATE (owner, 2026-11-11) with the ml_gsc detector, the main net
+# + GSC (the launch's detector_mode, Neel 2026-11-23; this file's gate_detector and gate_map_preset too since 2026-12-10). From the
+# START BOX, nose north at gate 1: the geometric tracker (se3) on the timed min-snap table of both laps
+# (courses/pq1/traj_loop21_yaw_tilt25.csv: 66 s, peak 7.0 m/s, heading planned for a camera 25 deg up), the full map fusion, landing at the table's end.
+# Day one flies runs/planned/ml_gsc_course_tilt00_lap60.yaml on this profile (the camera 0 deg up, 57.0 s a lap; Neel 2026-12-05);
+# runs/planned/ml_gsc_course.yaml (25 deg, this table) is the later competition file.
+# What 0185 flew (the course law in ANGLE, V1pV2) is runs/course_0185.yaml.
+#
+# se3 is the ROS 2 graph's (guidance_node); start_sequence.py has no se3 tracker and refuses it, so ./run cannot fly this
+# profile. On the board:
+#
+#   ros2 launch aigp_nodes drone.launch.py args:="--drone gollum --profile course"              (a dry run; fly:=true: props on)
+#
+# (detector_mode ml_gsc is that launch's default, since 2026-11-12 and again since 2026-11-23, Neel: "ML GSC not v3"; the planned run file is runs/planned/ml_gsc_course.yaml). NOT YET FLYABLE ON THE DRONE, three things first:
+#   1. DONE (owner, 2026-11-20): the parser's simulator-only guard on se3 is gone; se3 is tested at the competition.
+#   2. the C++ graph has not yet run on the Jetson (docs/status.md, "Before the first se3 flight").
+#   3. RATE needs Gollum's FC without its ANGLE range (`aux 5 1 4 900 2100` in
+#      onboard/fc_config/gollum/2026-09-22_1_acclpf10/dump_all.txt): PREFLIGHT's "ACRO (no ANGLE/HORIZON)" fails until then.
+# In the simulator (2026-11-11, docs/status.md): this file itself, with only the simulator's differences
+# (scenarios/course_gazebo_default.yaml), flew the whole course 5/5; runs/gazebo_se3.yaml with V3 6/6 and with V3_LEVEL 5/5.
+#
+# What changed from 0185's profile: fc_mode, course_law and its table, camera_tilt_planned_deg and DET_CAMERA_TILT_DEG, hover_alt
+# (the table's start), gate_detector, gate_map_preset and gate_upright, att_source and ESKF15_LEVEL_FC_IN_FLIGHT 0 (docs/history/decisions.md
+# 2026-11-05, 2026-11-11/12); the map fusion's tau_c 1.0 and view correlation with the view_rho model measured on 0135 / 0200
+# (gate_map_view_rho*, 2026-12-06; never flown) and the measured map term; Fix 1 (DET_V2_BEARING_NO_NORMAL +
+# gate_map_bearing_range_ratio 1.5, Neel 2026-12-06). As 0185 flew (2026-12-06): the near-field rule 0 and both IMU lags
+# (ESKF15_IMU_LAG_S, ESKF15_ACC_LAG_S) 0. Everything else below is 0185's, unchanged:
+# the drone's own settings and bounds, and the course law's tuning, which se3 does not read and is kept for
+# `-- --course-law pq1`.
+#
+# What follows from here to `law:` is 0185's note on the course law's gates and stop:
+#
+# The fence is the path's own box (the sequence builds it: its N/E box +- fence_margin_m,
+# fence_back_m behind the start, its top + fence_up_margin_m), so there is no fence_xy here
+# and fence_up is derived, not set.
+#
+# Was: `./gate_hover.sh DRONE --mode 4` with gate_hover.yaml. Every value below is the flag
+# that command built, unchanged.
+#
+# How far to fly: the WHOLE qualified course by default (course_gates 23 below, 2026-09-21 --
+# both laps, gate 1 crossed three times, the landing 3 m past the third crossing). A shorter
+# attempt puts `course_gates: N` in runs/attempts/<session>/<name>.yaml: N is the path's first
+# N gates over both laps (1-23, the stacked gate 9 counted twice); it sets
+# course_stop_after_gate to gate_(N-1) and raises max_flight_s to at least 40 + 15 s a gate
+# and max_session_s to that + 180, recorded in the run's config_provenance as derived.
+# A `course_stop_after_gate: gate_K` in the attempt or `-- --course-stop-after-gate gate_K`
+# on the command line OUTRANKS this profile's course_gates (the higher layer flies, the
+# record says so); a count and a knot from the same layer are refused.
+
+law: course
+fc_mode: acro             # RATE: the stack's body rates as rate sticks (owner, 2026-11-11). PREFLIGHT asserts ACRO, no ANGLE
+course_law: se3           # the geometric tracker on the min-snap table (native/control/traj; the ROS 2 graph's guidance_node)
+camera_tilt_planned_deg: 25  # the camera tilt the heading table below is planned for (owner, 2026-11-21: "Let's do 25 degrees").
+                          # THE CAMERA MUST BE MOUNTED 25 deg UP: the pad measures the tilt at every start and refuses the takeoff when it
+                          # differs from this by more than pad_tilt_tol_deg (below; Gollum's pad read +3.47 on 2026-09-22, at a 0 deg mount).
+                          # THIS REPLACES THE 15 deg-PLANNED HEADING (traj_loop21_yaw.csv): it CHANGES THE FLOWN HEADING, same positions and
+                          # speeds. Its own commit so it can be dropped: revert it and the 15 deg table flies again, with no tilt check.
+                          # Startup refuses a tilt with no table, or a table planned for another. courses/pq1/traj_loop21_yaw_tilts.json:
+                          # what each covers (provisional: the simulator is extrapolated at speed). The pq1 fallback, runs/course_0185.yaml,
+                          # names no tilt and is unchanged.
+pad_tilt_tol_deg: 4.0     # Jack, 2026-12-07 (2.5, half the step between tables, would have refused 0185's mount). The measured tilt
+                          # itself goes to the estimator and the detectors; only the heading plan is for another tilt
+course_se3_table: courses/pq1/traj_loop21_yaw_tilt25.csv   # both laps, 66 s, peak 7.0 m/s, heading planned for tilt 25 (regenerate: python3 tools/traj/make_tilt_tables.py)
+att_source: eskf          # se3's roll and pitch from the ESKF, not Betaflight: its level runs 2-4 deg off under the course's
+                          # accelerations in the simulator, the ESKF's 0.1 +-0.15 deg (diagnostics/2026-11-11_se3_tracking_error)
+override_mask: 15
+gate_source: camera
+gate_map: true            # every sighting matched to the map's 11 openings and fused
+                          # (flight_client/map_fusion.py)
+gate_map_tau_c: 1.0       # with gate_map_view_corr: within 1 s an earlier fix of the gate counts by its view's measured
+gate_map_view_corr: true  # correlation (map_fusion.cpp view_rho): the simulator's 6/10 -> 10/10 (2026-11-05). 0185: tau_c 0
+gate_map_view_rho: "0.9,3.0,1.0,0.3"   # the model (2026-12-06, diagnostics/2026-12-06_fusion_ab): peak 0.9, 3 deg, ln r 1.0, floor 0.3,
+                          # the main net's error correlation measured on 0135 / 0200 (0.95 same view, 0.72 at 2-3 deg, 0.1-0.3
+                          # beyond 4 deg; flat in range to 0.6), taken at its correlated (conservative) end. Before: V3's 0.7, 3.5, 0.5, 0
+gate_map_view_rho_cross: 1.0      # a GSC row and a main-net fix: counted fully, as the count rule does (measured ~0.1, but GSC's own
+gate_map_view_rho_pp: 1.0         # row covariance is too tight: 0135's gsc k3 NIS p99 78), and two GSC rows likewise;
+gate_map_view_rho_partial: 1.0    # and whatever the view (GSC's errors ~0.95 correlated at every view of a gate): a GSC row is
+                          # deweighted as under the count rule; only the main net's own fixes count by view
+gate_map_near_field_m: 0.0   # every bearing fused, as 0185 flew (the owner's 2026-10-25 decision). The 2.0 m rule (a bearing
+                          # on a gate within 2 m of the estimate not fused) was V3's sim fix (2026-11-11); under ml_gsc it
+                          # held 1 row in 13 Gazebo runs and 0 / 0 / 1 on 0135 / 0200 / 0185, an honest one, with no change
+                          # to any score: near a gate the main net's rows are ranged or GSC partials, and the bearings there
+                          # are on far gates (diagnostics/2026-12-06_nearfield_sim_vs_real; decisions.md 2026-12-06)
+gate_map_main_sigma_hv: measured   # the map term as the survey's measured 0.060 / 0.027 m, not an isotropic 0.5 m. 0185: 0.5.
+                          # Both from the simulator, as runs/gazebo_se3.yaml (diagnostics/2026-11-11_estimator_error):
+                          # with the IMU's age below, its est - truth 0.205 -> 0.07-0.08 m rms. Unflown on a drone
+gate_map_bearing_range_ratio: 1.5   # Fix 1 with DET_V2_BEARING_NO_NORMAL (params below; Neel 2026-12-06, decisions.md): a bearing whose
+                          # PnP length disagrees with a gate's distance along the ray by more than 1.5x is not matched to that
+                          # gate. Sim A/B (diagnostics/2026-12-05_mainnet_fix_ab): wrong-gate main-net rows 7 -> 0 in 2 runs;
+                          # 0185 replayed score-only: nothing that matters changes. Code default 0 (off); course_0185 keeps 0
+hover_alt: 1.39           # m: the table starts at the hover point at rest, 1.394 m up (tools/traj/keyframes.py). 0185: 1.35
+                          # At the 25 deg mount no whole opening is in the picture up here; startup's blind-start check
+                          # (seqlib.geometry.blind_start) counts gate 1's top 2+2 strip, which V3 ranges (v2+pnp+trusted+mixed),
+                          # in view to 1.91 m of climb: blind 0 s (Gazebo, 3 runs: fixes all through TAKEOFF/HOVER, worst gap 0.034 s)
+course_gates: 23          # the whole course: gate_0 .. gate_22, gate 1 at gate_0, gate_11 and
+                          # gate_22 (the board derives course_stop_after_gate gate_22 from it)
+# Legacy PQ1 spline-law gains (course_cruise, course_tilt_max_deg, course_att_slew_dps, pos_kp/kd/ki,
+# course_kx_xy/kv_xy/ki_xy/ki_z, course_yaw, course_a_lat_max) are unused by se3 and live in runs/course_0185.yaml
+# (and argparse defaults in onboard/seqlib/args.py).
+course_corridor_m: 4      # m: land when the estimate is further than this from the path
+max_flight_s: 600         # 10 min: the most a course attempt may take (2026-09-21; 120 until
+                          # then, which would have landed a two-lap run mid-lap: both laps are
+                          # 282 m on the nominal spline, 295 on the straight, ~160 s at 1.8 m/s
+                          # before the bends). course_gates raises it only if this is lower
+max_session_s: 1500       # from PROCESS start, pad time included: what Gollum 0185 flew (2026-09-22), the default since 2026-09-24 (780 = max_flight_s + 180 through 0192)
+course_timeout_s: 600     # the course's own clock, from COURSE entry: the same 10 min (the
+                          # board's default too; 420 until 2026-09-21)
+climb_mps: 0.3            # Jack, 2026-12-07 (0.2 before)
+hover_s: 2.0              # the hover before the course: 2 s (Jack, 2026-12-07: se3 starts from the hover's trim and its own point;
+                          # 4 s before).
+gate_acquire_s: 40        # s from engage for the pad pitch, the start pose AND 10 map fixes, with the vision
+                          # worker spawning inside it; the argparse default is 40 since 2026-09-21 pm (10 until then, never flown) -- 0160 and 0180
+                          # both typed 40 (owner, 2026-09-21). Past it: NOT TAKING OFF.
+                          # There are no more box slots, so this hover is the only place a
+                          # flight shows whether the hold gains hold (accept: within 0.2 m) and
+                          # whether the FC's attitude walks off the gyro before the course starts
+native: both              # the C++ estimator AND detector, ALWAYS, on the course (2026-09-21):
+                          # the board's default too since 2026-09-21 pm (`off` until then, for the
+                          # laptop's fake flights, which type --native off); every course flight
+                          # through 0192 flew it.
+                          # PREFLIGHT fails `native modules` if the .so are not built on the board
+control: pid
+loop_hz: 100              # the control tick, Hz (Alexander, 2026-12-08; 50 until then: the argparse default, never chosen on record)
+rc_hz: 200                # MSP_SET_RAW_RC frames a second, two a tick (Alexander, 2026-12-08; 100 until then). Each costs one FC
+                          # serial tick: with poll_hz's ~260 that is ~460 of serial_update_rate_hz 2000; an FC at the stock 100 cannot carry it
+poll_hz: "imu=200,attitude=50,altitude=2,rc=5,battery=1"
+gate_tap_width: 960
+gate_detector: learned    # THE DEFAULT OF EVERY TRAJECTORY (Alexander, 2026-12-10): the main net (+ GSC), as detector_mode ml_gsc sets it
+gate_map_preset: gpn      # ... and its fusion. V3 (the arms of flight_client/detector_presets.py: docs/V3_CANDIDATE.md,
+                          # docs/runbooks/fly-v3.md) was this profile's from 2026-11-11 (owner) to 2026-12-10
+gate_upright: level       # the upright test on the attitude at capture: `body` drops every gate past ~27 deg of tilt
+                          # (flight_client/gate_upright.py), which se3 in RATE exceeds
+                          #
+                          # What 0185 flew, and the board's option default: V1pV2, v1 plus v2, per blob.
+                          #
+                          # V1pV2 is v1 PLUS v2, per blob: the classical cascade runs first
+                          # and its fits are kept WHOLE, then v2 is published only on the
+                          # blobs no classical fit covers (bbox IoU 0.5). It is the one mode
+                          # that cannot lose a fix `classical` would have made -- FLOOR is 0
+                          # by construction, and measured, not asserted
+                          # (docs/FLIGHTPATH_V2_SAFETY.md, tools/replay/v1v2_compare.py).
+                          # That is why the course flies it and the box test does not: it is
+                          # also the most expensive mode, v1 and v2 on every frame.
+                          # `hybrid-merge` is its old name and still parses.
+                          #
+                          # 2026-09-19: a course run no longer REFUSES a v2 mode with
+                          # `native: detector/both` -- the map path (observe_all) reaches the
+                          # v2 corner path now and dispatches on the mode exactly as the
+                          # single gate does. Back to the flown stack, no rebuild:
+                          # `-- --gate-detector classical`
+
+# The rest of what 0185 flew, which its attempt file (runs/attempts/2026-09-22_am/gollum_full.yaml
+# in the old repository) layered over this profile; folded in here 2026-09-24 and also the
+# board's own defaults (seqlib/args.py), so a bare `./run gollum course` flies it.
+# (hover_throttle is autonomy.yaml's drones.<name>: set here it would replace every drone's own measurement)
+v_cap_factor: 3           # cap = max(3.0, 3 x cruise 1.5) = 4.5 m/s (2x = 3.0 ended 0128 and 0134 on spikes)
+v_cap_s: 0.5              # over the cap this long before it counts (0.3 before)
+fence_margin_m: 3         # the path's box +- 3 m (1.5 before)
+min_cell_v: 3.4           # the pad's floor (3.6 before); in flight none since 2026-10-26 (owner)
+cells: 6                  # the battery rule at 6 x 3.4 = 20.4 V loaded whatever the pad reads (inferred before:
+                          # a pad read over 25.5 V made it 7S)
+course_lost: fly_on       # a lost track dead-reckons inside the corridor and the fence box
+course_lost_land_s: 0     # ... and never lands for it (owner 2026-11-18): a loud ERROR while no fix is accepted (10 s landing before)
+native_cuda: require      # PREFLIGHT refuses unless the v2 module carries the CUDA dense stage and the Orin answers
+
+params:
+  DET_CAMERA_TILT_DEG: 25   # the detectors' mount tilt = camera_tilt_planned_deg (day-one audit 2026-11-22): calibration/gollum's
+                          # camera_tilt_deg is -2.2 (the old mount), and the gate detector's upright test and GSC's camera use the
+                          # file's tilt, never the pad's. 27 deg off, the pad gets no gate-1 pitch in 40 s (0185 replayed with the
+                          # detectors told -25.8 against the camera's +1.2: NO CAMERA PITCH FROM GATE 1 -- NOT TAKING OFF, ml_gsc and
+                          # v3_gsc). Keep it equal to camera_tilt_planned_deg; the pad still measures the real tilt and retilts the
+                          # fixes by the difference. Drop this line (its own commit) to fly the file's tilt again
+  DET_V2_BUDGET_MS: 30    # see runs/gate_hold.yaml for what these two are and why
+  DET_V2_PIPELINE: true
+  DET_V2_BEARING_NO_NORMAL: true   # Fix 1 (Neel 2026-12-06, decisions.md): a v2 / main-net fit whose range is refused publishes its
+                          # bearing WITHOUT a normal; a wrong normal was what made those bearings land on the wrong gate. Goes with
+                          # gate_map_bearing_range_ratio 1.5 above. The code default (flight_client/params.yaml) stays false, as flown
+  DET_V3_T_VER_RING_RED_REL: 0.26      # Venue colour fix, relative ring bar (2026-12-08; Brian's rule, AIGP-Physical-Qualifier frodo-ml
+  DET_V3_T_VER_RING_RED_REL_FLOOR: 8.0  # f631e22): the venue's gates are dim (gimli 0018-0024: gate R~47 G~23 B~21), so the verdict's
+                          # ring law (>= 0.60 of the ring at dominance >= 30) withheld many real gates from the deployed main
+                          # net. A ring pixel now counts red at dominance >= max(0.26 x the ring's mean max(B,G,R), 8), ~12 at
+                          # the venue; the share stays 0.60 as flown, the exterior-band printed_on_red test keeps its 30.
+                          # Tuning 0020-0024 vs CoTracker labels: correct ranged rows 1857 -> 2414, 0 wrong (ring_red_dom 20 /
+                          # frac 0.30: 2413). Held out 0019, scored once: 894 -> 1709 correct, 0 wrong, longest labelled run with
+                          # no correct fix 708 -> 44 frames (20 / 0.30: 1619, 47). Keeps the frodo 0202/0203 stage arch out (0
+                          # ranged rows; 20 / 0.30 admitted 31 + 4). Delete both lines for the flown verdict (null = off)
+  LOC_MAX_RANGE_M: 18
+                          # the farthest gate the estimator may RANGE from; past it a sighting
+                          # is demoted to bearing-only (gate_detector._far_bound). OWNER'S RULE,
+                          # 2026-09-21: NEVER above 18 m, and the code's own default since that evening (Frodo
+                          # 0192 flew it). It was 80 here from 2026-09-20 03:27
+                          # (= gate_detector.RELIABLE_RANGE_M, i.e. no cap), which silently
+                          # overrode the code's own 20 on EVERY course flight through 0180:
+                          # 160-350 accepted ranged fixes a run came from 20-30 m, and past
+                          # ~22 m most of those are the mask fallback (hsv+solvepnp), 0.6-0.9 m
+                          # noisy and 0.6-0.8 m long at 25 m. The old case for 80 (362 v2 poses
+                          # that agreed with v1 at 20-32 m, reports/v1v2_integ/demotions.md
+                          # section 6) is about agreement between detectors, not accuracy.
+                          # NOTHING ENFORCES THIS NUMBER YET: an attempt file or an exported
+                          # variable can put 80 back, and `--gate-detector classical` returns
+                          # before the bound and keeps 80 m -- stay on V1pV2. PREFLIGHT must
+                          # read `localize filter ... range 2-18 m`. BEFORE THE FIRST FLIGHT ON
+                          # IT, props off on the start mark: inside 18 m the pad has ONE ranged
+                          # gate (gate 1 at 8.1 m; gate 3 is 26 m away), and replays on the C++
+                          # estimator put the start pose 7-10 m wrong on 0164's and 0180's
+                          # stored pads under this cutoff. Go only if map_init is within 0.15 m
+                          # / 2 deg of the usual pose (N -0.70, E +0.45..+0.85), gate 1 is
+                          # `matched` ranged from the first frames and the estimate holds still.
+                          # Far NORMALS are kept out of attitude by normal_max_range_m as before.
+  ESKF15_IMU_LAG_S: 0.0     # no gyro age, as 0185 flew (Neel 2026-12-06). OPEN: measure the gyro's age on a real log before any
+                          # non-zero value (decisions.md 2026-12-06; the simulator's 0.005 stays in runs/gazebo_se3.yaml)
+  ESKF15_ACC_LAG_S: 0.0     # no accelerometer lead, as 0185 flew (Neel 2026-12-06: an open-loop replay cannot show a closed-loop
+                          # runaway, and the simulator cannot measure the real age). OPEN: measure the age on a real log before
+                          # any non-zero lead (decisions.md 2026-12-06; the simulator's 0.013 stays in runs/gazebo_se3.yaml)
+  ESKF15_LEVEL_FC_IN_FLIGHT: 0.0   # Betaflight's level not fused once armed: 6 deg off under the launch's acceleration
+                          # (runs/gazebo_se3.yaml, 0096). The two, with view_corr: 10/10 in the simulator
+  ESKF15_LEVEL_FC_SIGMA_DEG: 10
+                          # how far the ESKF trusts the FC's roll/pitch (update_level_fc; 2 deg
+                          # until 2026-09-21). The FC's attitude DRIFTS in flight against the
+                          # integrated gyro -- 0161 roll to -3.6 deg in 12 s, 0165 -2.2, 0178
+                          # +3.5 -- and at 2 deg the filter followed it about halfway: 0.2-0.4
+                          # m/s2 of unmodelled push, the one-signed ~0.3 m lag behind its own
+                          # gate fixes on every approach that ended in a strike. At 10 deg, in
+                          # replay on the C++ estimator (two independent studies, 0159-0165,
+                          # 0178, 0180): both right-post hits move onto the post (0161 +0.34 ->
+                          # +0.78 m, 0165 +0.41 -> +0.71), the filter's roll error against the
+                          # gyro at gate 1 goes 2.3 -> 0.2 deg, no run deaf or lost, fix supply
+                          # unchanged. 10 rather than off: with few fixes (0179's hover) pitch
+                          # walked 4 deg with nothing holding it. FLOWN on Frodo 0192 (2026-09-21 pm), and the
+                          # code's own default since that evening. It
+                          # does not stop the push itself -- in ANGLE mode the FC's wrong level
+                          # is a real tilt: that is the mount, the props and acc_lpf_hz.
+                          # Back to 2 deg: `ESKF15_LEVEL_FC_SIGMA_DEG: 2` here (deleting the line leaves 10).
+                          # The rest of the localize filter's knobs (DET_V2_LOCALIZE_FILTER,
+                          # DET_V2_FILTER_REPROJ_ALPHA 0.025, _MIN_HITS 2, _DEDUP 0,
+                          # _CENTRE_RED 0) are gate_detector's own defaults now and are not
+                          # repeated here; the run log's `gate screens:` line prints what ran.

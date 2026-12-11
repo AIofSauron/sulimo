@@ -1,0 +1,83 @@
+# runs/planned/manual.yaml -- the run file of a PILOTED (manual) flight: onboard/manual_flight.py's default.
+#
+#   python3 ~/target/manual_flight.py                      # records with this file; another tilt or setup: --run runs/planned/OTHER.yaml
+#   python3 -s tools/ros2/bundle.py --run runs/planned/manual.yaml --print      (what it resolves to, without launching)
+#
+# Nothing here is ever flown by guidance: a manual flight is recorded (flight.aigplog + camera.mkv) and its meta.yaml carries this
+# file's path, sha256, content and the resolved run, so the record says exactly what was set (Neel 2026-11-25: one run file per run;
+# NOTHING non-deterministic). It is runs/planned/ml_gsc_course.yaml (same drone, camera, FC dump, launch arguments and node
+# parameters; what tools/sysid/piloted_velocity.py replays the video with) with TWO differences. (1) THE CAMERA IS MOUNTED 0 deg UP,
+# the day-one mount (the tilt ladder steps up from 0 deg with speed): below the profile, camera_tilt_planned_deg 0, its committed
+# heading table (courses/pq1/traj_loop21_yaw_tilt00.csv, never flown here) and DET_CAMERA_TILT_DEG 0 (the detectors' mount tilt).
+# (2) The map fusion's view correlation OFF (gate_map_view_corr false, below).
+# For another mount copy this file to runs/planned/manual_tiltNN.yaml, change the three tilt lines, commit it, and start with --run.
+# No environment variable is read anywhere (CLAUDE.md).
+
+drone: gollum                    # a planned run never takes its drone from the machine (~/.drone_name)
+profile: course               # the settings this run builds on (runs/course.yaml); keys below this line outrank it
+fc_dump: 2026-09-22_1_acclpf10   # the FC dump PREFLIGHT, the throttle path and the sim plant read (onboard/fc_config/gollum/)
+
+camera_tilt_planned_deg: 0   # the camera mount of this piloted flight: 0 deg up (runs/course.yaml's 25 is the flown course's)
+course_se3_table: courses/pq1/traj_loop21_yaw_tilt00.csv   # the committed tilt-0 heading table (the loader pairs a tilt with ITS table); never flown here
+params:
+  DET_CAMERA_TILT_DEG: 0   # the detectors' mount tilt = camera_tilt_planned_deg (runs/course.yaml: keep the two equal)
+
+# The two start_sequence options detector_mode ml_gsc adds on the command line (run_file.DETECTOR_MODES; they outrank every yaml, and a value here
+# that disagrees is refused), written out so the file says what flies; and the view correlation, OFF here (the count rule): runs/course.yaml
+# turns it on with a model measured for the main net (2026-12-06), and this piloted file keeps the fusion it was checked with. Until 2026-12-06 the mode turned it off itself.
+gate_detector: learned
+gate_map_preset: gpn
+gate_map_view_corr: false
+
+launch:
+  cuda_graph: true   # both nets' launches as one captured CUDA graph each
+  detector_mode: ml_gsc   # v3 | v3_gsc | ml_gsc: the gate nodes and the fusion that goes with them
+  frame_deadline_ms: 33.3   # every detector stage finishes a frame within this many ms (0: off)
+  fuse_on_arrival: true   # the estimator fuses each sighting frame when it arrives
+  gsc_engine: models/learned/gsc_e2l_640x384.qb_int8.int8.engine
+  gsc_fast_ncand: 0
+  gsc_fast_preempt: "8,64"
+  gsc_fast_preempt_check: false
+  gsc_fast_print_check: false
+  gsc_fast_print_pre: "4,16"
+  gsc_fast_ref_sub: "1,2"
+  gsc_fast_solve1: false
+  gsc_green_sms: 0
+  gsc_jpeg_q: 0
+  gsc_onnx: models/learned/gsc_e2l_640x384.qb_int8.onnx
+  gsc_policy: frame
+  ml_gsc_combined: true   # ml_gsc as ONE process (ml_gsc_node)
+  net_runtime: trt
+  net_topk: 64
+  probe: true   # the advisory self-check (mode_probe) before the graph: ml_gsc only
+  probe_force: false
+  probe_strict: false   # true: a failed self-check aborts the launch
+  probe_timeout_s: 120.0
+  sink: aigplog
+  v3_classical_thread: true
+  v3_cuda: true   # V3's GPU stages (the launch aborts when they cannot run: never a silent CPU run)
+
+node_params:                       # the parameters of the C++ nodes that are not launch arguments (run_file.NODE_PARAMS)
+  estimator:
+    state_source: filter
+  fc_link:
+    port: ""
+  gate_detector:
+    hold_s: 0.0
+    net_dcc_threads: 3       # the main net's DCC on the CPU (stage D, decode rtmo_dcc_cpu: the engine's sidecar selects it); timing only
+  image_source:
+    restamp: true
+  gsc:
+    gsc_fp16: true
+    gsc_threads: 4
+    gsc_max_hz: 30.0
+    gsc_near_owner: true
+    gsc_owner_wait_s: 0.5
+    gsc_max_age_ms: 40.0
+    gsc_frame_slack_ms: 33.333333333333336
+    gsc_oosm_ms: -1.0
+
+ros:                              # the DDS transport every node process is started with
+  domain_id: 0                    # set in each node through rclcpp::InitOptions (no ROS_DOMAIN_ID)
+  rmw: rmw_fastrtps_cpp           # the RMW this run expects; it is read from the rmw API at start and WARNED about when different
+  fastdds_profile: derived  # drone.launch.py / look.launch.py: local (config/fastdds_local: every process on shared memory + 127.0.0.1 only, the graph stays on the drone, Neel 2026-12-05); elsewhere shm with GSC, else none

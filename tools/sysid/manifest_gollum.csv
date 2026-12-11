@@ -1,0 +1,128 @@
+run,kind,boot,t0_mono_s,fc_dump,acc_lpf_hz,serial_hz,csv,armed_s,phases,strike,end
+0046,fc_backup,,,,,,,,,,
+0047,accel_cal,,,,,,imu,,,,
+0048,fc_backup,,,,,,,,,,
+0049,static_level,0,222.1,,,,imu status,,,,
+0050,charuco,0,390.3,,,,imu status,,,,
+0051,exposure_1ms,1,148.9,,,,imu status,,,,
+0052,exposure_2ms,1,156.9,,,,imu status,,,,
+0054,exposure_1ms,1,360.4,,,,imu status,,,,
+0055,exposure_2ms,1,368.5,,,,imu status,,,,
+0056,exposure_3ms,1,376.5,,,,imu status,,,,
+0057,exposure_4ms,1,384.5,,,,imu status,,,,
+0058,exposure_5ms,1,392.5,,,,imu status,,,,
+0060,exposure_1ms,1,488.6,,,,imu status,,,,
+0061,exposure_2ms,1,496.6,,,,imu status,,,,
+0062,exposure_3ms,1,504.6,,,,imu status,,,,
+0063,exposure_4ms,1,512.6,,,,imu status,,,,
+0064,exposure_5ms,1,520.6,,,,imu status,,,,
+0066,exposure_auto,2,184.4,,,,imu status,,,,
+0067,exposure_1ms,2,217.0,,,,imu status,,,,
+0068,exposure_1p5ms,2,241.5,,,,imu status,,,,
+0069,exposure_2ms,2,279.0,,,,imu status,,,,
+0070,exposure_3ms,2,307.0,,,,imu status,,,,
+0071,exposure_5ms,2,332.9,,,,imu status,,,,
+0073,test,3,174.0,,,,imu status,,,,
+0074,hover_data,3,302.3,,,,imu status,,,,
+0075,fc_backup,,,,,,,,,,
+0076,manual_ratecheck,4,56.7,,,,imu att rc status,,,,
+0077,manual_flight,4,100.1,,,,imu att rc status,,,,
+0078,manual_flight_2,4,279.1,,,,imu att rc status,,,,
+0079,manual_flight_3,4,494.2,,,,imu att rc status,,,,
+0080,manual_flight_4,4,653.4,,,,imu att rc status,,,,
+0081,manual_1,5,48.0,,,,,,,,
+0081,manual_exp3ms_att25_imu25_rc25,5,48.0,,,,imu att rc status,,,,
+0082,manual_1,,,,,,,,,,
+0082,manual_exp3ms_att20_imu50_rc25,5,367.8,,,,imu att rc status,,,,
+0083,manual_3,,,,,,,,,,
+0083,manual_exp5ms_att25_imu25_rc25,5,475.1,,,,imu att rc status,,,,
+0084,manual_1,,,,,,,,,,
+0084,manual_exp4ms_att25_imu25_rc25,5,567.8,,,,imu att rc status,,,,
+0085,manual_exp3ms_att15_imu65_rc25,5,673.3,,,,imu att rc status,,,,
+0086,manual_exp3ms_att25_imu25_rc25,5,840.7,,,,imu att rc status,,,,
+0087,auto,6,151.0,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est,16.8,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF LAND SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0088,auto,6,227.4,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est,11.6,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF LAND SETTLE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0089,manual,6,486.7,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt est,2.5,MANUAL,,pilot disarmed
+0090,auto,6,516.4,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est,60.0,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER GATE_HOLD LAND SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0091,auto,7,124.7,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est map,14.8,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0092,auto,7,333.1,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est map,38.6,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0093,auto,7,603.3,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est map,41.6,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0094,auto,7,701.3,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est map,19.2,WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER LAND HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0095,manual,7,780.2,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt est,0.3,MANUAL,,pilot disarmed
+0096,auto,7,808.5,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est map,18.6,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF LAND SETTLE WAIT_CLOSE,,pilot disarmed in SETTLE
+0097,auto,7,938.0,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est map,40.6,WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0098,auto,7,1161.5,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est map,31.8,ARMED_IDLE RAMP TAKEOFF HOVER COURSE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0099,auto,7,1256.1,2026-09-18_1_mask15_all_sticks,10,100,imu att rc status batt cmd est map,12.4,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE WAIT_CLOSE,,pilot disarmed in COURSE
+0100,manual,8,256.6,2026-09-19_3_acclpf100,100,2000,imu att rc status batt,4.7,PREFLIGHT MANUAL,,pilot disarmed
+0101,auto,8,285.7,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,22.8,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER LAND SETTLE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0102,watch,8,455.1,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,60.2,PREFLIGHT WAIT_ARM WATCH WAIT_CLOSE,,watch complete (60 s)
+0103,watch,9,428.1,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,60.1,PREFLIGHT WAIT_ARM WATCH WAIT_CLOSE,,watch complete (60 s)
+0103,watch_cpp_gate_sweep_full_and_partial,9,428.1,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,60.1,PREFLIGHT WAIT_ARM WATCH WAIT_CLOSE,,watch complete (60 s)
+0104,watch,9,678.5,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,60.2,PREFLIGHT WAIT_ARM WATCH WAIT_CLOSE,,watch complete (60 s)
+0105,auto,10,355.2,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,73.8,ARMED_IDLE RAMP TAKEOFF HOVER LAND SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0106,auto,10,529.8,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,63.4,ARMED_IDLE RAMP TAKEOFF HOVER LAND SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0107,auto,10,715.9,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,76.2,ARMED_IDLE RAMP TAKEOFF HOVER LAND SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0108,auto,11,66.0,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,22.0,WAIT_ARM ARMED_IDLE RAMP SETTLE WAIT_DISARM WAIT_CLOSE,,pilot disarmed in WAIT_DISARM
+0109,auto,11,154.9,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,57.6,WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0110,auto,11,328.4,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,37.6,WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0111,auto,11,549.3,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,53.0,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0112,auto,11,688.2,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,68.6,WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0113,auto,11,836.2,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,64.0,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0114,auto,11,1000.8,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,65.0,WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0115,auto,11,1193.4,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,41.2,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0116,auto,,,,,,imu att rc status batt cmd est map,,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND SETTLE WAIT_CLOSE,,
+0117,log_name,12,522.8,,,,imu att status,,,,
+0118,autologger-test,13,130.0,,,,imu att rc status,,,,
+0119,autologger-test,13,153.8,,,,imu att rc status,,,,
+0120,auto,14,97.8,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,20.6,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP SETTLE WAIT_DISARM WAIT_CLOSE,,pilot disarmed in WAIT_DISARM
+0121,auto,14,160.6,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,27.4,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP SETTLE WAIT_DISARM WAIT_CLOSE,,pilot disarmed in WAIT_DISARM
+0122,auto,14,345.0,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,18.2,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF LAND SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0123,auto,14,423.6,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,30.9,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0124,auto,14,513.8,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,18.8,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF LAND SETTLE WAIT_DISARM WAIT_CLOSE,,pilot disarmed in WAIT_DISARM
+0125,auto,14,575.0,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,39.4,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND WAIT_CLOSE,,pilot disarmed in LAND
+0126,auto,14,697.8,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,11.5,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF LAND WAIT_CLOSE,,pilot disarmed in LAND
+0127,auto,14,826.0,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,21.8,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0128,auto,,,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND WAIT_DISARM WAIT_CLOSE,,
+0129,auto,15,69.3,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,21.4,ARMED_IDLE RAMP TAKEOFF HOVER COURSE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0130,auto,15,148.4,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,70.8,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND SETTLE WAIT_CLOSE,,pilot disarmed in SETTLE
+0131,manual,15,381.5,2026-09-19_3_acclpf100,100,2000,imu att rc status batt,5.3,PREFLIGHT MANUAL,,pilot disarmed
+0132,auto,15,425.1,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,20.0,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0133,auto,15,508.1,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,31.8,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0134,auto,,,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND WAIT_CLOSE,,
+0135,auto,,,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE WAIT_DISARM WAIT_CLOSE,,
+0136,auto,16,235.2,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,37.0,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER LAND SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0137,auto,16,363.2,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,42.0,ARMED_IDLE RAMP TAKEOFF HOVER HANDBACK LAND WAIT_DISARM WAIT_CLOSE,,pilot disarmed in WAIT_DISARM
+0138,auto,17,287.5,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,28.6,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP SETTLE WAIT_DISARM HANDBACK LAND HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0139,auto,17,373.6,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,37.0,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0140,auto,,,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP SETTLE WAIT_DISARM,,
+0141,auto,18,184.2,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,20.0,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE WAIT_DISARM WAIT_CLOSE,,pilot disarmed in WAIT_DISARM
+0154,auto,18,1833.1,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,58.4,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER LAND SETTLE HANDBACK LAND WAIT_DISARM HANDBACK LAND WAIT_CLOSE,,pilot disarmed in LAND
+0155,auto,18,2022.1,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,54.4,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER LAND SETTLE WAIT_CLOSE,,pilot disarmed in SETTLE
+0156,auto,18,2404.8,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,1.6,WAIT_ARM ARMED_IDLE WAIT_CLOSE,,pilot disarmed in ARMED_IDLE
+0157,auto,18,2441.8,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,19.4,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP SETTLE WAIT_DISARM WAIT_CLOSE,,pilot disarmed in WAIT_DISARM
+0158,auto,18,2690.5,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,19.4,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF LAND SETTLE WAIT_DISARM WAIT_CLOSE,,pilot disarmed in WAIT_DISARM
+0159,auto,19,60.1,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,49.8,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER LAND SETTLE WAIT_CLOSE,,pilot disarmed in SETTLE
+0160,auto,19,294.8,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,54.6,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER LAND SETTLE WAIT_CLOSE,,pilot disarmed in SETTLE
+0161,auto,19,560.5,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est,15.6,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER WAIT_CLOSE,,pilot disarmed in HOVER
+0162,auto,20,83.1,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,18.2,WAIT_ARM ARMED_IDLE RAMP SETTLE WAIT_DISARM HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0163,auto,20,158.9,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,14.4,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF WAIT_CLOSE,,pilot disarmed in TAKEOFF
+0164,auto,20,594.5,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,20.6,ARMED_IDLE RAMP TAKEOFF HOVER COURSE WAIT_CLOSE,,pilot disarmed in COURSE
+0165,auto,20,872.8,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,24.8,WAIT_ARM ARMED_IDLE RAMP SETTLE WAIT_DISARM WAIT_CLOSE,,pilot disarmed in WAIT_DISARM
+0166,auto,21,71.3,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,20.6,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE LAND WAIT_CLOSE,,pilot disarmed in LAND
+0167,auto,21,179.3,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,22.4,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE WAIT_CLOSE,,pilot disarmed in COURSE
+0168,auto,,,2026-09-19_3_acclpf100,100,2000,imu att rc status batt cmd est map,,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF LAND WAIT_CLOSE,,
+0169,auto,,,,,,imu att rc status batt cmd est map,,WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE,,
+0170,fc_backup,,,,,,,,,,
+0171,accel_cal,,,,,,imu,,,,
+0173,fc_backup,,,,,,,,,,
+0174,accel_cal,,,,,,imu,,,,
+0175,static_level,21,230.7,,,,imu att status,,,,
+0176,charuco,21,467.5,,,,imu att status,,,,
+0177,charuco,21,1883.8,,,,imu att status,,,,
+0178,charuco,21,2830.6,,,,imu att status,,,,
+0180,auto,22,103.4,2026-09-21_1_mask15_after_recal,,,imu att rc status batt cmd est map,14.2,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF LAND SETTLE WAIT_CLOSE,,pilot disarmed in SETTLE
+0181,auto,22,244.7,2026-09-21_1_mask15_after_recal,,,imu att rc status batt cmd est,52.4,WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER GATE_HOLD LAND SETTLE WAIT_CLOSE,,pilot disarmed in SETTLE
+0182,auto,,,,,,imu att rc status batt cmd est map,,WAIT_ARM ARMED_IDLE RAMP TAKEOFF,,
+0183,fc_backup,,,,,,,,,,
+0184,auto,23,203.7,2026-09-22_1_acclpf10,10,2000,imu att rc status batt cmd est,17.6,ARMED_IDLE RAMP HANDBACK WAIT_CLOSE,,pilot disarmed in HANDBACK
+0185,auto,,,2026-09-22_1_acclpf10,10,2000,imu att rc status batt cmd est map,,PREFLIGHT WAIT_ARM ARMED_IDLE RAMP TAKEOFF HOVER COURSE,,

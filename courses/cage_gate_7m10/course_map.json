@@ -1,0 +1,25 @@
+{
+ "_README": [
+  "COURSE cage_gate_7m10: single competition gate (106.5 in outer, 59 in inner, 2 in off floor -> center 1.403 m up) placed 7.10 m ahead of the 3 m x 3 m practice cage center mark. Used for Stage 1 (law: hover) and Stage 2 (stationary se3 hover) closed-loop debugging inside the net."
+ ],
+ "schema_version": 1,
+ "course": "cage_gate_7m10",
+ "frame": "world_ned",
+ "gates": [
+  {
+   "gate_id": 0,
+   "lap": 0,
+   "lap_gate": 1,
+   "opening_centre_ned": [
+    7.1,
+    0.0,
+    -1.403
+   ],
+   "through_axis_ned": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+# Quick suites that need no drone, no recording and no simulator. Each item is a test file or a folder: pytest where it
+# has test functions, else the file run as a script (the repository's script-style tests). The team's Python 3.10
+# (environment.yml) with pytest, numpy, scipy, pandas, OpenCV and PyYAML.
+kind: tests
+description: quick test suites (no drone, no recording, no simulator)
+tests:
+  - tools/slam
+  - tools/test_scenario.py
+  - tools/test_no_environment.py
+  - tools/test_dll_launch.py
+  - tools/test_preflight_engines.py
+  - tools/test_preflight_standins.py
+  - tools/test_preflight_modes.py
+  - tools/test_preflight_tilt_table.py
+  - tools/test_push_ships.py
+  - tools/test_look.py
+  - tools/test_time_detector.py
+  - tools/ros2/test_fc_link_node.py
+  - tools/ros2/test_vision_rows.py
+  - tools/ros2/test_look_rehearsal.py
+  - tools/sysid/test_piloted_velocity.py
+  - tools/sysid/test_plant_compare.py
+  - onboard/test_sysid_logger.py
+  - onboard/test_manual_flight.py
+  - onboard/test_learned_run_configs.py
+  - tools/test_rejected_models.py
+  - tools/test_model_manifest.py
+  - tools/test_models_readme.py
+  - tools/test_gsc_par.py
+  - tools/test_stale_engine_warning.py
+  - tools/test_gsc_deadline.py
+  - tools/test_gsc_reg.py
+  - tools/replay/test_v3_rows_compare.py
+  - tools/ros2/test_quiet_console.py
+  - tools/ros2/test_mode_probe.py
+  - tools/ros2/test_cuda_required.py
+  - flight_client/test_map_fusion.py
+  - flight_client/test_lost_exit.py
+  - flight_client/test_gate_gravity_pose.py
+  - onboard/test_run_config.py
+  - onboard/test_tilt_tables.py
+  - onboard/test_course.py
+  - tools/course/test_walked_course.py
+  - tools/traj/test_vis_gaps.py
+  - tools/test_flight_review.py
+  - onboard/test_run_profiles.py
+  - onboard/test_args_splits.py
+  - onboard/msp/test_fc_race_setup.py
+  - onboard/test_determinism.py
+  - tools/survey/test_camera_mount_imu.py
+  - tools/survey/test_camera_tilt_survey.py
+timeout_s: 1800
+expect:
+  exit_code: 0

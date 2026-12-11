@@ -1,0 +1,462 @@
+diff --git a/src/main/drivers/accgyro/gyro_sync.c b/src/main/drivers/accgyro/gyro_sync.c
+index ecf6ffc..24850c7 100644
+--- a/src/main/drivers/accgyro/gyro_sync.c
++++ b/src/main/drivers/accgyro/gyro_sync.c
+@@ -51,7 +51,12 @@ uint16_t gyroSetSampleRate(gyroDev_t *gyro)
+ {
+     uint16_t gyroSampleRateHz;
+     uint16_t accSampleRateHz;
+-#if defined(SIMULATOR_BUILD)   // AIGP build_sitl.sh: the state packets come at 1 kHz
++#if defined(SIMULATOR_LOCKSTEP)   // AIGP lockstep.patch: the drone's gyro, 8 kHz; one state packet a sample
++    gyro->gyroRateKHz = GYRO_RATE_8_kHz;
++    gyro->mpuDividerDrops = 0;
++    gyro->accSampleRateHz = 1000;
++    return 8000;
++#elif defined(SIMULATOR_BUILD)   // AIGP build_sitl.sh: the state packets come at 1 kHz
+     gyro->gyroRateKHz = GYRO_RATE_1_kHz;
+     gyro->mpuDividerDrops = 0;
+     gyro->accSampleRateHz = 1000;
+diff --git a/src/main/drivers/serial_tcp.c b/src/main/drivers/serial_tcp.c
+index 008280e..66524a8 100644
+--- a/src/main/drivers/serial_tcp.c
++++ b/src/main/drivers/serial_tcp.c
+@@ -44,7 +44,11 @@ static const struct serialPortVTable tcpVTable; // Forward
+ static tcpPort_t tcpSerialPorts[SERIAL_PORT_COUNT];
+ static bool tcpPortInitialized[SERIAL_PORT_COUNT];
+ static bool tcpStart = false;
+-pthread_mutex_t tcpDyadLock = PTHREAD_MUTEX_INITIALIZER;   // AIGP build_sitl.sh: dyad is called from two threads
++pthread_mutex_t tcpDyadLock = PTHREAD_MUTEX_INITIALIZER;
++#if defined(SIMULATOR_LOCKSTEP)
++uint64_t tcpLockstepBytesOut[8];   // AIGP lockstep.patch: the bytes each port has sent
++uint64_t tcpLockstepBytesIn[8];   // AIGP lockstep.patch: the bytes each port has received
++#endif   // AIGP build_sitl.sh: dyad is called from two threads
+ bool tcpIsStart(void)
+ {
+     return tcpStart;
+@@ -243,11 +247,17 @@ void tcpDataOut(tcpPort_t *instance)
+         // send data till end of buffer
+         int chunk = s->port.txBufferSize - s->port.txBufferTail;
+         dyad_write(s->conn, (const void *)&s->port.txBuffer[s->port.txBufferTail], chunk);
++#if defined(SIMULATOR_LOCKSTEP)
++        tcpLockstepBytesOut[s->id & 7] += chunk;   // AIGP lockstep.patch
++#endif
+         s->port.txBufferTail = 0;
+     }
+     int chunk = s->port.txBufferHead - s->port.txBufferTail;
+     if (chunk)
+         dyad_write(s->conn, (const void*)&s->port.txBuffer[s->port.txBufferTail], chunk);
++#if defined(SIMULATOR_LOCKSTEP)
++    tcpLockstepBytesOut[s->id & 7] += chunk;   // AIGP lockstep.patch
++#endif
+     s->port.txBufferTail = s->port.txBufferHead;
+ 
+     pthread_mutex_unlock(&tcpDyadLock);
+@@ -257,6 +267,11 @@ void tcpDataOut(tcpPort_t *instance)
+ void tcpDataIn(tcpPort_t *instance, uint8_t* ch, int size)
+ {
+     tcpPort_t *s = (tcpPort_t *)instance;
++#if defined(SIMULATOR_LOCKSTEP)
++    if (s->id < 8) {
++        tcpLockstepBytesIn[s->id] += size;   // AIGP lockstep.patch
++    }
++#endif
+     if (s->port.rxCallback) {   // AIGP build_sitl.sh: a receiver takes each byte as a UART interrupt gives it
+         while (size--) {
+             s->port.rxCallback(*(ch++), s->port.rxCallbackData);
+diff --git a/src/main/fc/core.c b/src/main/fc/core.c
+index 3445aa5..f0c1f4f 100644
+--- a/src/main/fc/core.c
++++ b/src/main/fc/core.c
+@@ -146,6 +146,12 @@ int16_t magHold;
+ #endif
+ 
+ static FAST_DATA_ZERO_INIT uint8_t pidUpdateCounter;
++#if defined(SIMULATOR_LOCKSTEP)
++void pidLockstepAlign(void)   // AIGP lockstep.patch: the PID's phase from the first packet
++{
++    pidUpdateCounter = 0;
++}
++#endif
+ 
+ static bool flipOverAfterCrashActive = false;
+ 
+diff --git a/src/main/flight/dyn_notch_filter.c b/src/main/flight/dyn_notch_filter.c
+index ca5c891..12b1373 100644
+--- a/src/main/flight/dyn_notch_filter.c
++++ b/src/main/flight/dyn_notch_filter.c
+@@ -153,6 +153,21 @@ static FAST_DATA_ZERO_INIT int     sdftEndBin;
+ static FAST_DATA_ZERO_INIT float   sdftNoiseThreshold;
+ static FAST_DATA_ZERO_INIT float   pt1LooptimeS;
+ 
++#if defined(SIMULATOR_LOCKSTEP)
++void dynNotchLockstepAlign(void)   // AIGP lockstep.patch: the downsampling and the analysis from the first packet
++{
++    sampleIndex = 0;
++    for (int axis = 0; axis < XYZ_AXIS_COUNT; axis++) {
++        sampleAccumulator[axis] = 0.0f;
++        sampleAvg[axis] = 0.0f;
++        sdft[axis].idx = 0;
++    }
++    state.tick = 0;
++    state.step = 0;
++    state.axis = 0;
++}
++#endif
++
+ 
+ void dynNotchInit(const dynNotchConfig_t *config, const timeUs_t targetLooptimeUs)
+ {
+diff --git a/src/main/flight/rpm_filter.c b/src/main/flight/rpm_filter.c
+index 464795e..c3a6cec 100644
+--- a/src/main/flight/rpm_filter.c
++++ b/src/main/flight/rpm_filter.c
+@@ -76,6 +76,14 @@ FAST_DATA_ZERO_INIT static int notchUpdatesPerIteration;
+ FAST_DATA_ZERO_INIT static int motorIndex;
+ FAST_DATA_ZERO_INIT static int harmonicIndex;
+ 
++#if defined(SIMULATOR_LOCKSTEP)
++void rpmFilterLockstepAlign(void)   // AIGP lockstep.patch: the notches' round from the first packet
++{
++    motorIndex = 0;
++    harmonicIndex = 0;
++}
++#endif
++
+ 
+ void rpmFilterInit(const rpmFilterConfig_t *config, const timeUs_t looptimeUs)
+ {
+diff --git a/src/main/main.c b/src/main/main.c
+index 5e4826d..cc4f96f 100644
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -38,6 +38,31 @@ int main(void)
+     return 0;
+ }
+ 
++#if defined(SIMULATOR_LOCKSTEP)
++// AIGP lockstep.patch: each state packet is one tick of the gyro's: its time becomes the clock, the scheduler
++// runs until a pass runs no task (the gyro, filter and PID first, then whatever else is due),
++// and the motors go back. Before the first packet the clock is real and the loop is the stock one
++bool simulatorLockstepTick(void);
++void simulatorLockstepDone(void);
++extern uint32_t schedulerTaskRuns;
++
++void FAST_CODE run(void)
++{
++    while (true) {
++        if (simulatorLockstepTick()) {
++            uint32_t before = schedulerTaskRuns - 1;
++            for (int pass = 0; pass < 64 && before != schedulerTaskRuns; pass++) {
++                before = schedulerTaskRuns;
++                scheduler();
++            }
++            simulatorLockstepDone();
++        } else {
++            scheduler();
++            delayMicroseconds_real(50);
++        }
++    }
++}
++#else
+ void FAST_CODE run(void)
+ {
+     while (true) {
+@@ -47,3 +72,4 @@ void FAST_CODE run(void)
+ #endif
+     }
+ }
++#endif
+diff --git a/src/main/scheduler/scheduler.c b/src/main/scheduler/scheduler.c
+index 95a598a..0f97f65 100644
+--- a/src/main/scheduler/scheduler.c
++++ b/src/main/scheduler/scheduler.c
+@@ -94,6 +94,32 @@ static FAST_DATA_ZERO_INIT bool gyroEnabled;
+ static int32_t desiredPeriodCycles;
+ static uint32_t lastTargetCycles;
+ 
++#if defined(SIMULATOR_LOCKSTEP)
++// AIGP lockstep.patch: the tasks run so far (main.c runs the scheduler until a pass runs none); and when the clock
++// becomes the packets', the gyro's deadline put on their grid and every task's phase started over
++// there, so no run carries the timing of its real-time boot
++uint32_t schedulerTaskRuns = 0;
++void pidLockstepAlign(void);
++void rpmFilterLockstepAlign(void);
++void dynNotchLockstepAlign(void);
++void schedulerLockstepAlign(void)
++{
++    const timeUs_t now = micros();
++    pidLockstepAlign();
++    rpmFilterLockstepAlign();
++    dynNotchLockstepAlign();
++    lastTargetCycles = getCycleCounter() - desiredPeriodCycles;
++    for (taskId_e taskId = 0; taskId < TASK_COUNT; taskId++) {
++        task_t *task = getTask(taskId);
++        task->lastExecutedAtUs = now;
++        task->lastSignaledAtUs = now;
++        task->lastDesiredAt = now;
++        task->dynamicPriority = 0;
++        task->taskAgePeriods = 0;
++    }
++}
++#endif
++
+ static uint8_t skippedRxAttempts = 0;
+ #ifdef USE_OSD
+ static uint8_t skippedOSDAttempts = 0;
+@@ -375,6 +401,9 @@ FAST_CODE timeUs_t schedulerExecuteTask(task_t *selectedTask, timeUs_t currentTi
+     timeUs_t taskExecutionTimeUs = 0;
+ 
+     if (selectedTask) {
++#if defined(SIMULATOR_LOCKSTEP)
++        schedulerTaskRuns++;   // AIGP lockstep.patch
++#endif
+         currentTask = selectedTask;
+         ignoreCurrentTaskExecRate = false;
+         ignoreCurrentTaskExecTime = false;
+@@ -487,7 +516,7 @@ FAST_CODE void scheduler(void)
+             if (schedLoopStartCycles > schedLoopStartMinCycles) {
+                 schedLoopStartCycles -= schedLoopStartDeltaDownCycles;
+             }
+-#if !defined(UNIT_TEST)
++#if !defined(UNIT_TEST) && !defined(SIMULATOR_LOCKSTEP)   // AIGP lockstep.patch: the clock moves only with a packet
+             while (schedLoopRemainingCycles > 0) {
+                 nowCycles = getCycleCounter();
+                 schedLoopRemainingCycles = cmpTimeCycles(nextTargetCycles, nowCycles);
+diff --git a/src/main/target/SITL/target.c b/src/main/target/SITL/target.c
+index e0cc17d..fde95bb 100644
+--- a/src/main/target/SITL/target.c
++++ b/src/main/target/SITL/target.c
+@@ -56,6 +56,7 @@ const timerHardware_t timerHardware[1]; // unused
+ 
+ #include "dyad.h"
+ #include "target/SITL/udplink.h"
++#include <sys/socket.h>   // AIGP lockstep.patch
+ 
+ uint32_t SystemCoreClock;
+ 
+@@ -81,6 +82,18 @@ static udpLink_t stateLink, pwmLink;
+ static pthread_mutex_t updateLock;
+ static pthread_mutex_t mainLoopLock;
+ 
++#if defined(SIMULATOR_LOCKSTEP)
++// AIGP lockstep.patch: once the first state packet comes, the clock is the newest packet's timestamp and
++// moves only with the next. The main loop reads each packet itself, runs one tick on it and
++// answers with the motors; the simulator waits for that answer before its next packet, so the
++// run is as fast as the two can go and the same every time. Only the main loop touches the
++// serial ports then (the TCP thread stands aside), so the radio's and MSP's bytes land on the
++// tick they were sent before.
++static volatile bool lockstepOn = false;
++static uint64_t lockstepUs = 0;
++void schedulerLockstepAlign(void);
++#endif
++
+ int timeval_sub(struct timespec *result, struct timespec *x, struct timespec *y);
+ 
+ int lockMainPID(void)
+@@ -108,12 +121,17 @@ void updateState(const fdm_packet* pkt)
+     clock_gettime(CLOCK_MONOTONIC, &now_ts);
+ 
+     const uint64_t realtime_now = micros64_real();
++#if defined(SIMULATOR_LOCKSTEP)   // AIGP lockstep.patch: the packets are the clock
++    UNUSED(realtime_now);
++    UNUSED(last_realtime);
++#else
+     if (realtime_now > last_realtime + 500*1e3) { // 500ms timeout
+         last_timestamp = pkt->timestamp;
+         last_realtime = realtime_now;
+         sendMotorUpdate();
+         return;
+     }
++#endif
+ 
+     const double deltaSim = pkt->timestamp - last_timestamp;  // in seconds
+     if (deltaSim < 0) { // don't use old packet
+@@ -190,7 +208,9 @@ void updateState(const fdm_packet* pkt)
+     last_ts.tv_sec = now_ts.tv_sec;
+     last_ts.tv_nsec = now_ts.tv_nsec;
+ 
++#if !defined(SIMULATOR_LOCKSTEP)
+     pthread_mutex_unlock(&updateLock); // can send PWM output now
++#endif
+ 
+ #if defined(SIMULATOR_GYROPID_SYNC)
+     pthread_mutex_unlock(&mainLoopLock); // can run main loop
+@@ -200,6 +220,9 @@ void updateState(const fdm_packet* pkt)
+ static void* udpThread(void* data)
+ {
+     UNUSED(data);
++#if defined(SIMULATOR_LOCKSTEP)   // AIGP lockstep.patch: the main loop reads the state packets itself
++    return NULL;
++#endif
+     int n = 0;
+ 
+     while (workerRunning) {
+@@ -225,6 +248,12 @@ static void* tcpThread(void* data)
+     dyad_setUpdateTimeout(0.0f);   // AIGP build_sitl.sh: was 0.5f; polled, the wait is outside the dyad lock
+ 
+     while (workerRunning) {
++#if defined(SIMULATOR_LOCKSTEP)
++        if (lockstepOn) {   // AIGP lockstep.patch: the main loop updates dyad, at its ticks
++            delayMicroseconds_real(1000);
++            continue;
++        }
++#endif
+         pthread_mutex_lock(&tcpDyadLock);   // AIGP build_sitl.sh: dyad is called from two threads
+         dyad_update();
+         pthread_mutex_unlock(&tcpDyadLock);
+@@ -236,6 +265,76 @@ static void* tcpThread(void* data)
+     return NULL;
+ }
+ 
++#if defined(SIMULATOR_LOCKSTEP)
++// AIGP lockstep.patch: the next state packet as this tick. False when none came: before the first at once (the
++// stock loop runs on the real clock), after it within 100 ms of real time (spinning the first 2 ms,
++// the simulator answers in microseconds). The radio's and MSP's bytes sent before it are delivered
++// at its time
++bool simulatorLockstepTick(void)
++{
++    fdm_packet pkt;
++    const uint64_t start = micros64_real();
++    for (;;) {
++        if (recv(stateLink.fd, &pkt, sizeof(pkt), MSG_DONTWAIT) == (ssize_t)sizeof(pkt)) {
++            break;
++        }
++        const uint64_t waited = micros64_real() - start;
++        if (!lockstepOn || waited > 100000) {
++            return false;
++        }
++        if (waited > 2000) {
++            delayMicroseconds_real(20);
++        }
++    }
++
++    // the clock goes on from the boot's real time, from the next whole 10 s (the same in every run,
++    // a boot taking 1-2 s), by the packets' steps
++    static uint64_t baseUs = 0;
++    static double baseTimestamp = 0.0;
++    const bool first = !lockstepOn;
++    if (first) {
++        baseUs = (micros64_real() / 10000000 + 1) * 10000000;
++        baseTimestamp = pkt.timestamp;
++    }
++    __atomic_store_n(&lockstepUs, baseUs + (uint64_t)llround((pkt.timestamp - baseTimestamp) * 1e6), __ATOMIC_RELEASE);
++    lockstepOn = true;
++    if (first) {
++        schedulerLockstepAlign();
++    }
++    updateState(&pkt);
++    // every byte the simulator sent before this packet, delivered now (within 100 ms of real time)
++    extern uint64_t tcpLockstepBytesIn[8];
++    const uint64_t waitStart = micros64_real();
++    for (;;) {
++        pthread_mutex_lock(&tcpDyadLock);
++        dyad_update();
++        pthread_mutex_unlock(&tcpDyadLock);
++        bool all = true;
++        for (int i = 0; i < 8; i++) {
++            all = all && (double)tcpLockstepBytesIn[i] >= pkt.serial_bytes[i];
++        }
++        if (all || micros64_real() - waitStart > 100000) {
++            break;
++        }
++    }
++    return true;
++}
++
++// the tick's answer: its serial replies sent, then its motors with the count of every byte sent
++// so far, which the simulator reads up to before it goes on
++void simulatorLockstepDone(void)
++{
++    extern uint64_t tcpLockstepBytesOut[8];
++    pthread_mutex_lock(&tcpDyadLock);
++    dyad_update();
++    for (int i = 0; i < 8; i++) {
++        pwmPkt.serial_bytes[i] = tcpLockstepBytesOut[i];
++    }
++    pthread_mutex_unlock(&tcpDyadLock);
++    udpSend(&pwmLink, &pwmPkt, sizeof(servo_packet));
++}
++#endif
++
+ // system
+ void systemInit(void)
+ {
+@@ -341,6 +440,11 @@ uint64_t millis64_real(void)
+ 
+ uint64_t micros64(void)
+ {
++#if defined(SIMULATOR_LOCKSTEP)
++    if (lockstepOn) {
++        return __atomic_load_n(&lockstepUs, __ATOMIC_ACQUIRE);   // AIGP lockstep.patch
++    }
++#endif
+     static uint64_t last = 0;
+     static uint64_t out = 0;
+     uint64_t now = nanos64_real();
+@@ -354,6 +458,11 @@ uint64_t micros64(void)
+ 
+ uint64_t millis64(void)
+ {
++#if defined(SIMULATOR_LOCKSTEP)
++    if (lockstepOn) {
++        return __atomic_load_n(&lockstepUs, __ATOMIC_ACQUIRE) / 1000;   // AIGP lockstep.patch
++    }
++#endif
+     static uint64_t last = 0;
+     static uint64_t out = 0;
+     uint64_t now = nanos64_real();
+@@ -414,6 +523,12 @@ void delayMicroseconds_real(uint32_t us)
+ 
+ void delay(uint32_t ms)
+ {
++#if defined(SIMULATOR_LOCKSTEP)
++    if (lockstepOn) {   // AIGP lockstep.patch: the packets' clock does not move while waiting; real time does
++        microsleep(ms * 1000);
++        return;
++    }
++#endif
+     uint64_t start = millis64();
+ 
+     while ((millis64() - start) < ms) {
+@@ -527,8 +642,10 @@ static void pwmCompleteMotorUpdate(void)
+     pwmPkt.motor_speed[2] = motorsPwm[3] / outScale;
+ 
+     // get one "fdm_packet" can only send one "servo_packet"!!
++#if !defined(SIMULATOR_LOCKSTEP)   // AIGP lockstep.patch: sent once a tick by simulatorLockstepDone
+     if (pthread_mutex_trylock(&updateLock) != 0) return;
+     udpSend(&pwmLink, &pwmPkt, sizeof(servo_packet));
++#endif
+ //    printf("[pwm]%u:%u,%u,%u,%u\n", idlePulse, motorsPwm[0], motorsPwm[1], motorsPwm[2], motorsPwm[3]);
+ }
+ 
+diff --git a/src/main/target/SITL/target.h b/src/main/target/SITL/target.h
+index eb49cf0..3432838 100644
+--- a/src/main/target/SITL/target.h
++++ b/src/main/target/SITL/target.h
+@@ -30,6 +30,7 @@
+ #define TARGET_BOARD_IDENTIFIER "SITL"
+ 
+ #define SIMULATOR_MULTITHREAD
++#define SIMULATOR_LOCKSTEP   // AIGP lockstep.patch: one scheduler tick per state packet, on the packets' clock
+ // AIGP dshot.patch: DShot as the drone flies it (a SITL build leaves it out): its endpoints and idle, and its
+ // bidirectional telemetry -- the plant's rotor speeds, in the state packet -- for the RPM filter and
+ // dynamic idle; and the dynamic notch (4.4's is an SDFT, plain C)
+@@ -259,12 +260,18 @@ typedef struct {
+     double battery_voltage;             // AIGP build_sitl.sh: V, the simulator's pack (the SITL has no ADC)
+     double battery_current;             // AIGP build_sitl.sh: A, the simulator's pack as the FC's meter reads it
+     double motor_rpm[4];                // AIGP dshot.patch: the rotors' speeds, Betaflight's motors 1..4 (its bidirectional DShot)
++#if defined(SIMULATOR_LOCKSTEP)
++    double serial_bytes[8];             // AIGP lockstep.patch: the bytes the simulator has sent on UART1..8 so far
++#endif
+ } fdm_packet;
+ uint16_t simulatorBatteryVoltage(void);   // AIGP build_sitl.sh: 0.01 V
+ int32_t simulatorBatteryCurrent(void);   // AIGP build_sitl.sh: 0.01 A
+ 
+ typedef struct {
+     float motor_speed[4];   // normal: [0.0, 1.0], 3D: [-1.0, 1.0]
++#if defined(SIMULATOR_LOCKSTEP)
++    double serial_bytes[8];   // AIGP lockstep.patch: the bytes the SITL has sent on UART1..8 so far
++#endif
+ } servo_packet;
+ 
+ void FLASH_Unlock(void);

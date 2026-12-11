@@ -1,0 +1,179 @@
+# Settings for sysid_logger.py, the flight logger for system identification.
+#
+# sysid_logger.py reads this file from beside itself (or --config PATH). Every key
+# has a built-in default equal to the value shown here, so a missing key is not an
+# error. A few flags override single keys for one run: --port --baud --out --name
+# --hz STREAM=HZ (also switches that stream on) --tick-hz --duration --gps --no-camera
+# --exposure-ms (pins camera.argus_props' exposuretimerange, rest of the profile unchanged)
+# --camera-test --csv --quiet. For a piloted flight there is one command with nothing to set:
+# `python3 manual_flight.py` (manual_flight.yaml), which records with these defaults.
+# No environment variable is read.
+#
+# The settings actually used are copied into each run's meta.yaml.
+#
+# How fast MSP goes. Betaflight answers MSP from a 100 Hz serial task and answers ONE
+# command per tick per UART (msp_serial.c: "process one command at a time so as not to
+# block"), whatever the baud and however many requests are queued. So the link is worth
+# about 100 replies per second in total, shared between every stream. The logger sends
+# one request per tick and waits for its reply before the next, so the FC paces it; the
+# rates under poll.stream_hz say how those ~100 ticks are shared, and the IMU takes every
+# tick the others leave free. Raising the baud does not add ticks, it only shortens each
+# reply's wire time (24 bytes is ~2 ms at 115200). A second MSP UART would double the
+# budget. The gyro itself runs at the PID loop rate; for kHz data use Betaflight's
+# blackbox alongside.
+
+link:
+  port: /dev/ttyTHS1        # the Betaflight MSP UART on the Jetson (see msp/setup_jetson_uart.sh)
+  baud: 460800              # must match the MSP port's baud in the Betaflight Ports tab
+  msp_v2: false             # MSPv1 framing is enough for every command used here
+  reply_timeout_s: 0.03     # how long a tick waits for its reply before moving on. The FC
+                            # answers within one serial tick (10 ms) plus wire time, so 30 ms
+                            # is generous; a missed reply is a missing row, never a stall
+  stall_stop_s: 5.0         # armed-only: a run whose FC has not answered for this long is
+                            # closed (battery pulled, FC off); logging resumes on the next arm
+  reconnect_every_s: 2.0    # after a serial port error, how often to try reopening it
+
+output:
+  dir: ~/flightlogs         # one sub-directory per run: <YYYYmmdd_HHMMSS>[_name]
+  name: ""                  # optional suffix, e.g. hover1 (same as --name)
+  binary: true              # write flight.aigplog: a self-describing binary topic log, one
+                            # background writer, every record with a monotonic timestamp and
+                            # a per-topic sequence (see topic_log.py). The flight-time format.
+  binary_file: flight.aigplog
+  queue_records: 16384      # producer -> writer queue; a full queue drops the record and the
+                            # drop is counted in the log trailer and summary.md, never blocks
+  write_csv: false          # true (or --csv): also write the per-stream CSVs during the run.
+                            # Normally use export_aigplog.py on flight.aigplog afterwards.
+  flush_every_s: 1.0        # the writer pushes the file to the OS this often ...
+  fsync_every_s: 2.0        # ... and forces it onto the SD/NVMe this often. This bounds what
+                            # a pulled battery or a crash can lose.
+  split_on_disarm: false    # true: once the FC has gone armed -> disarmed and stayed disarmed
+                            # for split_delay_s, finish this run (camera EOS so the .mkv is
+                            # seekable, CSVs closed, summary.md) and open a new run directory
+                            # at once. Each flight is then a complete run of its own, and
+                            # the next one starts with the pre-arm stationary period. This
+                            # is what the boot-time service (autolog.sh) uses. Polling
+                            # pauses for the camera's EOS while the split happens, on the
+                            # ground. Same as --split-on-disarm.
+  split_delay_s: 3.0        # a disarm shorter than this (a bumped switch, a re-arm) does
+                            # not split the run
+  armed_only: false         # true (or --armed-only, what the boot service runs): no run while
+                            # the FC is disarmed. On arm a run directory is opened and the
+                            # last preroll_s of IMU, status and video are written first, then
+                            # the flight; stop_delay_s after the disarm the run is finished and
+                            # the logger waits for the next arm. One directory per flight.
+  preroll_s: 10.0           # armed-only: seconds kept in memory before the arm. Video starts
+                            # at the keyframe before that (one per second), so 10 to 11 s.
+  stop_delay_s: 1.5         # armed-only: disarmed for this long ends the run; a quick re-arm
+                            # inside it keeps the run. Kept short so a battery pulled right
+                            # after landing still finds the run closed.
+
+poll:
+  tick_hz: 100              # the FC's MSP serial task rate: one reply per tick. The logger
+                            # never sends faster than this; the replies pace it below.
+  # EVERY STREAM THE AIRFRAME HAS IS ON, by default, every run (Neel 2026-11-25: "It should always
+  # record everything. That should be the default."). Each request costs one of the ~100 MSP ticks
+  # a second; the timed streams below take 52 of them and the IMU every one left (~44 Hz achieved). The rates
+  # are chosen for the dynamics fit (tools/sysid/plant_compare.py bins at 0.1 s; the stick-to-attitude
+  # dead time is 0.04-0.08 s):
+  #   rc 20       the plant's INPUT (the pilot's sticks as the FC sees them): 50 ms steps, so the dead
+  #               time is read to about a sample by cross-correlation. The most important timed stream.
+  #   imu fill    accel + gyro: the specific force the plant is compared with, and what the velocity
+  #               replay (tools/sysid/piloted_velocity.py) integrates. Everything else costs it ticks.
+  #   attitude 10 Betaflight's own roll/pitch/yaw: the estimator's attitude reference; slow and smooth.
+  #   motor 5     the mixer's outputs; status 5 armed / modes / blockers (the per-flight runs need it);
+  #   esc 5       bidirectional DShot: per-motor RPM and the telemetry error rate (dshot_bidir ON; temp,
+  #               volt and amp stay 0 without EDT or an ESC sensor wire, both off on Gollum);
+  #   battery 5   pack voltage and current: the sag under load that the thrust fit needs;
+  #   altitude 2  the DPS310 baro's height and vario.
+  # Achieved on the fake Betaflight of onboard/test_manual_flight.py (fake_betaflight.py: one reply per
+  # 10 ms tick, like the FC), these defaults for 20 s, 2026-11-25: imu 43.9, rc 20.0, attitude 10.1,
+  # motor 5.0, status 5.0, esc 5.0, battery 5.0, altitude 2.0 Hz; 96 replies/s in all (a reply lands on
+  # the tick after its request, so the IMU gets ~44 of the 48 left). flight.aigplog grows ~11 kB/s.
+  # kHz gyro, motor and RPM data come from Betaflight's blackbox, not MSP: Gollum logs to its 16 MB
+  # SPI flash at 2 kHz (blackbox_sample_rate 1/2; a few minutes fill it), so the team erases the flash
+  # before every pack, in Betaflight Configurator; no tool here writes an FC setting
+  # (docs/runbooks/piloted-plant-flight.md section 5). Hardware option only: a second MSP UART wired to
+  # the Jetson would double the budget (Gollum's FC already has MSP on UART2 and UART4 at 460800 in its
+  # saved dump; only /dev/ttyTHS1 is read here).
+  stream_hz:                # requested rate per stream, in replies per second. They share the
+                            # tick_hz budget: what the timed streams do not use goes to any
+                            # stream set to 0, which is polled on every free tick. The summary
+                            # shows what each stream actually achieved.
+    imu: 0                  # 0 = as fast as possible: every tick nothing else is due for
+    attitude: 10
+    rc: 20
+    motor: 5
+    status: 5               # armed / modes / blockers; also drives --armed-only and --split-on-disarm
+    esc: 5
+    battery: 5
+    altitude: 2
+    gps: 1
+  streams:                  # a stream set to false is never requested
+    imu: true               # MSP_RAW_IMU: accel, gyro, mag, raw counts
+    attitude: true          # MSP_ATTITUDE: the FC's roll/pitch/yaw, degrees
+    rc: true                # MSP_RC: the pilot's sticks as the FC sees them, us
+    motor: true             # MSP_MOTOR: motor outputs, 1000..2000
+    status: true            # MSP_STATUS: armed, flight modes, loop time, arming blockers;
+                            # also what --armed-only, --split-on-disarm and the blackbox anchors need
+    esc: true               # MSP_MOTOR_TELEMETRY: per-motor RPM/temp/V/A; needs DShot or ESC
+                            # telemetry enabled in Betaflight, otherwise all zeros
+    battery: true           # MSP_ANALOG: pack voltage, current, mAh, RSSI
+    altitude: true          # MSP_ALTITUDE: baro altitude and vario; zeros without a baro
+    gps: false              # MSP_RAW_GPS: OFF because Gollum has no GPS module (its dump has
+                            # `feature GPS` set, but none is fitted): every request would cost an
+                            # IMU tick for a reply of zeros
+
+# The camera section is THE FLIGHT'S CAMERA: the ROS 2 graph (tools/ros2/bundle.py's vision.camera),
+# start_sequence.py and manual_flight.py all take it from here (sysid_logger.flight_camera), with
+# autonomy.yaml's camera: and a run's camera_fps on top; neither is set today.
+camera:
+  enabled: true             # capture and encode continuously from start-up; each run gets its
+                            # own camera.mkv (with the pre-roll in armed-only mode) and a
+                            # camera_frame record per frame on the same clock as the FC log.
+                            # A camera failure is logged as an event, retried every 30 s, and
+                            # never stops the FC log.
+  sensor_id: 0
+  width: 1920
+  height: 1080
+  fps: 30
+  bitrate_kbps: 8000        # H.264, ~1 GB per 15 min
+  flip: 0                   # nvvidconv flip-method, as in show-camera.py --flip
+  # nvarguscamerasrc properties, the flight profile against motion blur (METHOD 5.2 "Shutter
+  # and exposure"). Blur on this camera is rotation: fx 1271 px smears 2.2 px per ms of exposure
+  # per 100 deg/s, so the exposure is pinned SHORT (equal bounds pin it, ns) and the analogue
+  # gain floats within its range to pay for the light -- which is why there is no aelock=true
+  # here: aelock freezes the gain too, at whatever AE had at start-up. aeantibanding=0 because
+  # anti-banding (the default) rounds the exposure up to a whole 50/60 Hz flicker period
+  # (8.3 ms) and silently defeats the pin; the venue's lights may then flicker in the video,
+  # which the detector does not mind. tnr-mode=0: temporal noise reduction blends consecutive
+  # frames, a second motion blur on a moving camera. ee-mode=0: edge enhancement halos the
+  # very edges DET_EDGE_REFINE samples. The digital gain is bounded so a dark venue shows up
+  # dark rather than as amplified noise. Pinning also keeps the capture stamp a constant
+  # offset from the exposure midpoint (frame-timestamps.py). The 2 ms / gain 16 pair is a
+  # starting point, not a measurement: judge it in the venue with
+  # `show-camera.py --flight` (the same properties), then `--exposure-time` / `--gain` to
+  # find the shortest exposure whose gate edges still refine cleanly, and put the winner here
+  # and in calibration/<drone>/README.md. Empty restores the ISP's auto everything.
+  argus_props: "exposuretimerange='2000000 2000000' gainrange='1 16' ispdigitalgainrange='1 4' aeantibanding=0 tnr-mode=0 ee-mode=0"
+  pipeline: ""              # full GStreamer override. Must contain `identity name=stamp`
+                            # right after the source and end in an encoder feeding
+                            # `appsink name=sink emit-signals=true`; the logger writes the
+                            # per-run camera.mkv itself. {sensor_id} {width} {height} {fps}
+                            # {bitrate_bps} {bitrate_kbps} {flip} {argus_props} are
+                            # substituted. Empty uses the built-in nvarguscamerasrc ->
+                            # nvv4l2h264enc (keyframe every second) -> appsink pipeline.
+                            # An override must set idrinterval = iframeinterval, or the
+                            # pre-roll loses every frame before the next IDR (every 256).
+
+console:
+  status_line_every_s: 1.0  # one line per second: rates, armed, battery, sticks, errors
+  status_line: true         # false drops that line but keeps the event echo; what the
+                            # service uses so the journal only carries events. Same as
+                            # --no-status-line.
+  quiet: false              # true silences the status line and event echo (files unaffected)
+
+blackbox:
+  expected: true            # log a reminder event: run Betaflight Blackbox alongside for the
+                            # PID-rate gyro/setpoint/motor data; pair it afterwards with
+                            # pair_blackbox.py using the arm/disarm anchors in blackbox_pairing.md

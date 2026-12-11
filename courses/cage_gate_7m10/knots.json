@@ -1,0 +1,44 @@
+{
+ "_README": "COURSE cage_gate_7m10: minimal stub knots for the single-gate practice cage (spawn, hover, gate_0).",
+ "frame": "world_ned",
+ "course": "cage_gate_7m10",
+ "knots": [
+  {
+   "name": "spawn",
+   "pos_ned": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "hover",
+   "pos_ned": [
+    0.0,
+    0.0,
+    -1.403
+   ],
+   "tangent_ned": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "gate_0",
+   "gate_id": 0,
+   "lap": 0,
+   "lap_gate": 1,
+   "pos_ned": [
+    7.1,
+    0.0,
+    -1.403
+   ],
+   "tangent_ned": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

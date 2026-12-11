@@ -1,0 +1,13 @@
+# Isolation of simulator runs that share a machine (a ROS domain, a gz-transport partition, Fast DDS's port base), as COMMITTED slots.
+# A third party reads these only from variables (ROS_DOMAIN_ID, GZ_PARTITION, FASTRTPS_DEFAULT_PROFILES_FILE); a run never takes them
+# from the caller's shell. A script names a slot with `--slot NAME` (bundle.py --slot; the offline gz tools' --slot): that SELECTS one
+# of the values below. bundle.py writes the slot's values into the bundle's `ros` section (with the slot as their source), the launch
+# gives exactly those to the processes of the graph, and the bundle (resolved_run.json) is the record.
+# Slot NAME is PREFIX + N: prefix `sim` N 40..89 (domain N, partition sim_N), prefix `slot` N 250..259 (domain N, partition slot_N, and
+# the port-base profile: Fast DDS' default mapping reaches no domain above 232, "Calculated port number is too high").
+slots:
+  - {prefix: sim, first: 40, last: 89}
+  - {prefix: slot, first: 250, last: 259, fastdds_profiles_file: tools/ros2/fastdds_domain_250.xml}
+# the offline gz tools (render_poses and the tools built on it): a partition only, `render0` .. `render31` (partition render_N)
+gz_partitions:
+  - {prefix: render, first: 0, last: 31}

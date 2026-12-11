@@ -1,0 +1,61 @@
+# version
+# Betaflight / BF_BLOCK2 (SH74) 4.4.3 Aug 31 2026 / 12:58:00 (8034950b5) MSP API: 1.45
+# config: YES
+# start the command batch
+batch start
+# reset configuration to default settings
+defaults nosave
+board_name NONEH743
+manufacturer_id NONE
+mcu_id <REDACTED>
+signature 
+# feature
+feature -AIRMODE
+# serial
+serial 1 1 460800 57600 0 115200
+serial 3 1 460800 57600 0 115200
+# beeper
+beeper -RX_LOST
+# beacon
+beacon -RX_LOST
+# master
+set acc_lpf_hz = 25
+set acc_trim_roll = 0
+set acc_calibration = -2,-3,-19,1
+set msp_override_channels_mask = 15
+set failsafe_off_delay = 50
+set failsafe_throttle = 1200
+set failsafe_procedure = AUTO-LAND
+set serial_update_rate_hz = 2000
+set runaway_takeoff_prevention = OFF
+set vtx_freq = 5525
+set elrs_bind_phrase_low = <REDACTED>
+set elrs_bind_phrase_high = <REDACTED>
+set fw_version_bf = DE80349
+profile 0
+profile 1
+profile 2
+# profile 2
+set pid_at_min_throttle = OFF
+set iterm_relax = RPY
+set pidsum_limit_yaw = 250
+set p_yaw = 50
+set f_yaw = 100
+profile 3
+profile 4
+profile 5
+# restore original profile selection
+profile 2
+rateprofile 0
+# rateprofile 0
+set yaw_rc_rate = 55
+set roll_srate = 89
+set pitch_srate = 89
+set yaw_srate = 89
+rateprofile 1
+rateprofile 2
+rateprofile 3
+# restore original rateprofile selection
+rateprofile 0
+# save configuration
+save

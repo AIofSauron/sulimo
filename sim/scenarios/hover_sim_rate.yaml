@@ -1,0 +1,24 @@
+# A hover in RATE: the hover law's rates as rate sticks (--fc-mode acro), Betaflight's real-time SITL with Gollum's
+# dump less its ANGLE range. The C++ graph, no Gazebo, no camera; the ceiling raised (--fence-up below).
+kind: sim
+description: hover 20 s on Betaflight's SITL in RATE, no Gazebo
+drone: gollum
+# --fence-up 2.0: the hover law's default ceiling is 1.5 m, and the climb to 1.39 m overshoots by 0.08-0.11 m here (the
+# estimate peaked at 1.47-1.50 m): with the default, 1 run in 10 landed "above the ceiling" (2026-11-11). This scenario
+# tests the hold, so its ceiling is set clear of that; a real hover at the course's 1.35 m has the same 15 cm margin.
+args: [--law, hover, --fc-mode, acro, --override-mask, "15", --gate-source, fake, --gate-map, --camera, "off",
+       --native, eskf, --native-cuda, allow, --hover-alt, "1.39", --hover-s, "20", --max-session-s, "300",
+       --fence-up, "2.0"]
+sim:
+  world: none
+  fc: betaflight
+  sitl_config: gollum_dshot_rate         # sitl_setup.py --dshot --rate: DShot300, telemetry and idle, no ANGLE range
+  plant_file: tools/ros2/plant/gollum_plant.yaml
+score: [freeze]                          # link.py and the others read the course's csv: a hover has none
+timeout_s: 420
+expect:
+  exit_code: 0
+  phases: [TAKEOFF, HOVER, LAND, SETTLE]
+  land_reason: hover complete
+  min: {hover_alt_err_m: -0.15}
+  max: {strikes: 0, hover_alt_err_m: 0.15, hover_drift_m: 0.5}   # drift: the TRUE position over the hover

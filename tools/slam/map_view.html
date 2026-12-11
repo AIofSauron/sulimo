@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course map</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --rule: #c3c2b7; --ring: rgba(11,11,11,.10); --wash: rgba(42,120,214,.10);
+  --gate: #2a78d6; --on-gate: #fff; --warn: #fab219; --on-warn: #0b0b0b; --good: #006300; --critical: #d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --rule: #383835; --ring: rgba(255,255,255,.10); --wash: rgba(57,135,229,.18);
+    --gate: #3987e5; --on-gate: #fff; --good: #0ca30c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --rule: #383835; --ring: rgba(255,255,255,.10); --wash: rgba(57,135,229,.18);
+  --gate: #3987e5; --on-gate: #fff; --good: #0ca30c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 24px; font-weight: 600; margin: 0; }
+h2 { font-size: 16px; font-weight: 600; margin: 28px 0 8px; }
+.source { color: var(--ink2); margin: 2px 0 0; overflow-wrap: anywhere; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin: 16px 0; }
+.stat, .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; }
+.stat { padding: 10px 14px; }
+.stat b { display: block; font-size: 24px; font-weight: 600; line-height: 1.2; }
+.stat span { color: var(--ink2); font-size: 13px; }
+.alert { display: flex; gap: 10px; align-items: baseline; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+.badge { flex: none; width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--warn); color: var(--on-warn); }
+.badge.bad { background: var(--critical); color: #fff; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 16px 0 8px; }
+button { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 12px; min-height: 34px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--gate); outline-offset: 2px; }
+@media (pointer: coarse) { button { min-height: 44px; } }
+.hint { color: var(--ink2); font-size: 13px; margin-left: 6px; }
+#plot { position: relative; overflow: hidden; }
+svg { display: block; touch-action: none; user-select: none; cursor: grab; }
+svg.dragging { cursor: grabbing; }
+.gridline { stroke: var(--grid); stroke-width: 1; }
+.axisnum, .axisname, .note { font-size: 12px; fill: var(--ink2); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; font-variant-numeric: tabular-nums; }
+.axisname { font-weight: 600; }
+.scalebar { stroke: var(--ink2); stroke-width: 2; }
+.path { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.stop { fill: var(--muted); stroke: var(--surface); stroke-width: 2; }
+.startend { fill: var(--surface); stroke: var(--ink2); stroke-width: 2; }
+.north { stroke: var(--ink2); stroke-width: 1.5; fill: none; }
+.gate { outline: none; transition: opacity .12s; }
+.gate .body { fill: var(--gate); fill-opacity: .6; fill-rule: evenodd; stroke: var(--gate); stroke-width: 3; stroke-linejoin: round; }
+.gate .sigma { fill: var(--gate); fill-opacity: .10; stroke: var(--gate); stroke-opacity: .55; stroke-width: 1; }
+.gate .through { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gate .leader { stroke: var(--gate); stroke-width: 1; }
+.gate .pill { fill: var(--gate); }
+.gate .pilltext { fill: var(--on-gate); font-size: 12px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.gate.flag .body { fill: var(--warn); stroke: var(--warn); }
+.gate.flag .sigma { fill: var(--warn); stroke: var(--warn); }
+.gate.flag .leader { stroke: var(--warn); }
+.gate.flag .pill { fill: var(--warn); }
+.gate.flag .pilltext { fill: var(--on-warn); }
+.gates.has-hot .gate:not(.hot) { opacity: .28; }
+#tip { position: absolute; left: 0; top: 0; pointer-events: none; display: none; max-width: 280px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.16); }
+#tip .who { color: var(--ink2); }
+#tip .pos { font-weight: 600; font-variant-numeric: tabular-nums; }
+#tip .gap { margin-top: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 14px; border-top: 1px solid var(--ring); color: var(--ink2); font-size: 13px; }
+.legend div { display: flex; gap: 6px; align-items: center; }
+.legend svg { cursor: default; flex: none; }
+.frame { color: var(--ink2); font-size: 13px; margin: 8px 2px 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { font-weight: 600; font-size: 13px; color: var(--ink2); text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:first-child, td:first-child, th:last-child, td:last-child { text-align: left; }
+tbody tr { outline: none; }
+tbody tr.hot { background: var(--wash); }
+tbody tr:last-child td { border-bottom: 0; }
+td.ok { color: var(--good); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 0; padding: 12px 14px; font-size: 14px; }
+dt { color: var(--ink2); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.empty { padding: 48px 16px; text-align: center; color: var(--ink2); }
+@media (max-width: 560px) {
+  main { padding: 16px; }
+  .hint { display: block; margin: 4px 0 0; }
+  dl { grid-template-columns: 1fr; }
+  dt { margin-top: 6px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Course map</h1>
+  <p class="source" id="source"></p>
+  <div class="stats" id="stats"></div>
+  <div id="alerts"></div>
+  <div class="controls" role="group" aria-label="View">
+    <button data-view="above">Above</button>
+    <button data-view="south">From south</button>
+    <button data-view="east">From east</button>
+    <button data-view="orbit">Orbit</button>
+    <span class="hint" id="hint"></span>
+  </div>
+  <div class="card">
+    <div id="plot"><svg id="map" role="group" aria-label="Gates and walked path"></svg><div id="tip"></div></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <p class="frame" id="frame"></p>
+  <h2>Gates</h2>
+  <div class="card scroll"><table id="table"><thead></thead><tbody></tbody></table></div>
+  <h2>How it was measured</h2>
+  <div class="card"><dl id="notes"></dl></div>
+</main>
+<script id="map-data" type="application/json">__MAP_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  const M = JSON.parse(document.getElementById("map-data").textContent);
+  const OUTER = 2.69875 / 2, INNER = 1.4986 / 2;     // camera_measure.GATE_OUTER_HALF_M, GATE_INNER_HALF_M
+  const FEW_SIGHTINGS = 15;                          // about a second of frames: a gate someone stopped at has far more
+  const WALK_UNDER_M = 2.5;                          // an opening centred higher than this cannot be walked through with the drone in your hands
+  const SVG = "http://www.w3.org/2000/svg";
+  const $ = id => document.getElementById(id);
+  const rad = d => d * Math.PI / 180;
+  const num = (v, d) => (v === null || v === undefined || !isFinite(v)) ? "–" : Number(v).toFixed(d);
+  const signed = (v, d) => (v === null || v === undefined || !isFinite(v)) ? "–" : (v >= 0 ? "+" : "") + Number(v).toFixed(d);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const world = p => [p[1], p[0], -p[2]];            // the map's north/east/down to x east, y north, z up
+  const finite = (v) => typeof v === "number" && isFinite(v);
+
+  function html(tag, text, cls, parent) {
+    const e = document.createElement(tag);
+    if (text !== undefined && text !== null) e.textContent = text;
+    if (cls) e.className = cls;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function draw(tag, attrs, parent) {
+    const e = document.createElementNS(SVG, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  const gates = (M.gates || []).filter(g => (g.opening_centre_ned || []).every(finite)).map(g => {
+    const c = world(g.opening_centre_ned);
+    const a = g.through_axis_ned || [1, 0, 0];
+    const axis = [a[1], a[0], 0], across = [a[0], -a[1], 0];
+    const corners = h => [[-h, -h], [h, -h], [h, h], [-h, h]].map(q => [c[0] + q[0] * across[0], c[1] + q[0] * across[1], c[2] + q[1]]);
+    const issues = [], tooHigh = !g.crossings && c[2] > WALK_UNDER_M;
+    if (g.sightings < FEW_SIGHTINGS) issues.push("few sightings");
+    if (!g.crossings && !tooHigh) issues.push("not walked through");
+    return { raw: g, id: String(g.landmark), c, axis, outer: corners(OUTER), inner: corners(INNER), issues, oneWay: g.crossings > 0, tooHigh };
+  });
+  const path = (M.path_ned || []).map(world);
+  const stops = (M.stops_ned || []).map(world);
+  const start = path.length ? path[0] : [0, 0, 0];
+
+  // ---------------------------------------------------------------- the page's words
+  $("source").textContent = M.source ? String(M.source).split(/[\\/]/).pop() : "";
+  const stats = $("stats");
+  function stat(big, small) { const d = html("div", null, "stat", stats); html("b", big, null, d); html("span", small, null, d); }
+  stat(String(gates.length), gates.length === 1 ? "gate" : "gates");
+  if (finite(M.path_length_m)) stat(num(M.path_length_m, 0) + " m", "walked");
+  if (finite(M.duration_s)) stat(Math.floor(M.duration_s / 60) + " min " + Math.round(M.duration_s % 60) + " s", "start to end");
+  if (M.stops_ned) stat(String(stops.length), "stops");
+  if (finite(M.camera_tilt_error_deg)) stat(signed(M.camera_tilt_error_deg, 1) + "°", "camera mount against its file");
+
+  function alert(text, bad) {
+    const d = html("div", null, "alert", $("alerts"));
+    html("span", bad ? "×" : "!", "badge" + (bad ? " bad" : ""), d);
+    html("span", text, null, d);
+  }
+  const w = M.walk;
+  if (!gates.length) alert("This map has no gates in it.", true);
+  const flagged = gates.filter(g => g.issues.length);
+  if (flagged.length) alert(flagged.length + (flagged.length === 1 ? " gate needs" : " gates need") + " another look before you leave the course: " + flagged.map(g => g.id).join(", ") + ". The table says why.");
+  if (w && w.camera && w.camera.logged_sha256 && w.camera.sha256 !== w.camera.logged_sha256) alert("Solved through a different camera file from the one the drone ran on.");
+  if (w && w.camera && w.camera.sha256 === w.camera.logged_sha256 && w.agreement && w.agreement.n && (Math.abs(w.agreement.range_frac) > 0.01 || w.agreement.normal_deg > 3))
+    alert("The re-solved sightings disagree with the board's own fixes by more than they should. Check the tap width before trusting distances.", true);
+
+  $("frame").textContent = "Metres from where the drone started. North is the way its nose pointed at the start, not compass north, and height is above the start. Rings are two standard deviations, and they grow with distance from the start.";
+
+  const legend = $("legend");
+  function key(label, build) {
+    const d = html("div", null, null, legend);
+    const s = draw("svg", { width: 24, height: 14, viewBox: "0 0 24 14" }, d);
+    build(s);
+    html("span", label, null, d);
+  }
+  const sw = (s, tag, attrs, cls) => draw(tag, Object.assign({ class: cls }, attrs), draw("g", { class: "gate" }, s));
+  key("Gate", s => draw("rect", { x: 2, y: 3, width: 20, height: 8, rx: 2, style: "fill:var(--gate)" }, s));
+  key("Way it was walked through", s => { const g = draw("g", { class: "gate" }, s); draw("path", { d: "M2 7H22M17 3L22 7L17 11", class: "through" }, g); });
+  key("Never walked through", s => sw(s, "path", { d: "M2 7H22" }, "through"));
+  key("2σ position", s => sw(s, "ellipse", { cx: 12, cy: 7, rx: 10, ry: 5 }, "sigma"));
+  if (path.length) key("Walked path", s => draw("path", { d: "M2 9C8 2 14 12 22 5", class: "path" }, s));
+  if (stops.length) key("Stop", s => draw("circle", { cx: 12, cy: 7, r: 4, class: "stop" }, s));
+  key("Needs another look", s => draw("rect", { x: 2, y: 3, width: 20, height: 8, rx: 2, style: "fill:var(--warn)" }, s));
+
+  // ---------------------------------------------------------------- the table
+  const COLS = [
+    ["Gate", g => g.id], ["N m", g => num(g.raw.opening_centre_ned[0], 2)], ["E m", g => num(g.raw.opening_centre_ned[1], 2)], ["Height m", g => num(-g.raw.opening_centre_ned[2], 2)],
+    ["Way through °", g => g.oneWay ? num(g.raw.through_axis_yaw_deg, 1) : num(g.raw.through_axis_yaw_deg, 1) + " or " + num(g.raw.through_axis_yaw_deg > 0 ? g.raw.through_axis_yaw_deg - 180 : g.raw.through_axis_yaw_deg + 180, 1)], ["±N cm", g => num(100 * (g.raw.sigma_ned_m || [])[0], 0)], ["±E cm", g => num(100 * (g.raw.sigma_ned_m || [])[1], 0)],
+    ["±way °", g => num(g.raw.sigma_yaw_deg, 1)], ["Sightings", g => String(g.raw.sightings)], ["Walked through", g => String(g.raw.crossings)],
+  ];
+  const headRow = html("tr", null, null, $("table").tHead);
+  COLS.forEach(c => html("th", c[0], null, headRow));
+  html("th", "Check", null, headRow);
+  const body = $("table").tBodies[0];
+  gates.forEach((g, i) => {
+    const r = html("tr", null, null, body);
+    r.tabIndex = 0;
+    COLS.forEach(c => html("td", c[1](g), null, r));
+    if (g.issues.length) html("td", "! " + g.issues.join(", "), null, r); else html("td", g.tooHigh ? "✓ OK, too high to walk through" : "✓ OK", "ok", r);
+    r.addEventListener("pointerenter", () => setHot([i]));
+    r.addEventListener("pointerleave", () => setHot([]));
+    r.addEventListener("focus", () => setHot([i]));
+    r.addEventListener("blur", () => setHot([]));
+    g.row = r;
+  });
+
+  const notes = $("notes");
+  function note(k, v) { if (v === undefined || v === null || v === "") return; html("dt", k, null, notes); html("dd", v, null, notes); }
+  note("Source", M.source);
+  if (w && w.camera) {
+    const c = w.camera;
+    note("Camera file", c.source + "  (sha256 " + String(c.sha256).slice(0, 12) + ")");
+    note("Lens", "fx " + num(c.fx, 1) + ", fy " + num(c.fy, 1) + " at " + c.image_width + " px; corners measured at " + c.tap_width + " px; detector " + c.detector);
+  }
+  if (w) {
+    note("Sightings", w.sightings_logged + " logged, " + w.sightings_with_corners + " with corners, " + w.sightings_used + " used");
+    if (w.agreement && w.agreement.n) note("Against the board's own fixes", "range " + signed(100 * w.agreement.range_frac, 2) + " %, normal " + num(w.agreement.normal_deg, 2) + "° (medians over " + w.agreement.n + ")");
+    note("Roll and pitch from", w.attitude);
+    if (w.fc_minus_imu_deg) note("The FC against the raw IMU", "roll " + num(w.fc_minus_imu_deg.roll_rms, 2) + "° rms, pitch " + num(w.fc_minus_imu_deg.pitch_rms, 2) + "° rms");
+  }
+  note("Uncertainties", M.sigma_note);
+
+  // ---------------------------------------------------------------- the drawing
+  const svg = $("map"), plot = $("plot"), tip = $("tip");
+  const VIEWS = {
+    above: { az: 0, el: 90, h: ["E", 0], v: ["N", 1], hint: "Drag to move, scroll to zoom, double-click to reset" },
+    south: { az: 0, el: 0, h: ["E", 0], v: ["Height", 2], hint: "Drag to move, scroll to zoom, double-click to reset" },
+    east: { az: -90, el: 0, h: ["N", 1], v: ["Height", 2], hint: "Drag to move, scroll to zoom, double-click to reset" },
+    orbit: { az: -28, el: 34, hint: "Drag to rotate, scroll to zoom, double-click to reset" },
+  };
+  const S = { name: "above", az: 0, el: 90, zoom: 1, px: 0, py: 0 };
+  let W = 800, H = 600, P = null, screens = [];
+
+  function basis() {
+    const az = rad(S.az), el = rad(S.el);
+    const right = [Math.cos(az), -Math.sin(az), 0], fwd = [Math.sin(az), Math.cos(az), 0];
+    return { right, up: [Math.sin(el) * fwd[0], Math.sin(el) * fwd[1], Math.cos(el)], into: [Math.cos(el) * fwd[0], Math.cos(el) * fwd[1], -Math.sin(el)] };
+  }
+  const every = gates.flatMap(g => g.outer).concat(path, [start]);
+
+  function fit(b) {
+    const margin = 44;
+    let cu, cv, s;
+    if (S.name === "orbit") {                        // a sphere round the course, so rotating does not change the size
+      const lo = [0, 1, 2].map(k => Math.min.apply(null, every.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max.apply(null, every.map(p => p[k])));
+      const c = lo.map((v, k) => (v + hi[k]) / 2);
+      const r = Math.max(1, Math.sqrt(Math.max.apply(null, every.map(p => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2))));
+      cu = dot(c, b.right); cv = dot(c, b.up); s = (Math.min(W, H) - 2 * margin) / (2 * r);
+    } else {
+      const us = every.map(p => dot(p, b.right)), vs = every.map(p => dot(p, b.up));
+      const u0 = Math.min.apply(null, us), u1 = Math.max.apply(null, us), v0 = Math.min.apply(null, vs), v1 = Math.max.apply(null, vs);
+      cu = (u0 + u1) / 2; cv = (v0 + v1) / 2; s = Math.min((W - 2 * margin) / Math.max(1, u1 - u0), (H - 2 * margin) / Math.max(1, v1 - v0));
+    }
+    s = Math.min(s * S.zoom, 400);
+    return { cu, cv, s, b, x: p => W / 2 + S.px + s * (dot(p, b.right) - cu), y: p => H / 2 + S.py - s * (dot(p, b.up) - cv) };
+  }
+  const niceStep = s => [1, 2, 5, 10, 20, 50, 100].find(m => m * s >= 56) || 200;
+  const pts = (ps, f) => ps.map(p => f.x(p).toFixed(1) + " " + f.y(p).toFixed(1));
+  const ring = (ps, f) => "M" + pts(ps, f).join("L") + "Z";
+
+  function drawGrid(root, f) {
+    const g = draw("g", {}, root), step = niceStep(f.s), v = VIEWS[S.name];
+    if (S.name === "orbit") {
+      const lo = [0, 1].map(k => Math.floor(Math.min.apply(null, every.map(p => p[k])) / step) * step), hi = [0, 1].map(k => Math.ceil(Math.max.apply(null, every.map(p => p[k])) / step) * step);
+      for (let x = lo[0]; x <= hi[0]; x += step) { const a = [x, lo[1], 0], b = [x, hi[1], 0]; draw("line", { x1: f.x(a), y1: f.y(a), x2: f.x(b), y2: f.y(b), class: "gridline" }, g); }
+      for (let y = lo[1]; y <= hi[1]; y += step) { const a = [lo[0], y, 0], b = [hi[0], y, 0]; draw("line", { x1: f.x(a), y1: f.y(a), x2: f.x(b), y2: f.y(b), class: "gridline" }, g); }
+      return;
+    }
+    const u = t => W / 2 + S.px + f.s * (t - f.cu), vy = t => H / 2 + S.py - f.s * (t - f.cv);
+    for (let t = Math.ceil((f.cu - (W / 2 + S.px) / f.s) / step) * step; u(t) < W; t += step) draw("line", { x1: u(t), y1: 0, x2: u(t), y2: H, class: "gridline" }, g);
+    for (let t = Math.ceil((f.cv - (H / 2 - S.py) / f.s) / step) * step; vy(t) > 0; t += step) draw("line", { x1: 0, y1: vy(t), x2: W, y2: vy(t), class: "gridline" }, g);
+    return v;
+  }
+  function drawAxes(root, f) {
+    const g = draw("g", {}, root), step = niceStep(f.s), v = VIEWS[S.name];
+    if (S.name === "orbit") {
+      const bar = step * f.s;
+      draw("line", { x1: 16, y1: H - 16, x2: 16 + bar, y2: H - 16, class: "scalebar" }, g);
+      draw("text", { x: 16 + bar / 2, y: H - 24, class: "axisnum", "text-anchor": "middle" }, g).textContent = step + " m";
+      return;
+    }
+    const u = t => W / 2 + S.px + f.s * (t - f.cu), vy = t => H / 2 + S.py - f.s * (t - f.cv);
+    for (let t = Math.ceil((f.cu - (W / 2 + S.px) / f.s) / step) * step; u(t) < W; t += step)
+      if (u(t) > 40 && u(t) < W - 16) draw("text", { x: u(t), y: H - 8, class: "axisnum", "text-anchor": "middle" }, g).textContent = t;
+    for (let t = Math.ceil((f.cv - (H / 2 - S.py) / f.s) / step) * step; vy(t) > 0; t += step)
+      if (vy(t) < H - 24 && vy(t) > 30) draw("text", { x: 8, y: vy(t) + 4, class: "axisnum" }, g).textContent = t;
+    draw("text", { x: W - 8, y: H - 24, class: "axisname", "text-anchor": "end" }, g).textContent = v.h[0] + " m →";
+    draw("text", { x: 8, y: 16, class: "axisname" }, g).textContent = "↑ " + v.v[0] + " m";
+  }
+
+  function placeLabels(items, blocked) {
+    const mx = items.reduce((a, t) => a + t.x, 0) / (items.length || 1), my = items.reduce((a, t) => a + t.y, 0) / (items.length || 1);
+    const taken = blocked.slice();
+    const clash = r => taken.some(o => r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0);
+    items.slice().sort((a, b) => b.reach - a.reach).forEach(t => {
+      const base = Math.atan2(t.y - my, t.x - mx);
+      let chosen = null;
+      search:
+      for (const extra of [0, 12, 26, 44, 66]) {
+        for (let k = 0; k < 12; k++) {
+          const a = base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 6;
+          const cx = t.x + Math.cos(a) * (t.reach + extra + t.w / 2), cy = t.y + Math.sin(a) * (t.reach + extra + t.h / 2);
+          const r = { x0: cx - t.w / 2 - 2, x1: cx + t.w / 2 + 2, y0: cy - t.h / 2 - 2, y1: cy + t.h / 2 + 2 };
+          if (r.x0 < 34 || r.x1 > W - 4 || r.y0 < 22 || r.y1 > H - 26 || clash(r)) continue;
+          chosen = { cx, cy, r };
+          break search;
+        }
+      }
+      if (!chosen) chosen = { cx: t.x, cy: t.y - t.reach - t.h, r: { x0: 0, x1: 0, y0: 0, y1: 0 } };
+      taken.push(chosen.r);
+      t.cx = chosen.cx; t.cy = chosen.cy;
+    });
+  }
+
+  function render() {
+    W = Math.max(280, plot.clientWidth); H = W < 560 ? 440 : 640;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
+    svg.replaceChildren();
+    if (!every.length || !gates.length) { hideTip(); P = null; return; }
+    const b = basis(), f = fit(b);
+    P = f;
+    drawGrid(svg, f);
+    if (path.length > 1) draw("path", { d: "M" + pts(path, f).join("L"), class: "path" }, svg);
+    stops.forEach(p => draw("circle", { cx: f.x(p), cy: f.y(p), r: 4, class: "stop" }, svg));
+
+    // the start and the end, and a north arrow where the axes do not already say it
+    const marks = draw("g", {}, svg), blocked = [];
+    function mark(p, text, dx) {
+      const x = f.x(p), y = f.y(p);
+      draw("circle", { cx: x, cy: y, r: 5, class: "startend" }, marks);
+      draw("text", { x: x + dx, y: y + 4, class: "note", "text-anchor": dx > 0 ? "start" : "end" }, marks).textContent = text;
+      const w_ = text.length * 7;
+      blocked.push({ x0: dx > 0 ? x : x - w_ - 10, x1: dx > 0 ? x + w_ + 10 : x, y0: y - 9, y1: y + 9 });
+    }
+    if (path.length) { mark(start, "start", -9); mark(path[path.length - 1], "end", 9); }
+    if (S.name === "orbit") {
+      const n = [start[0], start[1] + 4, 0], o = [start[0], start[1], 0];
+      draw("path", { d: "M" + f.x(o) + " " + f.y(o) + "L" + f.x(n) + " " + f.y(n), class: "north" }, marks);
+      draw("text", { x: f.x(n) + 5, y: f.y(n), class: "axisname" }, marks).textContent = "N";
+    }
+
+    // the gates, farthest first
+    const layer = draw("g", { class: "gates" }, svg);
+    const order = gates.map((g, i) => [dot(g.c, b.into), i]).sort((p, q) => q[0] - p[0]).map(p => p[1]);
+    screens = new Array(gates.length);
+    const labels = [];
+    order.forEach(i => {
+      const g = gates[i], sig = g.raw.sigma_ned_m || [];
+      const n = draw("g", { class: "gate" + (g.issues.length ? " flag" : ""), tabindex: 0, "data-i": i, role: "img", "aria-label": describe(g) }, layer);
+      if (finite(sig[0]) && finite(sig[1])) {
+        const e = [];
+        for (let k = 0; k < 40; k++) { const a = k / 40 * 2 * Math.PI; e.push([g.c[0] + 2 * sig[1] * Math.cos(a), g.c[1] + 2 * sig[0] * Math.sin(a), g.c[2]]); }
+        draw("path", { d: ring(e, f), class: "sigma" }, n);
+      }
+      draw("path", { d: ring(g.outer, f) + ring(g.inner, f), class: "body" }, n);
+
+      const reach = 1.9, a0 = [g.c[0] - reach * g.axis[0], g.c[1] - reach * g.axis[1], g.c[2]], a1 = [g.c[0] + reach * g.axis[0], g.c[1] + reach * g.axis[1], g.c[2]];
+      const x0 = f.x(a0), y0 = f.y(a0), x1 = f.x(a1), y1 = f.y(a1), len = Math.hypot(x1 - x0, y1 - y0);
+      let d = "M" + x0 + " " + y0 + "L" + x1 + " " + y1;
+      if (g.oneWay && len > 12) {
+        const ux = (x1 - x0) / len, uy = (y1 - y0) / len, hx = 7;
+        d += "M" + (x1 - hx * (ux + uy * .6)) + " " + (y1 - hx * (uy - ux * .6)) + "L" + x1 + " " + y1 + "L" + (x1 - hx * (ux - uy * .6)) + " " + (y1 - hx * (uy + ux * .6));
+      }
+      draw("path", { d, class: "through" }, n);
+
+      const corners = g.outer.map(p => [f.x(p), f.y(p)]);
+      const cx = f.x(g.c), cy = f.y(g.c);
+      const extent = Math.max.apply(null, corners.map(c => Math.hypot(c[0] - cx, c[1] - cy)));
+      screens[i] = { corners, x: cx, y: cy };
+      const text = g.id + (g.issues.length ? " !" : "");
+      labels.push({ i, node: n, text, x: cx, y: cy, reach: extent + 8, w: 12 + 7.5 * text.length, h: 20 });
+      blocked.push({ x0: cx - 5, x1: cx + 5, y0: cy - 5, y1: cy + 5 });
+    });
+    placeLabels(labels, blocked);
+    labels.forEach(t => {                            // on top of every gate, or a near gate hides a far gate's number
+      const n = draw("g", { class: "gate" + (gates[t.i].issues.length ? " flag" : ""), "data-i": t.i }, layer);
+      draw("line", { x1: t.x, y1: t.y, x2: t.cx, y2: t.cy, class: "leader" }, n);
+      draw("rect", { x: t.cx - t.w / 2, y: t.cy - t.h / 2, width: t.w, height: t.h, rx: 4, class: "pill" }, n);
+      draw("text", { x: t.cx, y: t.cy, class: "pilltext" }, n).textContent = t.text;
+      t.node.addEventListener("focus", () => { setHot([t.i]); showTip([t.i], screens[t.i].x, screens[t.i].y); });
+      t.node.addEventListener("blur", () => { setHot([]); hideTip(); });
+    });
+    drawAxes(svg, f);
+    paintHot();
+  }
+
+  function describe(g) {
+    const r = g.raw;
+    return "Gate " + g.id + ": north " + num(r.opening_centre_ned[0], 2) + " metres, east " + num(r.opening_centre_ned[1], 2) + " metres, height " + num(-r.opening_centre_ned[2], 2) + " metres" + (g.issues.length ? ", " + g.issues.join(", ") : "");
+  }
+
+  let hot = [];
+  function setHot(list) { hot = list; paintHot(); }
+  function paintHot() {
+    const layer = svg.querySelector(".gates");
+    if (layer) {
+      layer.classList.toggle("has-hot", hot.length > 0);
+      layer.querySelectorAll(".gate").forEach(n => n.classList.toggle("hot", hot.includes(Number(n.getAttribute("data-i")))));
+    }
+    gates.forEach((g, i) => g.row.classList.toggle("hot", hot.includes(i)));
+  }
+
+  function distanceTo(q, poly) {                     // 0 inside the gate's outline, else the distance to its nearest edge
+    let inside = false, best = Infinity;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[j], b = poly[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l2));
+      best = Math.min(best, Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy));
+      if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < a[0] + (q[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0])) inside = !inside;
+    }
+    return inside ? 0 : best;
+  }
+  function nearest(x, y) {                           // the gate under the pointer, and any stacked exactly on it (the two halves of a double gate from above)
+    const d = screens.map(s => s ? distanceTo([x, y], s.corners) : Infinity);
+    const m = Math.min.apply(null, d);
+    if (!(m <= 20)) return [];
+    return d.map((v, i) => [v, i]).filter(p => p[0] <= m + 1).map(p => p[1]);
+  }
+  function showTip(list, x, y) {
+    tip.replaceChildren();
+    list.forEach((i, n) => {
+      const g = gates[i], r = g.raw, box = html("div", null, n ? "gap" : null, tip);
+      html("div", "N " + num(r.opening_centre_ned[0], 2) + "  E " + num(r.opening_centre_ned[1], 2) + "  up " + num(-r.opening_centre_ned[2], 2) + " m", "pos", box);
+      html("div", "Gate " + g.id + (g.oneWay ? ", walked through toward " + num(r.through_axis_yaw_deg, 0) + "°" : ", never walked through"), "who", box);
+      html("div", r.sightings + " sightings", "who", box);
+      if (g.issues.length) html("div", "! " + g.issues.join(", "), null, box);
+    });
+    tip.style.display = "block";
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    const tx = x + 14 + tw > W ? x - tw - 14 : x + 14, ty = Math.max(4, Math.min(H - th - 4, y - th / 2));
+    tip.style.transform = "translate(" + Math.max(4, tx) + "px," + ty + "px)";
+  }
+  function hideTip() { tip.style.display = "none"; }
+
+  // ---------------------------------------------------------------- moving it
+  function select(name, keepHash) {
+    if (!VIEWS[name]) name = "above";
+    S.name = name; S.az = VIEWS[name].az; S.el = VIEWS[name].el; S.zoom = 1; S.px = 0; S.py = 0;
+    document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === name ? "true" : "false"));
+    $("hint").textContent = VIEWS[name].hint;
+    if (!keepHash) history.replaceState(null, "", "#" + name);
+    render();
+  }
+  document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => select(b.dataset.view)));
+
+  let drag = null, queued = false;
+  const redraw = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; render(); }); };
+  function local(e) { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  svg.addEventListener("pointerdown", e => { if (e.button) return; drag = { x: e.clientX, y: e.clientY }; svg.setPointerCapture(e.pointerId); svg.classList.add("dragging"); hideTip(); });
+  svg.addEventListener("pointermove", e => {
+    if (drag) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.x = e.clientX; drag.y = e.clientY;
+      if (S.name === "orbit") { S.az += dx * .4; S.el = Math.max(0, Math.min(90, S.el + dy * .4)); } else { S.px += dx; S.py += dy; }
+      redraw();
+      return;
+    }
+    const q = local(e), list = nearest(q[0], q[1]);
+    setHot(list);
+    if (list.length) showTip(list, q[0], q[1]); else hideTip();
+  });
+  const endDrag = () => { drag = null; svg.classList.remove("dragging"); };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+  svg.addEventListener("pointerleave", () => { if (!drag) { setHot([]); hideTip(); } });
+  svg.addEventListener("dblclick", () => select(S.name, true));
+  svg.addEventListener("wheel", e => {
+    e.preventDefault();
+    hideTip(); setHot([]);
+    const q = local(e), z = Math.exp(-e.deltaY * .0015), next = Math.max(.5, Math.min(12, S.zoom * z)), k = next / S.zoom;
+    S.px = q[0] - W / 2 - (q[0] - W / 2 - S.px) * k; S.py = q[1] - H / 2 - (q[1] - H / 2 - S.py) * k;
+    S.zoom = next;
+    redraw();
+  }, { passive: false });
+  new ResizeObserver(redraw).observe(plot);
+
+  if (!gates.length) plot.replaceChildren(html("div", "Nothing to draw.", "empty"));
+  select((location.hash || "").slice(1) || "above", true);
+})();
+</script>
+</body>
+</html>

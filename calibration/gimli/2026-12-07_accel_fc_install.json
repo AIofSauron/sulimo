@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-07",
+  "drone": "gimli",
+  "tool": "fc_cli.write_settings over ssh, as ./cal's install_acc_zero (AIGP-Physical-Qualifier a1b6741 tools/calibrate_drone.py)",
+  "session": "0013_accel_cal (accel_calibrate.py --samples 5000, from AIGP-Physical-Qualifier onboard/)",
+  "raw_units_per_count": 4.0,
+  "raw_units_per_count_note": "calibration/cal.yaml fc_raw_units_per_msp_count: ICM42688P, 2048 LSB/g against MSP's 512 counts/g; not probed in this session",
+  "offset_counts": [
+    1.37,
+    -1.748,
+    -1.998
+  ],
+  "before": [
+    0,
+    0,
+    0,
+    1
+  ],
+  "before_note": "left by the aborted session 0012_accel_cal (no fit written); the FC held the build's default -72,-37,2,1 until then (dump 2026-12-07_1, backup 0011_fc_backup)",
+  "installed": [
+    5,
+    -7,
+    -8,
+    1
+  ],
+  "read_back": [
+    5,
+    -7,
+    -8,
+    1
+  ],
+  "read_back_from": "onboard/fc_config/gimli/2026-12-07_2_mask15_acc_six_side/get_acc_calibration.txt",
+  "reboot_note": "the FC did not answer MSP within 15 s after the save's reboot; a battery power cycle brought it back with the value saved",
+  "eskf15_accel_scale_candidate": [
+    0.99944,
+    1.00169,
+    1.00195
+  ],
+  "gyro_offset_dps": [
+    -0.0125,
+    0.0237,
+    -0.0117
+  ]
+}
