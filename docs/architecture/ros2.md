@@ -1007,7 +1007,7 @@ eval span, 300), so every frame is also the 1920 sample.
   observed colour, with no outdoor measurement behind it.
 - **Sensor**: the chroma noise of the section below is on (the luma noise stays off). As in 9009, it is the hall's fit,
   and too strong.
-- **Where**: `AIGP-PQ2-blur/tools/learned/data/variants/0185_auto~bl_sun45side_grass/` (1.5 GB),
+- **Where**: `external-training-data/tools/learned/data/variants/0185_auto~bl_sun45side_grass/` (1.5 GB),
   beside the ladder sets. The first cell (frames spread over the flight, `frames.mkv`) is replaced
   there, and its WSL copy deleted. The exposure for these frames came to EV -3.50.
   The detection table above is the first cell's. Re-run on this cell (V1pV2 on `sample_1920/`,
@@ -1128,7 +1128,7 @@ The chroma noise takes away the ring's single-feature tell (0.999 -> 0.847), but
 detector configs on a sim package with the same scorer the V3 agent ranks them with on the real
 flights, then compares the two rankings with Kendall's tau-b.
 - **The scorer** is `tools/replay/v3_labels.py` (Session.records, diff with recall), taken by path from
-  the V3 worktree (`--v3-tree`, default `AIGP-PQ2-v3`). Its commit is read from the worktree's files
+  the V3 worktree (`--v3-tree`, default `sulimo-v3-ref`). Its commit is read from the worktree's files
   and recorded in every result (16351b2 for every number here). The adapter is that tree's
   `v1pv2_frames.py --param K=V`, budgets off. J = C6 + 0.5 C3 + 0.5 IR - 100 FP/frame. dJr is the
   FP-free part against the default config, with a paired block bootstrap CI.
@@ -1328,7 +1328,7 @@ What it does, per picture:
    the body rate and the CG velocity, plus their rates from the neighbouring samples, carried to
    the camera centre through the lever arm (`camera_motion_full`). It is **second order**: the
    camera turns by omega tau + alpha tau^2 / 2 and moves by v tau + a tau^2 / 2. With first-order
-   motion, the two frames of Alex's line where the attitude rate changes at ~3000 deg/s^2 were
+   motion, the two frames of the 50 deg racing line where the attitude rate changes at ~3000 deg/s^2 were
    0.74 and 0.95 px off at the median, against 0.2 px everywhere else.
 3. **The depth comes from ray-casting the known scene, not from Gazebo.** Gazebo's depth camera
    was too slow at this size. Colour alone ran at 30.5 messages/s at 1.0x real time; colour plus
@@ -1382,7 +1382,7 @@ Against `/sim/truth` in COURSE, the hint's rate was within 0.82 deg/s at the med
 
 #### Acceptance
 
-These checks run on Alex's 50 deg racing line (`~/simgeom/alex_line50/flight.npz`) with
+These checks run on the 50 deg racing line (`<simgeom>/line50/flight.npz`) with
 `tools/ros2/camera_stage_check.py`, except the lens check, which uses `validate_sim_camera.py`.
 The pictures (`rolling_shutter_exact_vs_stage_vs_global.jpg`, `exposure_blur_reference_vs_stage.jpg`) were removed from the
 tree on 2026-12-07; they are in `diagnostics/2026-10-14_sim_camera_realism/` at commit `7af5a9f`.
@@ -1599,7 +1599,7 @@ see [Estimation](estimation.md)); otherwise it drops them with a warning.
   - the node: a net thread on the newest frame, a solver thread on the newest netted frame (the net of frame n+1 overlaps the
     solve of frame n, each on its own CUDA stream), and a publisher thread that applies the fusion-input policy (it waits for
     the primary's row of the same frame) and the row-age check.
-  - the fusion-input policy, `gsc_policy:=frame` (the default; Neel 2026-11-09): GSC runs on every frame, in parallel with the
+  - the fusion-input policy, `gsc_policy:=frame` (the default; 2026-11): GSC runs on every frame, in parallel with the
     primary (V3 or the main net), and its rows go to the fusion only on frames where the primary published no range-trusted
     sighting. `gsc_policy:=owner` is the earlier near-owner rule. Offline (`score_modes.sh --policy frame`) the any-gate gaps
     are the same as owner's, with one wrong row fewer in v3_gsc.
@@ -1755,7 +1755,7 @@ the whole course.
 ### The whole course in Gazebo
 
 From 2026-10-03 `runs/gazebo.yaml` flies the whole course, both laps, 23 gate passes, as
-`runs/course.yaml` does, on the quadcopter as Gollum. Alex's flights of 2026-10-03 (`8a54272`),
+`runs/course.yaml` does, on the quadcopter as Gollum. reference flights of 2026-10-03 (`8a54272`),
 each with a different rule for the map fusion's bearings, ended where the column says:
 
 | The map fusion's bearings | Where it ended | Why |

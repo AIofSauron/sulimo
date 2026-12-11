@@ -15,10 +15,10 @@ different ONNX). For the optional probe and timing videos (`*.mkv`), pass `--url
 | Folder / file | Installed at | Used by |
 |---|---|---|
 | `ml_main_net/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx` + `.onnx.json` + `.onnx.dcc` (27.2 MB + 1.4 MB) | `models/learned/` | **the ML main net** (`ml_gsc`; since 2026-11-23, sha256 `80f0ac0cf918`): the deployed sim90_exposure_wide epoch 1 weights rewritten exactly (L0), top-64, the DCC on the CPU (decode `rtmo_dcc_cpu`, weights in the `.dcc`); named by `runs/detector/ml_main_net.yaml`; the input of the engine build in step 4 |
-| `gsc/gsc_e2l_640x384.qb_int8.onnx` + `.json` (4.2 MB) | `models/learned/` | **GSC, the default in every form** (Neel 2026-11-17): E2 L's INT8 QAT; since 2026-12-08 the g04 weights (sha256 `0768637d87a1`; the previous `c1117ab4e256` is OBSOLETE). Rebuild the engine after installing them (step 4) |
+| `gsc/gsc_e2l_640x384.qb_int8.onnx` + `.json` (4.2 MB) | `models/learned/` | **GSC, the default in every form** (design decision): E2 L's INT8 QAT; since 2026-12-08 the g04 weights (sha256 `0768637d87a1`; the previous `c1117ab4e256` is OBSOLETE). Rebuild the engine after installing them (step 4) |
 | `support_not_models/probe_clip.mkv` (17.8 MB) + `.pose.csv` | `models/probe/` | not a model: the startup self-check's clip |
 | `support_not_models/day_one_0200.{flight.aigplog,camera.mkv,meta.json}` | `models/probe/day_one_0200/` | not a model: the 30 s replay excerpt of `tools/preflight_day_one.py` |
-| `support_not_models/timing_0185_stack.mkv`, `timing_0185_dense.mkv`, `timing_0200_dense.mkv` (about 37 MB each) + `.pose.csv` | `models/probe/` | not a model: the real clips `tools/time_detector.py` times the detectors on (`tools/replay/timing_clips.yaml`; manifest `models-2026-12-06`, unchanged in `models-2026-12-08`). **TIMING ONLY**: cut from 0185 and 0200 with Neel's word (2026-12-06); never fit, tune or score on them |
+| `support_not_models/timing_0185_stack.mkv`, `timing_0185_dense.mkv`, `timing_0200_dense.mkv` (about 37 MB each) + `.pose.csv` | `models/probe/` | not a model: the real clips `tools/time_detector.py` times the detectors on (`tools/replay/timing_clips.yaml`; manifest `models-2026-12-06`, unchanged in `models-2026-12-08`). **TIMING ONLY**: cut from 0185 and 0200 (archived test clips); never fit, tune or score on them |
 
 `v3` needs none of these. **Engines are not on the Drive**: a TensorRT engine belongs to one TensorRT version and one GPU, so each
 machine builds its own (step 4).
@@ -119,20 +119,19 @@ ros2 launch aigp_nodes drone.launch.py detector_mode:=v3 args:="..."        # th
 - `ml_detector: the main net's engine ... is not there`: step 4.
 - `No module named '_..._native'` from the launch: step 3's `native/build.sh` line.
 
-## GSC's net: qb INT8 is the default, E2 L FP16 is OBSOLETE (Neel 2026-11-17)
+## GSC's net: qb INT8 is the default, E2 L FP16 is OBSOLETE (design decision)
 
 GSC runs on `gsc_e2l_640x384.qb_int8.onnx` in every form: `ml_gsc` as one process and as two (`ml_gsc_combined:=false`) and `v3_gsc`
-(Neel 2026-11-12: INT8 GSC accepted as nearly equivalent; bar lines 1-3 pass, line 4 three valid ml_gsc rows short, 0185 equal to E2 L
-FP16; 2.87 against 3.69 ms at 8 SMs. Neel 2026-11-17: qb is the default everywhere). One constant pair serves every form,
+(design decision). One constant pair serves every form,
 `GSC_DEFAULT_ONNX` / `GSC_DEFAULT_ENGINE` in `aigp_launch_common.py`. `gsc_e2l_640x384.onnx` (FP16) is **OBSOLETE**: selecting it
 with `gsc_onnx:=` / `gsc_engine:=` still works for a comparison, but the launch and `gsc_node` print
-`OBSOLETE GSC model: gsc_e2l_640x384 FP16, superseded by qb INT8 (Neel 2026-11-17)` and the bundle's `launch_settings` entries for the
+`OBSOLETE GSC model: gsc_e2l_640x384 FP16, superseded by qb INT8 (design decision)` and the bundle's `launch_settings` entries for the
 files, and `ml_gsc_form`, carry `obsolete: true`. The files stay in `models/learned/` (and in the manifests) and are never deleted.
 `gsc_onnx:=` / `gsc_engine:=` win in every form; `ml_gsc_form` records the files. Build the engine as in step 4.
 
 The manifest `models-2026-12-08` (the current one; `models-2026-12-06` before) lists it, and the Drive folder `models/CURRENT_USE_THESE/gsc/` holds it.
 
-## Rejected models (Neel 2026-11-17)
+## Rejected models (design decision)
 
 **Q2bA, the cut-down ML main net, is rejected and must not reach `main`.** It failed its bar against the deployed net
 (`sim90_exposure_wide_epoch_1_head_only.top64`, the main net then; since 2026-11-23 its exact rewrite `sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu`):
@@ -149,7 +148,7 @@ never mid-flight), and `tools/test_rejected_models.py` (in the unit suite) fails
 `*.pth` / `*.plan` file has one. `models/` and the model extensions under `tools/learned/` are in `.gitignore`. The code that was
 under `tools/learned/q2/` is at the tag `archive/pq2-full-research`.
 
-## The main net of 2026-11-23 (Neel: "If it's the same but faster, then do that")
+## The main net (RTMO + CPU DCC)
 
 `sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu` is the previous main net (`sim90_exposure_wide_epoch_1_head_only.top64`) with its weights unchanged, written exactly as
 "L0" (`docs/architecture/light-mainnet-design.md`), and the RTMO head's DCC taken out of the TensorRT graph and run in the C++ decode on the

@@ -1,7 +1,7 @@
 # Timing
 
 How old each piece of information is when the loop acts on it, in the full-stack simulator
-(se3 in RATE on the Betaflight SITL, Brian's plant, Gazebo with the
+(se3 in RATE on the Betaflight SITL, the first-principles plant, Gazebo with the
 venue look, the camera stage, V3: the runs of 2026-11, flown by `tools/sim_runs/full.sh`, which is at the tag
 `archive/pq2-full-research`) and, where the board's log has it, on Gollum in run 0185.
 `sim/tools/timing.py B --root DIR` prints the table for a sim run; a scenario with `timing` in its `score:` runs it after every flight.
@@ -242,7 +242,7 @@ again with the same `graph_timing.py` as the baseline. Method and per-run number
 
 Both are in the code at `640295b` and still on `main` at `a085be1`: the sequencer's session gate and `beat()`,
 `guidance_node.cpp`, `fc_link_node.cpp` and `logger_node.cpp` are the same in both. The first is fixed on `alex_dev`
-(Alexander, 2026-12-08: "Make the fix for it"; `diagnostics/2026-12-08_begin_flight_rate_curves`). The second is not.
+(design decision). The second is not.
 
 1. **A BEGIN_FLIGHT that reaches guidance before its `/fc/link` has the rate curves can switch off landing on a
    guidance error for the whole flight.** `flight()` sends BEGIN_FLIGHT as the session starts. In RATE, if guidance's own

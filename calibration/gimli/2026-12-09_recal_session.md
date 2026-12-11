@@ -16,7 +16,7 @@ Still by hand:
 
 - the yaw plans were computed from this camera's field (`flight_client/yaw_plan.py`): regenerate them if cx, cy or fx moved noticeably, before a `--course-yaw plan` run
 
-## After the session, by hand (Claude, at Alexander's word: "Apply today's")
+## After the session (applied from session measurements)
 
 - accel install: `[5, -7, -8, 1]` -> `[2, -4, -17, 1]` with `fc_cli.write_settings` (as `install_acc_zero` does it), read back after the reboot -> `calibration/gimli/2026-12-09_accel_fc_install.json`; at rest |a| 1.0044 g raw, 0.9997 g through the new scale
 - accel scale: `[1.00056, 0.99831, 0.99805]` -> `[1.00298, 0.99606, 0.99534]` in `onboard/autonomy.yaml` (1 / the fit's scale)

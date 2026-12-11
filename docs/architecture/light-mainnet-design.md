@@ -1,6 +1,6 @@
 # A light ML main net for ml_gsc at 30 fps, Orin 25 W: design (2026-11-23; nothing trained)
 
-Neel, 2026-11-23: "try to train an ml net that will comfortably fit within 30 fps." This note is the design, the timing evidence
+Design note (2026): "try to train an ml net that will comfortably fit within 30 fps." This note is the design, the timing evidence
 and the recipe for whoever trains it. Nothing here is trained. No deployed default and nothing under `models/` is changed.
 **Update:** since 2026-11-23 L0 + stage D, `sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu` (the deployed weights rewritten
 exactly, the DCC on the CPU), is the deployed main net (`models/learned/`, manifest `models-2026-12-08`).
@@ -411,7 +411,7 @@ kernels removed reached the control's accuracy, so none is recommended; no width
 
 ## To deploy (after it passes, on Neel's word)
 
-**Deployed 2026-11-23** (Neel: "If it's the same but faster, then do that"): L0 + stage D is the ML main net,
+**Deployed 2026-11-23** (faster equivalent model): L0 + stage D is the ML main net,
 `models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx` (+ `.onnx.json`, `.onnx.dcc`; manifest `models-2026-11-23`,
 Drive `CURRENT_USE_THESE/ml_main_net/`), named by `runs/detector/ml_main_net.yaml`; its engine is `X.engine` beside it
 (`ml_setup.hpp engine_path`: a top-K ONNX). The previous files are obsolete (`models/learned/obsolete/`, Drive

@@ -2,7 +2,7 @@
 
 !!! note "Study record (2026-12-06)"
     A study record, not a deployed path. The FP16 GSC engine below is OBSOLETE: GSC runs qb INT8 everywhere
-    (`gsc_e2l_640x384.qb_int8`, Neel 2026-11-17; [Get the models](get-the-models.md)).
+    (`gsc_e2l_640x384.qb_int8`, 2026-11; [Get the models](get-the-models.md)).
 
     The tools its commands run (`tools/learned/export/dla_*.py`, `tools/amodal_corners/gsc/rt/`) were removed on 2026-12-08.
     They are at the tag `archive/pq2-full-research`, and every command below needs a tree at that tag.

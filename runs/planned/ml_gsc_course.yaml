@@ -9,7 +9,7 @@
 # Every launch argument and every node parameter is LISTED below with the value it is planned to run with (today's values: nothing here
 # changes a default). A launch argument typed on the command line, or `override:="node.parameter=value"`, still wins and is listed under
 # `overrides` in the run's resolved_run.json. The run records this file's content, so it can be reproduced from the record alone.
-# No environment variable is read anywhere (CLAUDE.md).
+# No environment variable is read anywhere (CONTRIBUTING.md).
 
 drone: gollum                    # a planned run never takes its drone from the machine (~/.drone_name)
 profile: course               # the settings this run builds on (runs/course.yaml); keys below this line outrank it

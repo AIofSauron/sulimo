@@ -92,9 +92,9 @@ accelerometer 18-19 ms (`acc_lpf_hz 10` on the dump the drones fly: a PT2, `sens
 age is a reference number in the [decision log](../history/decisions.md) 2026-12-06).
 
 - `ESKF15_IMU_LAG_S` stamps each sample this long before its MSP reply, at the gyro's age (5.5 ms in the sim,
-  `runs/gazebo_se3.yaml` 0.005). The flight profile `runs/course.yaml` sets **0**, as 0185 flew (Neel 2026-12-06): unmeasured on the drone.
+  `runs/gazebo_se3.yaml` 0.005). The flight profile `runs/course.yaml` sets **0**, as 0185 flew (design decision): unmeasured on the drone.
 - `ESKF15_ACC_LAG_S` is the accelerometer's age beyond that, 13 ms in the sim (`runs/gazebo_se3.yaml`). The flight
-  profile `runs/course.yaml` sets **0**, as 0185 flew (Neel 2026-12-06): the real age is unmeasured, and measuring it on a
+  profile `runs/course.yaml` sets **0**, as 0185 flew (design decision): the real age is unmeasured, and measuring it on a
   real log comes before any non-zero lead (an open item, [Where the repository stands](../status.md)). `EstimatorCore::on_imu`
   takes it out of the specific force it predicts with: `a + lag * (a - a_prev) / dt`, a first-order
   lead, once the filter is armed (the liftoff). Before that, on the pad, the predict, the at-rest test and
@@ -247,7 +247,7 @@ the pre-roll's record count and the run's last `est` records are the same).
 **Where they are on.** Every option below is off in the base fusion (the parser's defaults, what 0185 flew) and in the runs without
 GSC: detector mode `v3` and the profile `course_0185` (what 0185 flew). They are ON in every GSC
 mode, through `--gate-map-preset gpn`, which the mode adds: `ml_gsc` (the default), `v3_gsc` and `v1pv2_gsc` (2026-12-06). That is
-the recommended configuration (Neel, 2026-12-06): partial updates are how GSC's rank-k rows reach the filter, and without
+the recommended configuration (design decision): partial updates are how GSC's rank-k rows reach the filter, and without
 `--gate-map-partial` the filter drops every GSC row. `ml` (the main net alone, 2026-12-06) also runs the preset, so the main net's rows
 are fused exactly as under `ml_gsc`; with no GSC node there are simply no partial rows.
 

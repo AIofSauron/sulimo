@@ -83,7 +83,7 @@ DRONES = ("gollum", "frodo")
 FS = 500.0              # Hz: the grid the FC's filters are run on here (all of them cut at 15 Hz or below, or 100)
 PT3_CORR = 1.961459177  # Betaflight's pt3FilterGain cutoff correction, 1 / sqrt(2^(1/3) - 1)
 ACC_LPF = (10.0, 100.0)  # acc_lpf_hz across the dumps (10 to 2026-09-19, 100 to 2026-09-22, 10 again): each run picks
-# Which acc_lpf_hz a run flew, by run number, from the dumps' folder dates and the run dates in CLAUDE.md and
+# Which acc_lpf_hz a run flew, by run number, from the dumps' folder dates and the run dates in calibration notes and
 # docs/FIELD_TRAPS.md 2026-09-22 #1: 10 to 2026-09-18 (Gollum to 0090, Frodo to 0037), 100 from 2026-09-19 (Gollum from
 # 0100, Frodo from 0038: run 0038 is the first at-rest record after the change). Gollum 0091-0099 flew 2026-09-19 with
 # the change made that morning and no record of which came first: the data choose there.
@@ -600,7 +600,7 @@ def m_between(fits, n, dz):
 
 
 # Airframe windows: runs one airframe flew between hardware changes (its hover throttle at v_ref steps between them,
-# printed per run below). Gollum: the noodle landing gear to 2026-09-20, the new gear from 2026-09-21 (PQ1 CLAUDE.md,
+# printed per run below). Gollum: the noodle landing gear to 2026-09-20, the new gear from 2026-09-21 (PQ1 notes,
 # pad_camera_height_m; gollum.yaml fit.thrust_map: 0.228-0.238, then 0.209-0.215). Frodo: its new gear from 2026-09-20.
 WINDOWS = MappingProxyType(dict(gollum=((0, 119, "gollum to 2026-09-19"), (120, 141, "gollum 2026-09-20"), (150, 999, "gollum 2026-09-21/22")),
                                 frodo=((0, 146, "frodo to 2026-09-20 am"), (147, 999, "frodo 2026-09-20 pm on"))))

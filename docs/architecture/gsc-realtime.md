@@ -1,7 +1,7 @@
 # GSC (the out-of-frame net) in real time on the Orin NX: design and prediction
 
 !!! warning "Power mode fixed: 25 W (2026-12-06)"
-    The Orin flies at 25 W, GPU 408 MHz, as flown at PQ1 (Neel, 2026-11-22): never MAXN or MAXN_SUPER, and no custom
+    The Orin flies at 25 W, GPU 408 MHz, as flown at PQ1 (design decision): never MAXN or MAXN_SUPER, and no custom
     nvpmodel. The power-mode options below are NOT available; every budget must fit 25 W.
 
 Written 2026-11-09, before the kernels. Goal (Neel): GSC runs live on the Orin NX 16 GB (JetPack 6.2; 8 Ampere SMs at 918 MHz,
@@ -145,7 +145,7 @@ item serially; the second pass below overlaps them and re-anchors the net's fact
 
 All scored on the bar (`rt/ACCEPTANCE.md`), against the CPU chain under the same policy, on 0200 / 0135 / 0127 in both modes.
 
-**The fusion-input policy (Neel 2026-11-09), kept.** GSC runs on every frame, in parallel with the primary (V3 or the main
+**The fusion-input policy (design decision), kept.** GSC runs on every frame, in parallel with the primary (V3 or the main
 net); its rows go to the fusion only on frames where the primary published no range-trusted sighting (`gsc_policy:=frame`,
 the node's default; `score_modes.sh --policy frame`).
 - CPU chain, frame against owner policy: the gaps are identical; wrong rows 36 -> 35 (v3_gsc), 15 -> 15 (ml_gsc). GSC's valid

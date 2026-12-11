@@ -389,7 +389,7 @@ disturbance_sets:
     force_tau_s: [0.26, 0.26, 0.24]
     # [measured: the slow part of FC attitude minus ESKF attitude: roll 0.60 deg (0.60-0.77), pitch 0.62 (0.43-0.66), tau 4.9-6.4 s
     #  roll, 1.5-3.5 s pitch; 0185's 0.77 / 0.66 deg at 4.9 / 3.5 s, against 0.13 in the simulator. Betaflight 4.4.3 corrects its
-    #  attitude only on accelerometer samples inside 0.9-1.1 g, so the legs' vibration walks it (CLAUDE.md, acc_lpf_hz)]
+    #  attitude only on accelerometer samples inside 0.9-1.1 g, so the legs' vibration walks it (acc_lpf_hz)]
     level_sigma_deg: [0.6, 0.6]
     level_tau_s: [5.0, 5.0]
     # [measured: the IMU's arrival at the board over the MSP link: interval p50 4.65 ms, p99 16.3 ms, std 3.35 ms (0185; the eight

@@ -11,7 +11,7 @@
 # heading table (courses/pq1/traj_loop21_yaw_tilt00.csv, never flown here) and DET_CAMERA_TILT_DEG 0 (the detectors' mount tilt).
 # (2) The map fusion's view correlation OFF (gate_map_view_corr false, below).
 # For another mount copy this file to runs/planned/manual_tiltNN.yaml, change the three tilt lines, commit it, and start with --run.
-# No environment variable is read anywhere (CLAUDE.md).
+# No environment variable is read anywhere (CONTRIBUTING.md).
 
 drone: gollum                    # a planned run never takes its drone from the machine (~/.drone_name)
 profile: course               # the settings this run builds on (runs/course.yaml); keys below this line outrank it

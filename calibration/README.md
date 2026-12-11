@@ -66,7 +66,7 @@ airframe built alike**, so the per-drone entry now wins for Frodo and the others
 read from their own first liftoff the same way (`GATE_HOLD_FLIGHT.md` §7b).
 
 **Two settings are per-drone**, set in `onboard/autonomy.yaml` under `drones.<name>:` and passed to the estimator by
-`start_sequence.py` (`--accel-scale`, `--sigma-wb0`); no environment variable is read anywhere (`CLAUDE.md`). They have
+`start_sequence.py` (`--accel-scale`, `--sigma-wb0`); no environment variable is read anywhere (`CONTRIBUTING.md`). They have
 to be set for whichever drone is flying — see that drone's README for the values and the
 reasoning:
 

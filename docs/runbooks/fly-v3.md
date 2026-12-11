@@ -239,7 +239,7 @@ nothing in GPU time-slicing; no one-process v3_gsc node is needed.
 **What 30 fps at 25 W still needs.** The prediction (no board) puts V3 at 37-41 ms p50 on the central factor (28-31 ms at x2.3;
 p90 43-62 ms), over the 33.3 ms floor. The options:
 - **Not available:** a custom nvpmodel at 714-816 MHz (CPU at MAXN-class clocks). Flight is fixed at 25 W / 408 MHz GPU, never
-  MAXN, no custom nvpmodel (Neel, 2026-11-22).
+  MAXN, no custom nvpmodel (design decision).
 - **The remaining CPU stages on the GPU, or faster.** The strong-mask and hysteresis connected components (about 6 ms of
   one-thread laptop work) and the corner solves (`cor.solvesq`).
 
@@ -256,7 +256,7 @@ GPU calls (`gpu_calls`). `--rows` writes every published sighting at 17 digits, 
 
 ## V3's fast path: v3_cuda on by default (2026-11-17)
 
-Neel, 2026-11-16: "move as much as you can to the GPU, its ok if its not bit perfect as long as it works". `v3_cuda:=true` is now
+Design note (2026): "move as much as you can to the GPU, its ok if its not bit perfect as long as it works". `v3_cuda:=true` is now
 the default and turns on **V3's fast path** (`gv2::v3_fast()`, `gate_v2_core.hpp`). `v3_cuda:=false` is the exact CPU reference,
 byte-identical to the 2026-11-14 path. The section above still describes the GPU passes; this one says what was added and how
 it was judged.
@@ -331,8 +331,7 @@ Two processes is the flown form: vision_node beside gsc_node. Orin V3 ms, p50 / 
 - **What decides 30 fps** is the factor at which the Orin's CPU really runs: about 2 ms of p90 margin at F 3.05 on 0127. Run
   `v3_gsc_bench` on the board before relying on it.
 
-**It fails loudly instead of running on the CPU** (Neel 2026-11-17: "Can it instead fail if it can't find the cuda? That sounds
-like it's going to silently pass over a core feature"):
+**It fails loudly instead of running on the CPU** (design decision):
 - **Build.**
   - `aigp_core` with `AIGP_CORE_CUDA` ON (the default) and no nvcc is a configure **error** naming the paths it searched. The
     CPU stub comes only from an explicit `-DAIGP_CORE_CUDA=OFF`, with a warning banner.

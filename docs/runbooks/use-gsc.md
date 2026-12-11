@@ -7,7 +7,7 @@ Status (2026-12-06): GSC runs in the ROS graph on the laptop (WSL) in replay and
 yaml key, a `local.yaml` key or a command-line flag. Nothing in the repository reads or sets an environment variable
 (`tools/test_no_environment.py`, whole tree). If a page or an old note tells you to `export` something for GSC, it is out of date.
 
-**Partial updates are on in every GSC mode, and they are the recommended configuration** (Neel, 2026-12-06). GSC's rows are rank-k
+**Partial updates are on in every GSC mode, and they are the recommended configuration** (design decision). GSC's rows are rank-k
 partial rows; the filter fuses them only with partial updates (`--gate-map-partial`), which every GSC mode turns on through
 `--gate-map-preset gpn`: `ml_gsc` (the default), `v3_gsc` and `v1pv2_gsc`. Without them the filter drops every GSC row. They are off
 only where there is no GSC: detector mode `v3`.
@@ -33,7 +33,7 @@ fit in the frame, where the primary detector has nothing to range.
 ## 1. Get the models and build
 
 Follow [Get the models](get-the-models.md): `tools/fetch_models.sh --from <folder>` checks and installs
-`models/learned/gsc_e2l_640x384.qb_int8.onnx` (qb INT8, the GSC default in every form; the FP16 `gsc_e2l_640x384.onnx` is OBSOLETE, Neel 2026-11-17) (and the main net and the self-check clip). `v3` needs none of them.
+`models/learned/gsc_e2l_640x384.qb_int8.onnx` (qb INT8, the GSC default in every form; the FP16 `gsc_e2l_640x384.onnx` is OBSOLETE, 2026-11) (and the main net and the self-check clip). `v3` needs none of them.
 
 Build the workspace and the native modules (the bundle step imports them):
 
@@ -100,7 +100,7 @@ file's `gate_map_view_corr` is what runs. By run file (checked 2026-12-06 in the
 | `runs/planned/manual.yaml` | `ml_gsc` | off |
 | `runs/planned/ml_gsc.yaml` (on `course_0185`) | `ml_gsc` | off (the profile's default) |
 
-`ml` and `v1pv2_gsc` (Neel, 2026-12-06: "yes add the ML-only mode"; "can we add a v1pv2 + GSC mode then, no reason not to"). `ml` is
+`ml` and `v1pv2_gsc` (Design note (2026): "yes add the ML-only mode"; "can we add a v1pv2 + GSC mode then, no reason not to"). `ml` is
 the main net exactly as `ml_gsc` runs it (the same run config, engine and decode) with no GSC node, and `--gate-map-preset gpn` as
 `ml_gsc`, so the fusion treats the main net's rows exactly as under `ml_gsc` (there are simply no partial rows). `v1pv2_gsc` is
 `v3_gsc` without V3's arms: V1pV2 in `vision_node` (on V3's GPU stages with `v3_cuda:=true`, as `v3_gsc`) beside the same `gsc_node`.
@@ -126,8 +126,7 @@ mode.
 
 ### Flying another detector
 
-**Every file in `runs/planned/` flies `ml_gsc`, and so does every one to come** (Alexander, 2026-12-10;
-`tools/ros2/test_run_file.py` fails on one that does not). The nine files named after another detector (`v3`, `v3_gsc`,
+**Every file in `runs/planned/` flies `ml_gsc`, and so does every one to come** (design decision). The nine files named after another detector (`v3`, `v3_gsc`,
 `v3_gsc_course`, `ml`, `v1pv2_gsc`, and the `ml_` and `v1pv2_gsc_` files of the day-one and venue courses) keep their names and fly
 their `ml_gsc` twin's run: **they are not fallbacks any more.** To fly another detector:
 
@@ -137,7 +136,7 @@ their `ml_gsc` twin's run: **they are not fallbacks any more.** To fly another d
   also `gate_map_preset: none`), push, and launch it with `run:=runs/NAME.yaml`. Dry run it first.
 
 **Defaults.** The default detector is **`ml_gsc`, run as one process with GSC on qb INT8** (`ml_gsc_combined:=true`) in every
-launch file with a mode (Neel, 2026-11-12: "whichever one is more suitable for the default, make it the default"; for a few hours on
+launch file with a mode (Design note (2026): "whichever one is more suitable for the default, make it the default"; for a few hours on
 2026-11-23 it was `v3_gsc`, then Neel reversed that: "ML GSC not v3", `docs/history/decisions.md`). `v3_gsc`, `v3`, `ml` and `v1pv2_gsc` stay
 selectable ([Flying another detector](#flying-another-detector)). `aigp_launch_common.py` holds it once (`DEFAULT_MODE`,
 `DEFAULT_COMBINED`):
@@ -297,7 +296,7 @@ The C++ side is `native/gsc/gsc_options.hpp`.
 
 ## The frame deadline
 
-Neel, 2026-11-17: 33.3 ms "for all detector types and combinations", and the frame's estimate applied in the past, at its capture
+Design note (2026): 33.3 ms "for all detector types and combinations", and the frame's estimate applied in the past, at its capture
 time, as the physical qualifier did. One parameter, `frame_deadline_ms` (default `33.3`, `0` off), on the launch command line
 (`frame_deadline_ms:=25`) or in a run yaml's `launch:` section (`frame_deadline_ms: 25`); the bundle's `launch_settings` records the
 value and where it came from, and `mode_probe` (the self-check) times its children with it.

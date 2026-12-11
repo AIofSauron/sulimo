@@ -154,7 +154,7 @@ The CUDA dense stage was not tried for the chroma pass.
 
 Each row comes from a named set: OFF -> chroma -> chroma + guard fix, gates kept (share), then the losses of the chroma arm by stage.
 
-**Primary: `0185_auto~out{A,B,C,D}_t300_labels`.** These are 300 frames stratified over the eval span (30 per tenth), with rings from the 0185 labels (`AIGP-PQ2-photo`). The frames are not consecutive, so the localize filter's 2-of-10 persistence runs on a broken sequence. Containment is against OFF on the same set.
+**Primary: `0185_auto~out{A,B,C,D}_t300_labels`.** These are 300 frames stratified over the eval span (30 per tenth), with rings from the 0185 labels (`Sulimo-photo`). The frames are not consecutive, so the localize filter's 2-of-10 persistence runs on a broken sequence. Containment is against OFF on the same set.
 
 | set | gates kept OFF -> chroma -> + guard | published / frame (OFF -> candidate) | matched share | chroma: lost at mask+segment / corners / verdict / localize | containment chroma / + guard (extras) |
 |---|---|---|---|---|---|
@@ -182,7 +182,7 @@ Each row comes from a named set: OFF -> chroma -> chroma + guard fix, gates kept
 
 ## 4. The blur ladder (absolute exposure), the blur-arm decision
 
-The sets are `AIGP-PQ2-blur/.../variants/0185_auto~k{1,2,4}t2`, each 4534 frames (camera frames 461-4994, the fed set), with `variant.json` checked. Each level is k x the flown motion over a 2 ms exposure; k4t2 is about 6 m/s. Smear on the gates, per the generator, p50/p90: 0.38/1.64, 0.77/3.29 and 1.54/6.58 px. `~k3t2` was not generated (disk full), and `~k4t1` / `~k4t0.5` are partial, so none of those three was read.
+The sets are `external-training-data/.../variants/0185_auto~k{1,2,4}t2`, each 4534 frames (camera frames 461-4994, the fed set), with `variant.json` checked. Each level is k x the flown motion over a 2 ms exposure; k4t2 is about 6 m/s. Smear on the gates, per the generator, p50/p90: 0.38/1.64, 0.77/3.29 and 1.54/6.58 px. `~k3t2` was not generated (disk full), and `~k4t1` / `~k4t0.5` are partial, so none of those three was read.
 
 How the columns were measured:
 
@@ -403,7 +403,7 @@ The Orin option is the CUDA dense stage for the arm's hysteresis. It is not buil
 
 **The V3 candidate (chroma + guard fix) arms on outA and flies the whole course, with 16 crossings at 32.76 fixes/s. The flown V1pV2 never takes off there.**
 
-The four outdoor photometric sets are 0185's own frames, relit: `AIGP-PQ2-photo/tools/learned/data/variants/0185_auto~out{A,B,C,D}`, variant_io form.
+The four outdoor photometric sets are 0185's own frames, relit: `Sulimo-photo/tools/learned/data/variants/0185_auto~out{A,B,C,D}`, variant_io form.
 
 How each row was run:
 
@@ -453,7 +453,7 @@ The indoor baseline is 42.89 fixes/s with 16 crossings.
 
 **The union arm outdoors.** It arms nothing the candidate does not, and adds +0.3 fixes/s on outA, 0.0 on outD, +0.3 on outB and +0.2 on outC. **Ruled not material** (coordinator, 2026-10-10): a few tenths of a fix per second with nothing newly armed does not earn a second profile. The union arm stays implemented and selectable (`DET_V3_UNION_ARMS`), off by default; there is no `v3_outdoor.yaml`.
 
-**What these presets are.** outA-D are SYNTHETIC illumination laid onto 0185's indoor frames (`AIGP-PQ2-photo`'s relighting: low sun, cast shadows across the bars, a warm ground). The geometry, motion and blur are indoor. How a real ring in real shadow reads -- the bottom bar's colour, the ground under it, the camera's auto-exposure -- is UNMEASURED until an outdoor recording exists; every outdoor number here is a statement about the presets.
+**What these presets are.** outA-D are SYNTHETIC illumination laid onto 0185's indoor frames (`Sulimo-photo`'s relighting: low sun, cast shadows across the bars, a warm ground). The geometry, motion and blur are indoor. How a real ring in real shadow reads -- the bottom bar's colour, the ground under it, the camera's auto-exposure -- is UNMEASURED until an outdoor recording exists; every outdoor number here is a statement about the presets.
 
 ### 8b. outD's tilted fits, against the labels
 

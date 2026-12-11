@@ -125,7 +125,6 @@ nav:
       - runbooks/deploy-and-fly.md
       - runbooks/flight-test.md
       - runbooks/flight-test-commands.md
-      - runbooks/collaborator-handoff.md
       - runbooks/trajectories-and-speed-tuning.md
       - runbooks/day-one-preflight.md
       - runbooks/day-one-test-matrix.md
@@ -156,4 +155,3 @@ nav:
       - history/decisions.md
       - history/provenance.md
       - contributing.md
-      - BRANCHES.md

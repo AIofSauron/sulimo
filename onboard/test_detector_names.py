@@ -2,7 +2,7 @@
 """The --gate-detector names are declared ONCE, in flight_client/aigp/registry.py, and every
 reader takes them from there. This fails when any reader holds a list of its own.
 
-CLAUDE.md: "one declared list of legal names that the CLI, the shell loader and the board all
+Invariant: "one declared list of legal names that the CLI, the shell loader and the board all
 read" -- three hand-kept copies is how runs 0120-0135 flew the wrong yaw law. Until 2026-10-13 the
 detector's names were in four places (gate_detector, gate_hold, seqlib.args' choices and its alias
 map) and `./run` named the V3 preset in a `case` of its own.

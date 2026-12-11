@@ -335,7 +335,7 @@ containment bar as it stands and is not proposed for the default.
 
 ## 5c. V1pV2 on the photometric variants (166-frame sample, `0185_auto~out{A,B,C,D}`)
 
-Pixels: the photometric agent's PNGs (`AIGP-PQ2-photo/tools/learned/data/variants/`, file frames
+Pixels: the photometric agent's PNGs (`Sulimo-photo/tools/learned/data/variants/`, file frames
 every 30 from camera frame 30); `orig` is the same 166 frames of the original, exported losslessly
 and run the same way, so the sparse cadence (the localize filter's 2-of-10 window sees one frame in
 30) is common to all five. The gates: the OFF adapter's published `matched` rows on those frames
@@ -473,7 +473,7 @@ cadence (the 2-of-10 window sees one frame in 30) and needs the full eval-span s
 
 ## 5g. V1pV2 on the blur variants (`0185_auto~k{2,3,4}`, `~t2ms`, file frames 1200-1500)
 
-From the blur worktree (`AIGP-PQ2-blur/tools/learned/data/variants/`, 301 contiguous frames each);
+From the blur worktree (`external-training-data/tools/learned/data/variants/`, 301 contiguous frames each);
 `orig` = the same frames of the original. Gates: the OFF full run's published matched rows there, 245.
 
 | variant | blur L_max px median / p90 / max | gates kept | published / frame | matched share | verdict pass, posed v2 on the gates | confirmed corners per paired v2 sighting | common corner shift median / p90 px |

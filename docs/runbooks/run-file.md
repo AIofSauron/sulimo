@@ -1,6 +1,6 @@
 # One run file: `run:=runs/planned/<name>.yaml`
 
-Neel, 2026-11-20: environment variables "did screw us the last competition ... We want to be able to run like a JSON file or something. That'll make it very easy to see exactly what settings every single run uses. And also to plan those runs in advance."
+Design note (2026): environment variables "did screw us the last competition ... We want to be able to run like a JSON file or something. That'll make it very easy to see exactly what settings every single run uses. And also to plan those runs in advance."
 
 ```
 ros2 launch aigp_nodes drone.launch.py run:=runs/planned/ml_gsc_course.yaml              # a DRY RUN: props off, the throttle never leaves idle
@@ -11,7 +11,7 @@ and **nothing else** determines the run (except `fly:=true`, below): the drone, 
 
 ## The file
 
-`runs/planned/ml_gsc_course.yaml` (the default drone run: ml_gsc on `runs/course.yaml`), `ml_gsc_course_tilt00_lap60.yaml` (day one's first autonomous run, Neel 2026-12-05: the same with the camera 0 deg up and the paced 59 s-a-lap table), `ml_gsc.yaml` (on `course_0185`) are examples; each lists every launch argument and node parameter with the value it flies today. Every file there flies ML + GSC, and a test fails on one that does not (Alexander, 2026-12-10; [Flying another detector](use-gsc.md#flying-another-detector)). A run file is a profile (`drone:`, `profile:`, any start_sequence setting, `fc_dump:`, `params:`) plus three sections:
+`runs/planned/ml_gsc_course.yaml` (the default drone run: ml_gsc on `runs/course.yaml`), `ml_gsc_course_tilt00_lap60.yaml` (day one's first autonomous run, 2026-11: the same with the camera 0 deg up and the paced 59 s-a-lap table), `ml_gsc.yaml` (on `course_0185`) are examples; each lists every launch argument and node parameter with the value it flies today. Every file there flies ML + GSC, and a test fails on one that does not (design decision)). A run file is a profile (`drone:`, `profile:`, any start_sequence setting, `fc_dump:`, `params:`) plus three sections:
 
 | section | what | checked against |
 |---|---|---|
@@ -23,7 +23,7 @@ A planned run names its drone: it never takes it from the machine (`~/.drone_nam
 
 ## One course per run
 
-Neel, 2026-12-06: day one's course is PQ1 rebuilt, with small discrepancies, "which is why we're going to be using Slam to find the
+Design note (2026): day one's course is PQ1 rebuilt, with small discrepancies, "which is why we're going to be using Slam to find the
 new course, and then we'll use that as the map". A run file names ONE course, `course: NAME` (`--course`, default `pq1`), and
 everything that says where the gates are derives from it (`onboard/seqlib/course.py`):
 
@@ -49,7 +49,7 @@ Before this a run file naming a new map alone was accepted, and the estimator fl
 
 ## The heading: `course_se3_heading: table | face_gate`
 
-se3 flies the heading in its table (`psi`, `psi_d`, `psi_dd`). Neel, 2026-12-06: keep the day-one heading ("it works in Sim"), and
+se3 flies the heading in its table (`psi`, `psi_d`, `psi_dd`). Design note (2026): keep the day-one heading ("it works in Sim"), and
 "having them be easily flagged is perfect". One key picks which heading flies; nothing is computed at run time:
 
 | `course_se3_heading` | the table that flies | the heading |

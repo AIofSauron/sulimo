@@ -13,9 +13,9 @@ which it started, is kept only as a test reference. The laptop's commands here a
 
 !!! warning "The default is se3 in RATE with ml_gsc; day one's first autonomous run is tilt 0 at about a minute a lap"
     `runs/course.yaml` is se3 on the min-snap table in Betaflight RATE (owner, 2026-11-11). The drone launch's detector is its
-    `detector_mode`, **`ml_gsc`** (the ML main net and GSC concurrently on every frame; Neel 2026-11-23, `DEFAULT_MODE` in
-    `ros2_ws/src/aigp_nodes/launch/aigp_launch_common.py`), and every planned run file's (Alexander, 2026-12-10); the default run file is `runs/planned/ml_gsc_course.yaml` (camera planned 25 deg up, 31.0 s a lap, peak 7.0 m/s). **Day one's first autonomous run is
-    `runs/planned/ml_gsc_course_tilt00_lap60.yaml`** (Neel 2026-12-05) — or on the venue's as-measured map (Frodo walk 0212, rebuilt on the 4 m half-loop), **`runs/planned/ml_gsc_pq1_walked_frodo_0212_tilt00_lap60.yaml`**: the same run with the camera 0 deg up and the course at ~57 s a
+    `detector_mode`, **`ml_gsc`** (the ML main net and GSC concurrently on every frame; 2026-11, `DEFAULT_MODE` in
+    `ros2_ws/src/aigp_nodes/launch/aigp_launch_common.py`), and every planned run file's (design decision); the default run file is `runs/planned/ml_gsc_course.yaml` (camera planned 25 deg up, 31.0 s a lap, peak 7.0 m/s). **Day one's first autonomous run is
+    `runs/planned/ml_gsc_course_tilt00_lap60.yaml`** (design decision) — or on the venue's as-measured map (Frodo walk 0212, rebuilt on the 4 m half-loop), **`runs/planned/ml_gsc_pq1_walked_frodo_0212_tilt00_lap60.yaml`**: the same run with the camera 0 deg up and the course at ~57 s a
     lap (peak 3.8 m/s; day one, step 9, on the walked map of step 8). It flew on Gimli on 2026-12-08, and Legolas flew the same course with the camera 15 deg up ([Where the repository stands](../status.md)), all with the map fusion's view correlation on. After a failed or crashed flight read
     [If a flight fails or crashes, check this first](#if-a-flight-fails-or-crashes-check-this-first) before anything else. The parser's simulator-only guard on se3 is gone (owner, 2026-11-20): se3 is tested at the
     competition. se3 runs only in the ROS 2 graph, and the FC must be in RATE first (day
@@ -91,9 +91,7 @@ Every test in these steps that has never run on hardware, whether it needs the f
    mount**; another tilt is a committed run file named with `--run`): it
    checks, prints `RECORDING READY`, and records every stream, the flight's camera and one folder per flight (with the 10 s before
    each arm) until Ctrl-C ([Piloted plant flight](piloted-plant-flight.md)). Nothing else may run beside it (no ROS 2 graph).
-8. **Walk the rebuilt course and make ITS run file** (Neel 2026-12-06: day one "will be largely the same [as PQ1]... they're going to
-   be rebuilding the course, so there's going to be some small discrepancies, which is why we're going to be using Slam to find the
-   new course, and then we'll use that as the map"). Camera **0 deg up** (walks are always at 0 deg), props off, drone in the start box
+8. **Walk the rebuilt course and make ITS run file** (design decision). Camera **0 deg up** (walks are always at 0 deg), props off, drone in the start box
    nose north, from the laptop ([Walk the course](walk-the-course.md)):
 
    ```
@@ -111,7 +109,7 @@ Every test in these steps that has never run on hardware, whether it needs the f
    while you are there. It ends with the preflight's check 10 on the new file. **From here on fly that file**: step 9's commands with
    its name. A run's map, guidance gates and spline and se3 table all come from its `course:` and anything else is refused, by sha256,
    by the parser, `bundle.py`, the preflight (check 10, `course`) and the drone launch ([Run file](run-file.md#one-course-per-run)).
-9. **The first autonomous flight (Neel 2026-12-05): `runs/planned/ml_gsc_pq1_walked_frodo_0212_tilt00_lap60.yaml`** (the venue's as-measured map from Frodo's walk 0212, rebuilt on the 4 m half-loop across all tilts and paces; `runs/planned/ml_gsc_course_tilt00_lap60.yaml` for PQ1's survey, or step 8's `runs/planned/ml_gsc_pq1_walked_NNNN_tilt00_lap60.yaml` for a new walk), after the manual flights. Pass `drone:=<drone>` when flying a drone other than the run file's default. The
+9. **The first autonomous flight (design decision): `runs/planned/ml_gsc_pq1_walked_frodo_0212_tilt00_lap60.yaml`** (the venue's as-measured map from Frodo's walk 0212, rebuilt on the 4 m half-loop across all tilts and paces; `runs/planned/ml_gsc_course_tilt00_lap60.yaml` for PQ1's survey, or step 8's `runs/planned/ml_gsc_pq1_walked_NNNN_tilt00_lap60.yaml` for a new walk), after the manual flights. Pass `drone:=<drone>` when flying a drone other than the run file's default. The
    camera **mounted 0 deg up** (as for the manual flights), the course at 57.0 s a lap (both laps and the landing in a 121 s table, peak
    3.8 m/s, peak tilt 12 deg; the default run file flies 31.0 s laps at 7.0 m/s for a 25 deg camera). 0185 flew about 93 s a lap at
    1.45 m/s; this is about 1.6 x that. On the board, in the cage, on the pad:
@@ -138,8 +136,7 @@ Every test in these steps that has never run on hardware, whether it needs the f
 
 ## Outside the cage, before any flight
 
-Day one starts with the drone held or set down **outside the cage netting, pointed in at the course** (Neel 2026-11-23: no flight
-time is spent on this prep). Nothing flies, the drone is not on the start pad and its pose against the course map is unknown. Every
+Day one starts with the drone held or set down **outside the cage netting, pointed in at the course** (design decision). Nothing flies, the drone is not on the start pad and its pose against the course map is unknown. Every
 step below runs there; none needs the pad or the course. Props off, battery in, the pilot holding the transmitter (disarmed).
 
 | Step | Where | What it proves |

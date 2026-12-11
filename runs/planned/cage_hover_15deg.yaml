@@ -3,7 +3,7 @@
 #
 #   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/cage_hover_15deg.yaml drone:=legolas              DRY RUN (props off)
 #   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/cage_hover_15deg.yaml drone:=legolas fly:=true    PROPS ON
-# No environment variable is read anywhere (CLAUDE.md).
+# No environment variable is read anywhere (CONTRIBUTING.md).
 
 drone: gimli   # pass drone:=legolas at launch once Legolas is calibrated
 profile: course

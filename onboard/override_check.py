@@ -223,7 +223,7 @@ class Bench:
             fn_expect = [i for i in range(4) if self.a.mask & (1 << i)]
             if follows == fn_expect:
                 print("    NOTE: this matches the mask read in FUNCTION order (roll, pitch, yaw, throttle), not "
-                      "receiver channels. Tell Claude before changing the FC.", flush=True)
+                      "receiver channels. Review the FC receiver/override config before changing the FC.", flush=True)
 
     def s3_handback(self):
         self.begin("S3_HANDBACK", "sticks centred, throttle LOW. Flip override OFF now.")

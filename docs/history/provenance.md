@@ -109,7 +109,7 @@ Four edits, none to anything that runs on the board during a flight:
    added it (one `QUICK_RUN_DIR=` line dropped: nothing read it).
 2. **`sync-drone.sh`: the replay-analysis sweep, the `analyse` and `status` commands, the
    `--no-analyse` / `--all` options, the `AIGP_REPO` override and the Google Drive hand-off
-   removed.** They called `tools/replay/`, `.claude/skills/` and `sync-drive.sh`, none of which is
+   removed.** They called `tools/replay/`, `tools/` and `sync-drive.sh`, none of which is
    here. `pull`, `quick`, `export`, `push`, `both`, `diff`, `take` and `name` are unchanged.
 3. **`sync-drone.sh push`: no longer sends `tools/native/`** (the equivalence and bench checks,
    not carried).
@@ -215,12 +215,12 @@ None has run on a Jetson since the copy.
   `calibration/` tree was left behind by the initial commit and restored whole on `params-yaml`
   on 2026-09-24 (owner: measured calibration is worth keeping), with `autonomy.yaml`'s `bilbo`
   and `frodo` entries.
-- **Docs** (42 under `docs/`, plus `README.md`, `CLAUDE.md`, `TESTFLIGHT_CHECKLIST.md`,
+- **Docs** (42 under `docs/`, plus `README.md`, `CONTRIBUTING.md`, `TESTFLIGHT_CHECKLIST.md`,
   `flight_plans/`, `onboard/README.md`, `onboard/msp/README.md`, `flight_client/README.md`,
   `native/README.md`, `native/detector_v2/SPEED.md`, `calibration/README.md`, the three PDFs,
   `References/`): the old repo remains the record.
 - **`deprecated/`** (55), **`audit/`** (17), **`artifacts/`** (8), **`test_checklist_ref/`**,
-  **`diagnostics/`**, **`.claude/`** (18), `native/detector_v2/build_msvc.bat`, `cal`,
+  **`diagnostics/`**, `native/detector_v2/build_msvc.bat`, `cal`,
   `.runs_counter`.
 
 ## Things in this tree worth knowing before the refactor

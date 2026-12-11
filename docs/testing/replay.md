@@ -221,7 +221,7 @@ disk space, the detector worker's pid, and the code-provenance line (its tree ha
 Under WSL Ubuntu 22.04 (or the board), with the system Python and numpy, the C++ built:
 
 ```
-cd /mnt/c/.../AIGP-PQ2
+cd /mnt/c/.../Sulimo
 # python3 -s everywhere below: the system numpy 1.21.5, the boards' version (no environment variable)
 native/build.sh --cuda 0
 # the recorded runs: `flightlogs:` in the repository's local.yaml (local.example.yaml), or --flightlogs DIR

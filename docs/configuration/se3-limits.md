@@ -19,7 +19,7 @@ These set how fast the reference is. The binding one decides the lap time: on th
 | thrust min (`--c-min-g`) | 0.3 g | *estimate*: rotors well off idle | slower in dives. Not binding (min 0.69 g) |
 | body rate (`--rate`) | 4 rad/s per axis | *estimate* | Not binding (peak 1.8) |
 | speed (`--v-max`) | 12 m/s | *estimate*: a stand-in for the vision's speed limit, unmeasured | Not binding (peak 8.0) |
-| drag (`--drag`) | 0.243 /s (x, y), 0 (z) | *measured*, Neel's fit of Gollum 0123-0185, unvalidated | a wrong value biases thrust and tilt |
+| drag (`--drag`) | 0.243 /s (x, y), 0 (z) | *measured*, SysID fit of Gollum 0123-0185, unvalidated | a wrong value biases thrust and tilt |
 | prop radius (`--radius`) | 0.27 m | *estimate*: 8" props on 0.18 m arms | the clearance check (passes: 0.478 m least) |
 | floor (`--floor`) | 0.4 m | *estimate* | the clearance check |
 | gate run-in (`keyframes.py --pass-m`) | 1.0 m either side of each opening, on its axis | *estimate* | longer = straighter, slower crossings |

@@ -43,7 +43,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 REAL_LABELS = os.path.join(REPO, "tools", "learned", "data", "labels_0185_auto.parquet")
-ERR_M = 0.35            # the estimate's error allowance about a sim gate (0.2-0.5 m in hover, CLAUDE.md)
+ERR_M = 0.35            # the estimate's error allowance about a sim gate (0.2-0.5 m in hover)
 RED_DOM = 35
 INNER_OVER_OUTER = 1.4986 / 2.69875
 Z_NEAR = 0.05

@@ -6,7 +6,7 @@
 One command on the drone's Jetson, before the first flight at the venue. It changes nothing on the machine and never arms.
 
 ```
-python3 tools/preflight_day_one.py --drone gollum --run runs/planned/ml_gsc_course_tilt00_lap60.yaml   # day one's first autonomous run (Neel 2026-12-05)
+python3 tools/preflight_day_one.py --drone gollum --run runs/planned/ml_gsc_course_tilt00_lap60.yaml   # day one's first autonomous run (design decision)
 python3 tools/preflight_day_one.py --drone gollum              # the flight profile, `course` (se3 in RATE, camera planned 25 deg)
 python3 tools/preflight_day_one.py --drone gollum --laptop     # dry mode on a laptop: the drone's hardware checks SKIP; a pass says LAPTOP-READY, never READY
 python3 tools/preflight_day_one.py --drone gollum --profile course_0185   # the ANGLE fallback (what 0185 flew)
@@ -30,12 +30,12 @@ laptop); on a Jetson the same absence is a FAIL.
 | 1 | identity | `~/.drone_name` is `--drone`; `calibration/<drone>/` and `onboard/fc_config/<drone>/` are in the checkout |
 | 2 | models | every file of the newest `tools/models_manifests/` manifest has its sha256; no file in `models/` is a rejected model (optional obsolete files absent: WARN) |
 | 3 | engines | the engines the detector mode loads (v3_gsc: GSC's; ml_gsc: the main net's and GSC's; v3: none, the other row SKIPs) are there, built by this TensorRT (sidecar `trt_version`), deserialize on this GPU; the main net's engine is the stage-D build of the installed ONNX (sidecar `decoder` rtmo_dcc_cpu, `onnx_sha256` the installed `sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx`, its `.engine.dcc` the sidecar's `dcc_cpu_sha256`). A failure prints the exact build command |
-| 4 | cuda / power | recorded: CUDA device, architecture, power mode, GPU clock. 25 W is the flight's power mode (Neel 2026-11-22/23: no MAXN); any other is a WARN that the timings measured now are not the flight's (nothing is changed) |
+| 4 | cuda / power | recorded: CUDA device, architecture, power mode, GPU clock. 25 W is the flight's power mode (design decision); any other is a WARN that the timings measured now are not the flight's (nothing is changed) |
 | 5 | camera | 2 s of the flight's own camera (`native/camera`: its pipeline with the encoder and the BGRx tap, at the run's tap width). Reports the tap's rate (FAIL under 0.8 of the camera's), size, row length in bytes, clock and the pictures' age; the still saved beside the report is the tap picture the detector gets: look at it. Needs `native/build.sh camera` |
 | 5b | programs | `ffmpeg` and `ffprobe` are installed (the look's evaluation, `tools/look_eval.py run`, calls them); missing on the Jetson is a FAIL, on a laptop a WARN |
 | 6 | fc / serial | the FC answers read-only MSP: Betaflight, its version against the saved dump, UID, **disarmed**, ARM / ANGLE / MSP OVERRIDE modes, the dump's override mask 15, no arming blocker. Betaflight's ANGLE blocker (the drone tilted past small_angle, as it is held or propped up outside the cage, 2026-11-23) is a WARN that says so; every other blocker is a FAIL |
 | 7 | probe | `mode_probe` measured now (`probe_force:=true`), never a cached verdict, for the default `ml_gsc` (`--detector-mode v3_gsc` / `v3` / `ml` / `v1pv2_gsc`, or a `--run` file in one of them, whose mode the replay then runs: SKIP, the launch probes ml_gsc only; `--all-modes` times those, row 11) |
-| 8 | replay: launch | the bundled excerpt (`models/probe/day_one_0200`: frodo 0200, 30 s; not 0185) through the real graph, `drone.launch.py bench_replay:=` with the flight profile's own `native_cuda` and `probe_strict:=true`. With `course` (RATE, camera planned 25 deg) the replay runs with **bench stand-ins**, because the excerpt was flown in ANGLE with a level camera: the FC mode flags read as RATE (box 1, ANGLE, named by an unused id), `camera_tilt_planned_deg` and `course_se3_table` set to the recording's camera tilt and its table, and `DET_CAMERA_TILT_DEG` the same. Every value is literal in `tools/replay/preflight_standins.yaml` (nothing derived: Neel 2026-11-23, "NOTHING not deterministic"); the preflight only checks the excerpt's drone and camera tilt (its own `meta.json`: `args.drone`, `camera_pitch.file_deg`) against it and FAILs the replay rows when they disagree. Every `replay:` row's detail lists them and report.json records them (`meta.replay_standins`); they exist only in the preflight's replay (a generated run file in the out dir), never in a profile or a node |
+| 8 | replay: launch | the bundled excerpt (`models/probe/day_one_0200`: frodo 0200, 30 s; not 0185) through the real graph, `drone.launch.py bench_replay:=` with the flight profile's own `native_cuda` and `probe_strict:=true`. With `course` (RATE, camera planned 25 deg) the replay runs with **bench stand-ins**, because the excerpt was flown in ANGLE with a level camera: the FC mode flags read as RATE (box 1, ANGLE, named by an unused id), `camera_tilt_planned_deg` and `course_se3_table` set to the recording's camera tilt and its table, and `DET_CAMERA_TILT_DEG` the same. Every value is literal in `tools/replay/preflight_standins.yaml` (nothing derived: 2026-11, "NOTHING not deterministic"); the preflight only checks the excerpt's drone and camera tilt (its own `meta.json`: `args.drone`, `camera_pitch.file_deg`) against it and FAILs the replay rows when they disagree. Every `replay:` row's detail lists them and report.json records them (`meta.replay_standins`); they exist only in the preflight's replay (a generated run file in the out dir), never in a profile or a node |
 | 9 | replay: results | all nodes alive; `launch_settings` values; capture -> fused p99 < 120 ms; no unexpected ERROR; the sequencer READY, then HOVER / COURSE |
 | 10 | tilt table | the flight's `camera_tilt_planned_deg` has its heading table, the table is the one planned for that tilt (the startup's own pairing, `onboard/seqlib/tilt_tables.py`), and it matches the manifest's sha256: a per-tilt table's, or a paced variant's (`make_tilt_tables.py --paced`, the manifest's `paced`). With `course_se3_heading: face_gate` the row judges the table's face-gate twin instead (the same path facing the gate flown through, [Run file](run-file.md#the-heading-course_se3_heading-table-face_gate)) and says which heading flies; `table` (the day-one file's) is the table's own planned heading. The flight is `--run`'s run file over its profile (the run file's keys win), else `--profile` (SKIP when it names no tilt). The tilt itself is measured on the pad: the takeoff is refused when it differs from the planned tilt by more than `pad_tilt_tol_deg` (4 in `runs/course.yaml`; [Calibrate a drone](calibrate-a-drone.md), section 9) |
 | 11 | mode timing (`--all-modes` only) | advisory, never a FAIL: each detector mode timed with `mode_probe` at 30 fps, one comparison table (below). PASS: the mode keeps up; WARN: it may not, or it could not be timed |
@@ -49,7 +49,7 @@ table differs from the stand-in's), `--profile` (default `course`; `course_0185`
 
 **Row 9's `replay: sequencer` needs the drone's hover throttle** (`drones.<drone>.hover_throttle` in `onboard/autonomy.yaml`, or
 `hover_throttle:` in the run file). The replay's sequencer will not engage on the defaults' guess, so without one it is never READY
-and nothing is fused. That was Gimli at `640295b` (2026-12-08); `main` gives it Gollum's 0.215 since (Jack, 2026-12-08).
+and nothing is fused. That was Gimli at `640295b` (2026-12-08); `main` gives it Gollum's 0.215 since (calibration note).
 **When the row says `never READY`, its list is the first pass's**, 2 s after the start, not the last. The sequencer writes a
 `verdict` event only when the verdict flips, and a `check` event only when that check's result changes
 (`native/sequencer/preflight.cpp`, `report_verdict`), so a run that is never READY has one verdict line. Its list and the FAIL lines
@@ -116,15 +116,14 @@ python3 tools/time_detector.py --gsc-engine models/learned/NEW.int8.engine --gsc
 python3 tools/time_detector.py --modes v3_gsc --clips 0185_stack,0200_dense
 ```
 
-- **Where and how**: on the drone's Jetson, **props off, outside the cage** (no flight time, Neel 2026-11-23), at the flight's power
+- **Where and how**: on the drone's Jetson, **props off, outside the cage** (no flight time, 2026-11), at the flight's power
   mode 25 W, nothing else running (no launch, no build: the tool lists any it sees). It only **reads** the power mode (`nvpmodel -q`)
   and the GPU clock: on a Jetson at any other mode it REFUSES (exit 3) before timing anything; it never changes the mode. On a laptop
   it says "not a Jetson", times anyway and labels every line LAPTOP: those are never the Orin's numbers.
 - **The clips** (`tools/replay/timing_clips.yaml`, installed by `tools/fetch_models.sh` from manifest `models-2026-12-06`, unchanged in `models-2026-12-08`, sent by
   `sync-drone.sh push` with `models/`): `0122_probe` (the self-check's 5 s clip), `0185_stack` (the 9t/9b stack close up, then 0185's
   fastest turn), `0185_dense` and `0200_dense` (12 s each, up to 5 gates in view, gate passes and turns), all at the camera's own
-  1920x1080. **TIMING ONLY**: cut from 0185 and 0200 with Neel's word (2026-12-06, "0185 and 200 footage can go onto the drone,
-  absolutely"); nothing is fitted, tuned or scored on them (`probe_clip.py --timing-only` writes that into each pose file).
+  1920x1080. **TIMING ONLY**: cut from 0185 and 0200 (archived test clips); nothing is fitted, tuned or scored on them (`probe_clip.py --timing-only` writes that into each pose file).
 - **The run file** (`--run`, default `runs/planned/ml_gsc_course_tilt00_lap60.yaml`) gives every timing setting (launch arguments, node
   parameters, the models). Every mode is timed by default (`ml_gsc`, `v3_gsc`, `v3`, and since 2026-12-06 `ml` and `v1pv2_gsc`). A mode the file does not fly (v3 on an ml_gsc file) is timed on a copy with only that mode's keys changed,
   written beside the results.

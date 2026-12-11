@@ -13,7 +13,7 @@ passed into [the status page](../status.md).
 ## Inside the flight cage, or not
 
 **Outside** means props off, the drone held or set down outside the netting and pointed in at the course, battery in, the pilot
-holding the transmitter, disarmed (Neel, 2026-11-23: no flight time is spent on prep). **Laptop** means no drone at all.
+holding the transmitter, disarmed (Design note (2026): no flight time is spent on prep). **Laptop** means no drone at all.
 
 **Needs the flight cage (4 rows):**
 

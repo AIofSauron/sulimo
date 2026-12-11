@@ -13,7 +13,7 @@ THE POSE. venue_measure.RunPoses: est.csv interpolated to each frame's capture t
 (camera_frame stamp + meta args.cam_dt_ms; position linear, roll/pitch/yaw linear with yaw
 unwrapped); a frame before the estimate's first record takes that record (the drone on the pad
 before the estimator started: 0185's first 112 frames). The board's estimate, not the truth -- the real frame and the sim frame differ by the
-estimate's error (0.2-0.5 m in hover, CLAUDE.md), which the parity tables carry.
+estimate's error (0.2-0.5 m in hover), which the parity tables carry.
 
 THE CAMERA'S TILT. The world's mount is the calibration file's (Gollum -2.2 deg); the run flew
 the tilt its pad measured (meta camera_pitch.tilt_deg: 0185 +1.27). The difference d is put into

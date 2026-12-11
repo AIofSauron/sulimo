@@ -37,7 +37,7 @@ This checklist tracks everything required to transform the competition repositor
 - [x] Remove private/internal URLs and repo slugs:
   - Team Google Drive folder & `aigp-drive:` rclone remote (`README.md`, `docs/runbooks/{get-the-models,flight-test}.md`, `ml_detector_models/README.txt`, `tools/fetch_models.sh`, `.gitignore`).
   - Private repo references: `bantno/AIGP-PQ2` (`ml_detector_models/README.txt`) and `JCorbin406/AIGP-Physical-Qualifier` (`native/detector_v2/gate_v2_core.hpp:1273`).
-  - Private Claude artifact link (`docs/SYSID_Estimates.md` removed).
+  - Private external artifact link (`docs/SYSID_Estimates.md` removed).
 - [x] Review personal laptop notes and internal filenames (`docs/SYSID_ESTIMATES_FOR_JACK.md` and `docs/SYSID_Estimates.md` removed, `docs/drones/{gandalf,legolas}.md` Ethernet adapter notes generalized, `PROJECT_CONTEXT.md` removed).
 
 ### 5. Legal & Licensing

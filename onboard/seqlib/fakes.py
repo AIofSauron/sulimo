@@ -216,7 +216,7 @@ class FakeLink:
                 # is what the pad ZUPT (Estimator.on_pad) is for. 5 counts = 0.10 m/s2, 8 =
                 # 0.5 deg/s; the in-band flight figures of METHOD 4.2 are 3x smaller
                 vib_a, vib_w = (5.0, 8.0) if self.armed else (1.5, 0.8)       # counts (512/g, 16.4/deg/s)
-                rect = 0.12 if self.armed else 0.0            # m/s2, the vibration rectification in z (CLAUDE.md)
+                rect = 0.12 if self.armed else 0.0            # m/s2, the vibration rectification in z (vibration bias model)
                 az = ACC_1G * (1.0 + (self.a_up - rect) / G) + n(vib_a)   # specific force up = g + a_up
                 acc = (int(n(vib_a)), int(n(vib_a)), int(az))
                 gyr = (int(n(vib_w)), int(n(vib_w)), int(n(vib_w)))

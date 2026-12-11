@@ -1,6 +1,6 @@
 # Gimli
 
-First contact 2026-12-07, over the USB cable. Gimli was brought up and calibrated that day in `AIGP-PQ2`. Its
+First contact 2026-12-07, over the USB cable. Gimli was brought up and calibrated that day in `Sulimo`. Its
 calibration, FC dump and `drones.gimli` entry were copied here the same evening (commit `0be9b0e`), so
 `./sync-drone.sh gimli push` works from this repository. It made the ROS 2 graph's first flights on 2026-12-08: two RATE cage
 hovers (0043, 0046), then five se3 flights on the venue course (0047-0051; tag `flown-2026-12-08-gimli-course-x5`). The

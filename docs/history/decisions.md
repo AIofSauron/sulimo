@@ -44,14 +44,12 @@ configurations going forward and current configurations for trajectories"; "when
   bytes: the GSC calibration to `native/gsc/calib/gsc_e2l_calib.json`, the main net's detector config to `runs/detector/ml_main_net.yaml`, PQ1's
   se3 tables to `courses/pq1/` (43 pruned: the slow paces and the 3 m loop; 45 stay). The simulator's scenarios and scorers are under `sim/`;
   its launch files, `tools/ros2/plant/` and `tools/sysid/` stay where they were (decision 10).
-- **4B (`6ef071a`), option K** (Jack, 2026-12-08: "keep start_sequence.py strictly as the test reference for test_seq_native.py (and the three
-  tests that import it) until standalone C++ tests (Option G) replace them after the final"). The launcher `./run` is deleted; the program stays
+- **4B (`6ef071a`), option K** (calibration note) until standalone C++ tests (Option G) replace them after the final"). The launcher `./run` is deleted; the program stays
   and nothing starts it. Deleting it (`C3.3`, `C3.4`) waits for a C++ test of `sequencer_core.cpp`. The configurations the C++ modules are handed
   moved out of the program into `onboard/seqlib/core_cfg.py`, so `tools/ros2/bundle.py` and the kept tools no longer import it.
 - **`./walk-course` no longer records a walk** (decision 3). A walk is recorded with `python3 ~/target/sysid_logger.py --name walk` and its
-  sightings are made on the laptop; `manual_flight.py` cannot, it logs only from an arm to a disarm (Jack, 2026-12-09: "good catch, keep it as
-  written").
-- **Left as they are** (Jack, 2026-12-09): `start_sequence.py` is still pushed to boards until G and D; the ten comment lines in the run yamls
+  sightings are made on the laptop; `manual_flight.py` cannot, it logs only from an arm to a disarm (calibration note).
+- **Left as they are** (calibration note): `start_sequence.py` is still pushed to boards until G and D; the ten comment lines in the run yamls
   that name `./run` ("leave them alone so bundle hashes don't churn"); `cal` not executable in git.
 - **The evidence.** No setting, gain, threshold or model hash in any run file's bundle differs: 4B's bundle set is byte for byte `main`'s without
   it (215 of 215 files at `37a7bee`), 4A's differs only in the paths and hashes of the files it moved. Both stages were checked on a laptop and
@@ -60,22 +58,20 @@ configurations going forward and current configurations for trajectories"; "when
   tables against their recorded sha256 itself and runs `tools/fetch_models.sh --verify-only`, which decision 15 did not list: the test
   it named for the manifests (`tools/test_model_manifest.py`) notices no edited hash, and no test noticed one edited in the venue
   course's `course.json`.
-- **Held until after the final** (Jack, 2026-12-09: "we want zero unnecessary churn on the core code while we focus on sub-10 s flight prep"):
+- **Held until after the final** (calibration note):
   Stage 4C (the filter, fusion, tracker and controller twins) with `C3.3` and `C3.4`, the other half of `DX3`, the rest of `DX8`
   ("log_level:=warn is enough for now"), 4A's open review findings, a combined debrief. All further cleanup is paused until then
-  (Jack, 2026-12-09).
+  (calibration note).
 
 ## 2026-12-08
 
-**The drone launch's console is quiet by default: `log_level:=warn`** (Alexander, 2026-12-08: on Gimli's cage hover the nodes' INFO lines hid when to
-arm). A new launch argument, `log_level` (`debug | info | warn | error | fatal`, default `warn`), is handed to every aigp node as ROS's own `--ros-args
+**The drone launch's console is quiet by default: `log_level:=warn`** (design decision). A new launch argument, `log_level` (`debug | info | warn | error | fatal`, default `warn`), is handed to every aigp node as ROS's own `--ros-args
 --log-level`, so the console keeps the banner, the phases (`phase WAIT_ARM ready: the pilot arms on the transmitter` is the cue to arm), the verdicts and
 every FAIL / WARN. The settings table is printed only at `info` / `debug`; resolved_run.json always has it. `log_level:=info` (typed, or in a run file's
 `launch:`) is the console as before. events.txt and flight.aigplog are the same at every level; `~/.ros/log` and `/rosout` lose the INFO lines at `warn`.
 Lives in `aigp_launch_common.py` (`log_level_args`), `seqlib/run_file.py` `LAUNCH_DEFAULTS`, `seqlib/launch_keys.py`.
 
-**The audit's Tier 3: the estimator's inputs, the camera, GSC's threads and the launch** (Jack, 2026-12-08; items 3.1-3.10, 4.8, M3-M6, P9 and P10 of
-`COMPETITION_FLIGHT_AUDIT.md`; debrief `archive/batch3/BATCH3_DEBRIEF.md`). The control law's gains, the weights, the courses and the tables did not change.
+**The audit's Tier 3: the estimator's inputs, the camera, GSC's threads and the launch** (calibration note). The control law's gains, the weights, the courses and the tables did not change.
 - **V1pV2's and V3's upright test uses the ESKF's attitude at the picture's capture time**, not the newest one, and the detector sends no attitude with its
   sightings unless it is the FC's. The fusion levels with its own attitude at the capture time. Only runs with `att_source: eskf` change (`course`);
   `course_0185` uses the FC's. That includes `ml_gsc`, the day-one default: each of its frames used to give the fusion the newest attitude.
@@ -107,8 +103,7 @@ Lives in `aigp_launch_common.py` (`log_level_args`), `seqlib/run_file.py` `LAUNC
 - **Evidence, on a laptop only**: `unit_tests.yaml`, 42 items, 0 failed; the suites run by name fail on the same tests as before and no others; GSC's rows on 1,950 frames of flight 0185 are the same bit for bit with its time limit off. Gazebo, `course_gazebo_tilt00_lap60`, three flights before and three after: 23 of 23 gates and no strike in all six, tracking 0.122-0.128 m rms before and 0.121-0.134 after, least margin 0.16-0.23 and 0.21-0.25 m. An independent review of the whole diff (`archive/batch3/BATCH3_REVIEW.md`) found no defect in the code.
 - **Not yet on hardware.** Checks S10-S13 of the [day-one test matrix](../runbooks/day-one-test-matrix.md#the-rate-safeguards-of-2026-12-07-on-the-jetson-and-the-fc).
 
-**`drone.launch.py` records `camera.mkv` by default, as `main` has it** (Alexander, 2026-12-08, at the merge of `main` into
-`alex_dev`). `alex_dev` had added its own `record_video` argument that afternoon, default off. Batch 2's (below) defaults it on, starts
+**`drone.launch.py` records `camera.mkv` by default, as `main` has it** (design decision). `alex_dev` had added its own `record_video` argument that afternoon, default off. Batch 2's (below) defaults it on, starts
 the file at the log's `preroll_s` and closes it on a joined thread, so the merge took `main`'s whole. `record_video:=false` leaves the
 video out. A logging run on Gimli with the earlier code (`diagnostics/2026-12-08_gimli_video_logging`) found the video's pre-roll
 was 1 s against the log's 9.6 s, which Batch 2's change addresses. That change has not been run on a Jetson.
@@ -128,7 +123,7 @@ the morning's "document them, no change" for finding 1 of [Timing](../architectu
 - **Unchanged.** If the curves never come, ENTER_TAKEOFF refuses and the sequencer lands from TAKEOFF. ANGLE still flies the default
   curves. With the bag on, BEGIN_FLIGHT can still be lost (finding 2, not fixed).
 
-**Model weights policy: default to Neel's newest pushed weights (`g04`, `models-2026-12-08`)** (Jack, 2026-12-08).
+**Model weights policy: default to Neel's newest pushed weights (`g04`, `models-2026-12-08`)** (calibration note).
 - Supersedes Alexander's `cdcd38f` note that kept Gimli on `models-2026-12-06` (`c1117ab4e256...`). Whenever weights disagree across
   branches or drones, default to whatever newest weights Neel has pushed (`tools/fetch_models.sh` from in-repo `ml_detector_models/`).
 - Active GSC ONNX: `gsc_e2l_640x384.qb_int8.onnx` (`g04`, sha256 `0768637d87a1...`) with `gsc_e2g_bg_max: 0.50`. Any Jetson holding an
@@ -136,7 +131,7 @@ the morning's "document them, no change" for finding 1 of [Timing](../architectu
   pushing; since `c3ae0db`, `gsc_node` and `mode_probe` print a launch WARNING whenever an engine sidecar's `onnx_sha256` disagrees with the
   ONNX on disk.
 
-**Measured venue course (`courses/pq1_walked_frodo_0212`) rebuilt on the 4 m half-loop across all tilts and paces** (Jack, 2026-12-08).
+**Measured venue course (`courses/pq1_walked_frodo_0212`) rebuilt on the 4 m half-loop across all tilts and paces** (calibration note).
 - `courses/pq1_walked_frodo_0212` (pulled from Frodo's walk `0212` in `c96bc1b`: 11/11 gates, 0.08 m RMS vs walk `0202`, Gate 7–8 8.08 m
   vs 8.06 m tape) originally shipped with `--half-loop-m 3.0` and only unpaced `0..45°` plus `tilt00_lap60` + twin.
 - Updated `courses/pq1_walked_frodo_0212/course.json` to `--half-loop-m 4.0` (matching Jack's 2026-12-07 4 m decision in `courses/pq1`)
@@ -148,8 +143,7 @@ the morning's "document them, no change" for finding 1 of [Timing](../architectu
 - Added `runs/planned/ml_gsc_pq1_walked_frodo_0212_tilt00_lap60.yaml` (day-one 0° `lap60` run file on `pq1_walked_frodo_0212`, `drone: gimli`,
   overrideable for any other airframe via `drone:=NAME`).
 
-**Bringing up new drones and new Jetsons** (Jack, 2026-12-08; items 2.1-2.12, S1, S2, S4 and D1-D5 of `COMPETITION_FLIGHT_AUDIT.md`;
-debrief `archive/batch2/BATCH2_DEBRIEF.md`). Nothing in the control law, the estimator, the fusion or the detectors changed.
+**Bringing up new drones and new Jetsons** (calibration note). Nothing in the control law, the estimator, the fusion or the detectors changed.
 - **RATE only is the standard FC set-up: no ANGLE range** (Jack). The transmitter has two switches, ARM (AUX1) and MSP OVERRIDE (AUX5), so
   the audit's separate ANGLE switch is not available. `course_0185` needs `aux 5 1 4 900 2100` added in the CLI and a new dump, and `course`
   needs it removed again. Every FC setting and what checks it: [Calibrate a drone](../runbooks/calibrate-a-drone.md), step 2. Four have no
@@ -180,7 +174,7 @@ debrief `archive/batch2/BATCH2_DEBRIEF.md`). Nothing in the control law, the est
   first frame, and it was complete after a Ctrl-C. The laptop has no H.264 or Matroska plugin, so a stand-in wrote the file.
 - **Not yet on hardware.** No Jetson has run the set-up scripts or written a `camera.mkv` with this code.
 
-**GSC's E2g ring-bg bar is 0.50, up from 0.25** (`gsc_node` parameter `gsc_e2g_bg_max`). Neel, 2026-12-08: a GSC threshold may go
+**GSC's E2g ring-bg bar is 0.50, up from 0.25** (`gsc_node` parameter `gsc_e2g_bg_max`). Design note (2026): a GSC threshold may go
 to main with the new value as the default once it is optimised and verified. The bar was:
 
 - 0 new wrong used rows on 0020-0024, for both the flown GSC and g04;
@@ -225,7 +219,7 @@ of them) is background in the net's segmentation.
   - `gsc_node`'s `gsc_e2g_bg_max`, with `run_file.NODE_PARAMS` defaulting to 0.50. The bundle's `node_params.gsc` records it.
   - The offline benches (`mode_probe`, `ml_gsc_bench`) keep 0.25. They are timing only.
 
-**GSC's weights are g04, the venue head edit** (Neel, 2026-12-08: upload once objectively better; the bar was the engine-build
+**GSC's weights are g04, the venue head edit** (Design note (2026): upload once objectively better; the bar was the engine-build
 control, 0 new wrong used rows on 0020-0024, and the one 0019 used wrong row shown harmless).
 
 - **What changed.** In `gsc_e2l_640x384.qb_int8.onnx`, 24 values of the float head `net.head.weight` changed: the face and side rows
@@ -252,8 +246,7 @@ control, 0 new wrong used rows on 0020-0024, and the one 0019 used wrong row sho
 
 ## 2026-12-07
 
-**The fixes the flight audit called blocking, before se3 flies a real drone in RATE** (Jack, 2026-12-07; items T1, 1.1-1.9 and P1-P8
-of `COMPETITION_FLIGHT_AUDIT.md`; tag `batch-1`, debrief `archive/batch1/BATCH1_DEBRIEF.md`). In RATE a centred stick holds the bank it has, so what was a safe fallback in ANGLE is not one here.
+**The fixes the flight audit called blocking, before se3 flies a real drone in RATE** (calibration note). In RATE a centred stick holds the bank it has, so what was a safe fallback in ANGLE is not one here.
 - **Nothing in the software drops MSP override or disarms; it levels and holds, and the pilot owns AUX5** (Jack). In RATE a stalled
   control loop, an estimate older than `rate_stall_s` (0.2 s, its own setting; `stall_s` stays 0.5 s) and stale telemetry all give the
   same command: level on the FC's own attitude at the hover throttle, or zero rates when the attitude is stale too
@@ -293,9 +286,9 @@ of `COMPETITION_FLIGHT_AUDIT.md`; tag `batch-1`, debrief `archive/batch1/BATCH1_
   Jetson's jitter need a props-off bench check before the first flight.
 
 **The 9t/9b half loop's via knot moves from 3 m past 9t to 4 m, and every table is made again on it**
-(Jack, 2026-12-07: "Let's make the decision to go to 4m. We should recreate all our tilt/timing tables we've made so far.").
+(calibration note).
 PQ1's drawn track boundary is at N -21.3 and the planner kept 1 m inside it (N -20.3), so the knot sat at 3 m (`--half-loop-m 3.0`, N -19.98; the entry of
-2026-11-22, below). The final's wall is **20 ft (6.10 m)** behind the gate (Jack, 2026-12-07, from the venue), which 4 m clears
+2026-11-22, below). The final's wall is **20 ft (6.10 m)** behind the gate (calibration note), which 4 m clears
 by 1.83 m after a 0.27 m prop radius.
 - **It is worth 2.2 s a lap at lap60 and 1.7 s at lap45**, and the gain is NOT in the loop, which gets slower (4.63 -> 4.70 s).
   A tight loop makes min-snap crawl at 1.25 m/s, the slowest point on the course, and `scale_to_limits` sets ONE global time
@@ -318,7 +311,7 @@ by 1.83 m after a 0.27 m prop radius.
   172 s (`docs/architecture/ros2.md`).
 - **It does not cost sightings where we fly.** At tilt 0 the prediction is unchanged: worst gap 0.13 s, 0 over 0.25 s, a gate
   findable on 100 % of frames, at 3.0, 4.0 and 4.5 m alike. Tilt 10 costs 0.33 s (1.60 -> 1.93 s); tilt 20 IMPROVES, its gaps
-  over 0.25 s falling from 4 to 2. Initial flights are at or near 0 deg (Jack, 2026-12-07), so the cost is not paid.
+  over 0.25 s falling from 4 to 2. Initial flights are at or near 0 deg (calibration note), so the cost is not paid.
 - **The unpaced tables do not gain.** The 25 deg competition table goes from 30.6 to 31.0 s a lap (peak 7.4 -> 7.0 m/s), and the
   unpaced tilt-0 table's worst gap from 0.47 to 0.63 s (3 -> 4 over 0.25 s).
 - **The geofence did not move.** `course_fence_box` is built from the course's spline, not the table: its south edge is N -21.98
@@ -345,8 +338,7 @@ by 1.83 m after a 0.27 m prop radius.
   `course.check_table`'s map and knots hashes: `--half-loop-m` is a keyframes option and leaves both unchanged.
 
 **The second heading policy stays `face_gate`; it is not replaced by a look-at-the-next-gate-when-close variant**
-(Jack, 2026-12-07, asked for "a simpler policy that simply has the drone look at the next gate in the sequence (if we get too
-close to a gate then swap to looking at the next gate in the sequence)", then "Keep face_gate" once the difference was laid
+(calibration note)", then "Keep face_gate" once the difference was laid
 out). `yaw_se3.py --objective face` already points at the bearing to the next crossing's opening centre. It differs only
 inside `CROSS_BLIND_M` (1.5 m): instead of swapping to the gate AFTER, it aligns with the gate's own through axis, "so the
 nose does not swing round the post it passes". Swapping early would swing the crossing gate's posts across the frame edge at
@@ -355,7 +347,7 @@ centre at -53 deg in a +-45 deg field read 14 deg off, pulling the estimate 0.5 
 whole tilt x pace grid, so a run names a pace with `course_se3_table` and a policy with `course_se3_heading` independently.
 
 **The simulator's extra per-frame edge-spread term is one setting for every drone, named `match_flight_sharpness`, and a run
-refuses to start rather than run without it** (Neel, 2026-12-07: "don't make it tied to the drone name. That's ridiculous.
+refuses to start rather than run without it** (Design note (2026): "don't make it tied to the drone name. That's ridiculous.
 The sim should just have a setting that shouldn't silently turn off or turn on." and "you can't call it blur because that
 confuses it with motion blur. Think about a human reading all of this for the first time."; the name `match_flight_sharpness`
 is his, 2026-12-07). Real flight frames lose sharpness beyond what motion blur explains, cause unknown; this setting makes the sim's
@@ -382,10 +374,10 @@ the camera's motion during the exposure. The term of 2026-12-06 (below) was load
   `ros2_ws/src/aigp_nodes/src/image_source_node.cpp`, `gazebo.launch.py`; [ROS 2](../architecture/ros2.md), "The camera
   stage". The entry of 2026-12-06 below keeps the names it used then.
 - Noted: merge `63883d4` brought back the ~1,200 files `cc76855` pruned (`CHECKPOINT.md`, the `diagnostics/` write-ups,
-  `docs/BRANCHES.md`, `docs/V3_*.md`, `tools/learned` plans and reports); left as is intentionally for the team to decide.
+  `CONTRIBUTING.md`, `docs/V3_*.md`, `tools/learned` plans and reports); left as is intentionally for the team to decide.
   This change only changes the sim camera setting, so the old names inside those files stay.
 
-**The per-drone calibration toolchain comes back, at the revision the physical qualifier used** (Neel, 2026-12-07: four
+**The per-drone calibration toolchain comes back, at the revision the physical qualifier used** (Design note (2026): four
 new airframes, "we should ensure that we still have that procedure organized" and "make sure you're pulling the exact
 calibration tools we used at the physical qualifiers"). Gollum, Frodo and Bilbo are gone; every new drone needs
 `calibration/README.md`'s rows measured from scratch, and nothing in this tree could measure them: the walk-through and
@@ -397,7 +389,7 @@ runs on the new drones is what produced the numbers we trust.
   `camera_tilt_survey.py`, `camera_mount_imu.py` and their two tests, `onboard/accel_calibrate.py`,
   `show-camera.py` (row 11), `frame-timestamps.py` (row 12), `override_check.py` and `all-streams.yaml` (row 13).
   `calibration/cal.yaml` was already here and is byte-identical to that commit.
-- **Byte-identical to 918bc24 except three environment reads, which this repository does not allow** (`CLAUDE.md`):
+- **Byte-identical to 918bc24 except three environment reads, which this repository does not allow** (`CONTRIBUTING.md`):
   `./cal` resolves its Python from `--python` then `local.yaml` (`python_windows:` / `python:`), as `./walk-course`
   does, instead of `PYTHON` and `LOCALAPPDATA`; `calibrate_drone.py` takes the recorded runs' root from
   `--flightlogs` or `local.yaml`'s `flightlogs:` through `tools/localcfg.py` instead of `AIGP_FLIGHTLOGS`, and no
@@ -429,8 +421,7 @@ runs on the new drones is what produced the numbers we trust.
 
 ## 2026-12-06
 
-**In the course map's solve a stack is one frame, by default** (Alexander, 2026-12-06: "gate 9 top and bottom should have the same
-fixed planar position and heading, the only difference is their height in the map"; then "make it the default"). Two landmarks
+**In the course map's solve a stack is one frame, by default** (design decision). Two landmarks
 within 1.2 m in plan and at least 1.3 m apart in height, the pair `merge_landmarks` keeps apart, share one plan position and one
 axis from the second pass (a tie at 1 mm and 0.05 deg); each keeps its height and its way through, since an axis takes its sign from
 the crossings and 9t is flown the other way from 9b. It assumes gates, not a course: every stack in `tools/slam/tracks.py` stands on
@@ -470,9 +461,7 @@ refused and the solve ends at the point it has, which is the minimum.
 
 **Gollum's simulated camera gets an EMPIRICAL in-flight blur on top of the 2 ms pin: the measured extra edge spread of real
 flight frames, drawn per frame, mechanism not pinned. Exposure stays 2 ms; 15 ms stays the named worst case; frodo has no
-term** (Neel 2026-12-06: "So does the sim need more motion blur? You should add that. That's a huge part of what makes the
-simulation useful."; the follow-up: a sim sharper than reality is not acceptable; standing rule: fix the sim to measured
-reality). It supersedes the entry below ("no extra camera term, recorded, not modelled") the same day.
+term** (design decision). It supersedes the entry below ("no extra camera term, recorded, not modelled") the same day.
 - The model (`native/sim_camera/camera_stage.hpp` `FlightBlur`, `SensorModel::extra_var_x/_y`; CPU, CUDA, the binding,
   `image_source_node`, and the Python twin `camera_stage.flight_blur_draw`): per frame u ~ U(0, 1) from splitmix64 of
   (stage_seed, frame); extra variance level(|v|) * var_x(u) along x and level(|v|) * var_y(u) along y (px^2 at the 1920 lens,
@@ -531,7 +520,7 @@ reality). It supersedes the entry below ("no extra camera term, recorded, not mo
 **The simulator's default exposure goes back to 2 ms, the camera's pin, with no extra camera term; the 3.5 ms stand-in (its
 entry is further down this day) is withdrawn; 15 ms stays the named worst case. Real flight frames on Gollum still carry more
 blur than the sim, but not in an exposure's shape and of a cause not pinned, so it is recorded, not modelled** (SUPERSEDED the
-same day by the empirical in-flight blur above: the measurements stand, "not modelled" does not; Neel 2026-12-06:
+same day by the empirical in-flight blur above: the measurements stand, "not modelled" does not; 2026-11:
 "So does the sim need more motion blur? You should add that. That's a huge part of what makes the simulation useful.";
 standing rule: fix the sim to measured reality).
 - Hypotheses, each measured on the pictures (the IMU log is 200 Hz MSP with the accelerometer at a 10 Hz filter, so it cannot
@@ -583,7 +572,7 @@ standing rule: fix the sim to measured reality).
   day-one Gazebo scenarios and launch help, `diagnostics/2026-12-06_sim_vibration_blur/`.
 
 **Two more detector modes: `ml` (the main net alone) and `v1pv2_gsc` (V1pV2 with GSC); the default stays `ml_gsc` and nothing
-switches modes by itself** (Neel 2026-12-06: "yes add the ML-only mode"; then "can we add a v1pv2 + GSC mode then, no reason not to").
+switches modes by itself** (design decision).
 - `ml` is the backup if GSC misbehaves on the Orin. The main net beat V3 on 0185 (`ml_gsc` worst valid gap 3.70 s, 24 wrong rows;
   `v3_gsc` 4.60 s, 70 wrong), and `ml` keeps that net without GSC: the same run config, engine and decode, with `ml_vision_node` alone.
 - Its fusion preset is `gpn`, as `ml_gsc`'s. Most of gpn acts on full rows: the measured main-net sigmas and floors, row covariance,
@@ -616,9 +605,7 @@ switches modes by itself** (Neel 2026-12-06: "yes add the ML-only mode"; then "c
   The preflight's replay now takes the mode from `--run`'s file, and refuses a `--detector-mode` that contradicts it.
 
 **(Withdrawn the same day: see the 2 ms entry at the top of this day.) The simulator's default exposure is 3.5 ms, the stage exposure whose frames carry 0185's blur; the old 5-15 ms margin is a named
-worst case, 15 ms** (Neel 2026-12-06, first: "The Sim should probably use 2 milliseconds. I think it was a deliberate margin. So just to
-make things like a worst case scenario with the most motion blur."; then, once the frames were measured blurrier than the pin: "do
-whatever exposure is most like the real footage". Sim realism defaults need his approval: given here).
+worst case, 15 ms** (design decision).
 - The camera (measured, `diagnostics/2026-12-06_sim_exposure_flown/`): 0185 flew `exposuretimerange='2000000 2000000'` (ns, pinned;
   `onboard/sysid_logger.yaml` of the tree that flew it, no override in its `autonomy.yaml`; the log records no pipeline string), and
   day one flies the same (the resolved day-one bundle's `vision.camera.argus_props`, from `sysid_logger.flight_camera`; nothing under
@@ -644,9 +631,7 @@ whatever exposure is most like the real footage". Sim realism defaults need his 
 - Where it lives: `tools/ros2/camera_stage.py` (`EXPOSURE_MS`, `FLOWN_EXPOSURE_MS`), the scenarios,
   `diagnostics/2026-12-06_sim_exposure_flown/` (README "Sim against real", `sim_vs_real.json`, `sim_vs_0185_360p.png`).
 
-**se3's heading is one run-file key: `course_se3_heading: table` (day one, unchanged) or `face_gate`** (Neel 2026-12-06: "keep the
-heading. That's fine since it works in Sim ... the heading plan is easily switched between the two. One is just like a yaw look-ahead
-type thing, and the other one is default looking at gate. I think just having them be easily flagged is perfect").
+**se3's heading is one run-file key: `course_se3_heading: table` (day one, unchanged) or `face_gate`** (design decision).
 - se3 had no face-the-gate mode: it flies its table's `psi` (`guidance_node`, `se3_tracker`), and `yaw_se3.py` had `view` and `find`
   objectives only (the course law's `--course-yaw handoff`, which 0185 flew, is not wired to se3). The smallest clean option is a
   table: `yaw_se3.py --objective face` (the bearing to the next crossing's opening centre, its through axis inside 1.5 m, no bearing
@@ -670,8 +655,7 @@ type thing, and the other one is default looking at gate. I think just having th
   [One run file](../runbooks/run-file.md#the-heading-course_se3_heading-table-face_gate), [Day-one preflight](../runbooks/day-one-preflight.md) row 10.
 
 **The near-field rule is off on the course (`gate_map_near_field_m` 0, every bearing fused, as 0185 flew): under ml_gsc it has
-nothing to act on, in the simulator or on real logs** (Neel 2026-12-06: change the sim when it differs from reality; change nothing
-without evidence, and with none either way keep the simpler version).
+nothing to act on, in the simulator or on real logs** (design decision).
 - The question was why the rule fired often in Gazebo and almost never on replays. It does not fire in Gazebo either: 1 row held in
   13 rule-on lap60 runs (0 in all 5 BASE runs), 0 / 0 / 1 on 0135 / 0200 / 0185. Near a gate the main net's rows of that gate are
   ranged (always fused) or GSC partial rows (their own path, never tested); the bearing-only rows within 2 m of a gate are bearings
@@ -694,10 +678,7 @@ without evidence, and with none either way keep the simpler version).
   the A/B), [status](../status.md) item 4.
 
 **The map fusion's view correlation ON beside GSC's rows in the ml_gsc course run files, NOT FLOWN, with an as-flown fallback run file;
-the accelerometer lead and the gyro's age back to 0, as flown** (Neel 2026-12-06: "Simulate everything and see what that view correlative version does. Tune it so that way it
-works and make sure that tests well on 0185. Once it's solid, that seems like the best option and what should be default. Be more
-conservative in general because we want this to work day one with tuning afterwards, but we want it to at least fly"; "the noises in
-the simulation are not accurate"; he prefers down-weighting to widened floors).
+the accelerometer lead and the gyro's age back to 0, as flown** (design decision).
 - **view_corr is the single largest untested-in-flight change versus 0185.** Neel prefers it as the more principled model, but it is
   validated only in replays (0135 / 0200 / 0185) and the simulator, and the simulator is not yet faithful. So that an autopsy finds it
   first: `runs/planned/ml_gsc_course_tilt00_lap60_asflown_fusion.yaml` is the day-one file with the fusion exactly as 0185 flew it
@@ -743,12 +724,12 @@ the simulation are not accurate"; he prefers down-weighting to widened floors).
   estimate is overconfident (z rms 1.2-1.7); the flown floors with the count rule are the least accurate (0135 p90 0.375). The near-field
   rule fired on one row of 0135 and none of 0200 and changed nothing on 0185 (it is off since, the entry above).
 - **The accelerometer lead: `ESKF15_ACC_LAG_S` back to 0 in `runs/course.yaml`, as 0185 flew it** (diagnostics/2026-12-06_settings_vs_0185
-  row E14; Neel 2026-12-06: prioritise what flew, don't trust a setting until it is measured; "an open-loop replay can't show a
+  row E14; 2026-11: prioritise what flew, don't trust a setting until it is measured; "an open-loop replay can't show a
   closed-loop runaway, and the sim can't measure the real age"). The 0.013 was measured only in the lockstep simulator
   (`runs/gazebo_se3.yaml` keeps it). The guard stays: a non-zero lead is refused unless the run's FC dump sets acc_lpf_hz 10 (`bundle.py`,
   `start_sequence`'s dump check, `preflight_day_one` check 6; `seqlib/link.py acc_lag_problem`); with 0 it never acts. 0135's replay
   with 0.013 (an FC at acc_lpf_hz 100) lost the estimate (30 m, 263 LOST rows); with 0 it held 0.16 m.
-- **`ESKF15_IMU_LAG_S` back to 0 in `runs/course.yaml` too, as 0185 flew** (Neel 2026-12-06: "Yeah, you can set that to 0"). Its 0.005
+- **`ESKF15_IMU_LAG_S` back to 0 in `runs/course.yaml` too, as 0185 flew** (design decision). Its 0.005
   s is the lockstep simulator's gyro age (5.5 ms against the plant's rates; `runs/gazebo_se3.yaml` keeps it). **OPEN: measure the gyro's
   age on a real log before any non-zero value** (status, "Open, and whose call"); the analytic gyro chain below is a reference only.
 - **OPEN: the accelerometer's age. Measure it on a real log before any non-zero lead** ([status](../status.md), "Open, and whose
@@ -774,10 +755,7 @@ the simulation are not accurate"; he prefers down-weighting to widened floors).
   `run_file.py` no longer forces it off in the GSC modes; the fallback `runs/planned/ml_gsc_course_tilt00_lap60_asflown_fusion.yaml`;
   `runs/course.yaml` (`ESKF15_ACC_LAG_S 0`, `ESKF15_IMU_LAG_S 0`). diagnostics/2026-12-06_fusion_ab.
 
-**One course per run, and day one flies the WALKED map of the rebuilt course** (Neel 2026-12-06: day one "will be largely the same
-[as PQ1]... they're going to be rebuilding the course, so there's going to be some small discrepancies, which is why we're going to
-be using Slam to find the new course, and then we'll use that as the map"; "Please push to main. You're allowed to do that"; walks
-are always at 0 deg, steeper mounts only for fast flights).
+**One course per run, and day one flies the WALKED map of the rebuilt course** (design decision).
 - Safety first: a run file could name a new map alone, and `bundle.py` and preflight check 10 accepted it while the estimator flew
   the new map and guidance (hard-wired to PQ1 in `bundle.py`) and the se3 table flew PQ1's
   (`diagnostics/2026-12-06_newcourse_timing_readiness`, step 7c). Now a run names ONE course (`course:`, default `pq1`;
@@ -803,7 +781,7 @@ are always at 0 deg, steeper mounts only for fast flights).
   3.70 s; 10aa0a04 the same session 4439 / 14, the same 14 wrong rows, 3.70 s.
 
 **Fix 1 is the default on the course: a main-net / v2 fit whose range is refused publishes its bearing without a normal, and a
-bearing is not matched to a gate its PnP length disagrees with by more than 1.5x** (Neel 2026-12-06: "Yes go ahead"). Two literal
+bearing is not matched to a gate its PnP length disagrees with by more than 1.5x** (design decision). Two literal
 values in the profile `runs/course.yaml`, so `runs/planned/ml_gsc_course.yaml`, `ml_gsc_course_tilt00_lap60.yaml` (day one's first
 autonomous run), `v3_gsc_course.yaml` and `manual.yaml` inherit them and every bundle names them: `params: DET_V2_BEARING_NO_NORMAL:
 true` and `gate_map_bearing_range_ratio: 1.5`. The code defaults stay as flown (`flight_client/params.yaml` false, the fusion's ratio
@@ -857,8 +835,7 @@ node's sockets on 127.0.0.1 only and a listener in a second network namespace on
 Lives in `onboard/seqlib/run_file.py` (`LOCAL_LAUNCHES`, `resolve_ros`), `aigp_launch_common.dds_cwd`, `aigp_nodes/bundle_params.hpp`.
 Given up: `ros2 topic` / Foxglove from the laptop over the Wi-Fi ([One run file](../runbooks/run-file.md#the-drones-graph-stays-on-the-drone)).
 
-**Day one's first autonomous run is the course with the camera 0 deg up at about a minute a lap** (Neel: "or something close to
-what we did with 0185"): `runs/planned/ml_gsc_course_tilt00_lap60.yaml`, the default run file (`ml_gsc_course.yaml`, se3 in RATE,
+**Day one's first autonomous run is the course with the camera 0 deg up at about a minute a lap** (faster equivalent model): `runs/planned/ml_gsc_course_tilt00_lap60.yaml`, the default run file (`ml_gsc_course.yaml`, se3 in RATE,
 ml_gsc) with three differences: `camera_tilt_planned_deg` 0, `DET_CAMERA_TILT_DEG` 0, and a paced table. The pace numbers:
 - the committed se3 tables (every tilt): 30.6 s a lap (gate 1 to gate 1), 64.8 s in all, peak 7.4 m/s, mean 4.5 m/s, peak tilt 38 deg;
 - 0185 (the course law in ANGLE, cruise 1.5 m/s; read from its `events.txt` and `est.csv`, nothing fitted): about 93 s a lap
@@ -900,7 +877,7 @@ score table does not:
 - 9b and 9t, one stand in the survey, are 8.4 deg apart in the solve.
 
 Where it lives: `tools/slam/`; the runbook's [Step through a solve](../runbooks/slam-how-to-run.md#step-through-a-solve) and
-[Flight 0185, start to finish](../runbooks/slam-how-to-run.md#flight-0185-start-to-finish); a pointer in `CLAUDE.md` for an agent new
+[Flight 0185, start to finish](../runbooks/slam-how-to-run.md#flight-0185-start-to-finish); a pointer in `CONTRIBUTING.md` for an agent new
 to the repository.
 
 ## 2026-11-28
@@ -965,21 +942,19 @@ baseline is a named failure, not a crash), `regression/baseline/`, [Replay](../t
 against the entire ethos of this repo"). `tools/test_no_environment.py` lost its `ALLOWED` table (`5777ba03`); two fixed rules
 remain: ROS 2's own setup scripts may be sourced, and a third-party child process that can only read a variable is handed it by the
 code from a committed file (`tools/ros2/gz_child.yaml`, `tools/ros2/sim_isolation.yaml`, `f8aa96fb`), printed and recorded. Where it
-lives: `CLAUDE.md` (`7d4db20d`, `164db3ad`), `tools/test_no_environment.py`, [Contributing](../contributing.md).
+lives: `CONTRIBUTING.md` (`7d4db20d`, `164db3ad`), `tools/test_no_environment.py`, [Contributing](../contributing.md).
 
 **The ML main net is the deployed net rewritten exactly with its DCC on the CPU** (Neel: "If it's the same but faster, then do that"; "put
 whatever stage you want on CPU if it's faster"). `sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx` (+ `.onnx.json`, `.onnx.dcc`):
 the weights unchanged, the graph rewritten (L0), the RTMO head's DCC run in the C++ decode for the at most 6 NMS survivors on 3 threads
 (decode `rtmo_dcc_cpu`, chosen by the engine's sidecar). FP32 parity 7.3e-4 px; bar 13 / 15 / 304 against 12 / 14 / 301 (inside the FP16
 rebuild spread 297-304); 0185 read-only 1370 / 209 against 1368 / 207; the main net at 8 SMs 4.18 -> 2.80 ms. `v3_gsc` stays the drone
-default; only `ml_gsc`'s main net changed. **Only the recommended models sit at `models/learned/` top level** (Neel: "It should only be the
-one that we recommend at the top level and everything else should be in an obsolete folder"): the previous top-64 main net and its full graph
+default; only `ml_gsc`'s main net changed. **Only the recommended models sit at `models/learned/` top level** (faster equivalent model): the previous top-64 main net and its full graph
 moved to Drive `OBSOLETE_DO_NOT_USE/2026-11-23_main_net/` and local `models/learned/obsolete/`; `net_topk:=0` / `128` (which needed the full
 graph) are refused. Manifest `models-2026-11-23`; the README's Models table names both models, their dates, hashes and Drive paths.
 Where it lives: [Get the models](../runbooks/get-the-models.md), `ml_setup.hpp engine_path`, [the design note](../architecture/light-mainnet-design.md).
 
-**The preflight's default is the flight profile `course`, and its replay runs with bench stand-ins** (Neel: "Yes of course use the settings
-that the replay used."). The bundled excerpt (`models/probe/day_one_0200`) was flown in ANGLE with a near-level camera, so with the RATE profile
+**The preflight's default is the flight profile `course`, and its replay runs with bench stand-ins** (faster equivalent model). The bundled excerpt (`models/probe/day_one_0200`) was flown in ANGLE with a near-level camera, so with the RATE profile
 `course` (camera planned 25 deg, detectors told 25) the sequencer was never READY ("ACRO, no ANGLE") and the pad would refuse the plan; the old default
 `course_0185` sidestepped that, so the flight path was never exercised. `tools/preflight_day_one.py` now defaults to `--profile course`, and its
 replay applies the stand-ins a 0185 bench replay used: the FC mode flags read RATE (box 1 named by an unused id), `camera_tilt_planned_deg` and
@@ -988,7 +963,7 @@ replay applies the stand-ins a 0185 bench replay used: the FC mode flags read RA
 estimator, fusion or sequencer behaviour changed. Where it lives: [Day-one preflight](../runbooks/day-one-preflight.md),
 [Deploy and fly](../runbooks/deploy-and-fly.md), `standins()` in `tools/preflight_day_one.py`.
 
-**Every detector mode is timed on the board before the first flight** (Neel: "We'll be able to test all of these models before we actually fly them on the first day"). `mode_probe --mode v3_gsc | v3` times V3 (`vision_node`'s FrameDriver) beside GSC as two processes, or alone, with the same checks as `ml_gsc`; `tools/preflight_day_one.py --drone gollum --all-modes` times `v3_gsc`, `ml_gsc` (the installed main net) and `v3` one after the other at 30 fps, the primary and GSC concurrently, never a serial sum, and prints one comparison table (`report.json` `mode_table`). Advisory: a mode that does not keep up is a WARN; nothing switches the mode, which the run file or `detector_mode:=` sets. The launch still probes `ml_gsc` only. Where it lives: [Day-one preflight](../runbooks/day-one-preflight.md#every-mode-timed-all-modes), [Mode probe](../runbooks/mode-probe.md#every-mode-mode-2026-11-23).
+**Every detector mode is timed on the board before the first flight** (faster equivalent model). `mode_probe --mode v3_gsc | v3` times V3 (`vision_node`'s FrameDriver) beside GSC as two processes, or alone, with the same checks as `ml_gsc`; `tools/preflight_day_one.py --drone gollum --all-modes` times `v3_gsc`, `ml_gsc` (the installed main net) and `v3` one after the other at 30 fps, the primary and GSC concurrently, never a serial sum, and prints one comparison table (`report.json` `mode_table`). Advisory: a mode that does not keep up is a WARN; nothing switches the mode, which the run file or `detector_mode:=` sets. The launch still probes `ml_gsc` only. Where it lives: [Day-one preflight](../runbooks/day-one-preflight.md#every-mode-timed-all-modes), [Mode probe](../runbooks/mode-probe.md#every-mode-mode-2026-11-23).
 
 **ML GSC is the default detector again** (Neel, later on 2026-11-23: "why don't we make that the default then at 30 fps?" ... "ML GSC not v3").
 The main net and GSC run concurrently on every frame (GSC's rows are used only on frames where the main net has no range-trusted fix), so the
@@ -1000,7 +975,7 @@ both engines), and the default run file is `runs/planned/ml_gsc_course.yaml`. `v
 `runs/planned/v3_gsc_course.yaml`). The self-check stays advisory and nothing switches modes. Where it lives: [Use GSC](../runbooks/use-gsc.md),
 [Mode probe](../runbooks/mode-probe.md), [Run file](../runbooks/run-file.md).
 
-**V3GSC is the default detector** (Neel: "Make V3GSC the default."). The Orin flies at 25 W (no MAXN, ever: 408 MHz GPU), where
+**V3GSC is the default detector** (faster equivalent model). The Orin flies at 25 W (no MAXN, ever: 408 MHz GPU), where
 `ml_gsc` is predicted to miss the 30 fps floor (32-41 ms central, 53 ms pessimistic) and `v3_gsc` to fit (about 22-30 ms); both are
 predictions, not board runs. So `detector_mode` defaults to `v3_gsc` in every launch file (`DEFAULT_MODE` in `aigp_launch_common.py`,
 `run_file.LAUNCH_DEFAULTS`), the drone's run file is `runs/planned/v3_gsc_course.yaml` (profile `course`, the keys of `v3_gsc.yaml`), and
@@ -1094,7 +1069,7 @@ the sequencer core and its Python twin, `onboard/test_telemetry_stall.py`.
 explicitly stated to not be allowed anywhere in this repository whatsoever"; `2dd8b2a9`). The drone comes from `--drone` (the
 `AIGP_DRONE` parameter) or the board's `~/.drone_name`, else an error naming both; the laptop's Bilbo default and the silent sim pinhole
 are gone (`5378402d`); the FC dump is named or the only one (`64a23259`, `c3aaab43`). Superseded in part by 2026-11-23 (no allow list).
-Where it lives: `flight_client/drone_identity.py`, `CLAUDE.md`.
+Where it lives: `flight_client/drone_identity.py`, `CONTRIBUTING.md`.
 
 **GSC is qb INT8 in every form; FP16 obsolete; the Q2bA main net refused** (Neel: "the cut down ones supersede"; `5f9ea47f`). On
 `v3_gsc` over 0127 / 0135 / 0200: valid ranged fixes 3088 -> 3083, wrong rows unchanged. Where it lives: `gsc_net_files`, the launch
@@ -1427,7 +1402,7 @@ nodes run in wall time against the lockstep clock. A single run says nothing, an
 
 **The ROS 2 graph is the flight stack, and new work is C++ only** (owner). No new Python twins
 of C++ code; the Python stays as the reference where it exists. This supersedes "a change to the
-live path must be made in both". Lives in: `CLAUDE.md`.
+live path must be made in both". Lives in: `CONTRIBUTING.md`.
 
 **`controller-se3` takes everyone's work** (owner): Brian's `sim-rework` and Neel's checkpoint
 merged (`d4f9ec0`), non-runtime data pruned (`f5d672c`); Neel's three side branches left out.
@@ -1435,7 +1410,7 @@ V3 is the detector now, the ML detector when Neel sends the model. No height sen
 drone.
 
 **The full stack in the simulator is `tools/sim_runs/full.sh`**: se3 in RATE on Betaflight
-4.4.3's SITL, Brian's plant, Gazebo with Neel's venue look, the camera stage on CUDA, V3
+4.4.3's SITL, the first-principles plant, Gazebo with Neel's venue look, the camera stage on CUDA, V3
 (`runs/gazebo_se3.yaml`). Every run is scored by eight component checks, each with a pass bar
 and each shown to fail on a deliberate break (`b8ef192`). See [The full stack in the
 simulator](../runbooks/sim-full-stack.md).

@@ -26,7 +26,7 @@
 # checked by the startup, the launch and the preflight's check 10 like the table. Both completed the course in Gazebo
 # (docs/history/decisions.md 2026-12-06) with the half loop at 3 m; on the 4 m one (2026-12-07) `table` has completed it once and `face_gate` has not been simulated. Neel 2026-12-06: "keep the heading ... I think just having them be easily flagged is perfect."
 # The speed guard follows the table (v_cap = course_se3_v_cap_factor x its peak, seqlib/args.py). No environment variable is read
-# anywhere (CLAUDE.md).
+# anywhere (CONTRIBUTING.md).
 
 drone: gollum                    # a planned run never takes its drone from the machine (~/.drone_name)
 profile: course               # the settings this run builds on (runs/course.yaml); keys below this line outrank it

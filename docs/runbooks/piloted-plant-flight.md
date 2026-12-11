@@ -29,7 +29,7 @@ python3 ~/target/manual_flight.py                                            # G
 python3 ~/target/manual_flight.py --run runs/planned/manual_gimli.yaml       # Gimli
 ```
 
-Nothing to set (Neel 2026-11-25: "one command ... for manual flying that records everything that it needs"). It runs its checks,
+Nothing to set (design decision). It runs its checks,
 each printed `PASS` / `WARN` / `FAIL` with what to do, and a `FAIL` stops it before anything is recorded:
 
 - nothing else holds the MSP port or the camera: no ROS 2 graph (`ros2 launch`, any `aigp_nodes` executable), no `start_sequence.py`,

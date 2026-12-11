@@ -12,7 +12,7 @@
 #   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/ml_gsc_pq1_walked_frodo_0212_tilt00_lap60.yaml              a DRY RUN (props off)
 #   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/ml_gsc_pq1_walked_frodo_0212_tilt00_lap60.yaml fly:=true    PROPS ON
 #   python3 tools/preflight_day_one.py --drone gimli --run runs/planned/ml_gsc_pq1_walked_frodo_0212_tilt00_lap60.yaml   (check 10: course + table)
-# No environment variable is read anywhere (CLAUDE.md).
+# No environment variable is read anywhere (CONTRIBUTING.md).
 
 drone: gimli   # pass drone:=NAME at launch to fly this course on another airframe
 profile: course               # the settings this run builds on (runs/course.yaml); keys below this line outrank it

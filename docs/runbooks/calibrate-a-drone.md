@@ -20,7 +20,7 @@ re-measured everything, 2026-09-17).
     `onboard/all-streams.yaml`.
 
     Every file is byte-identical to that commit except **three environment reads this repository does not allow**
-    (`CLAUDE.md`): `./cal` resolves its Python from `--python` and `local.yaml` instead of `PYTHON` / `LOCALAPPDATA`;
+    (`CONTRIBUTING.md`): `./cal` resolves its Python from `--python` and `local.yaml` instead of `PYTHON` / `LOCALAPPDATA`;
     `calibrate_drone.py` takes the flight logs from `--flightlogs` or `local.yaml`'s `flightlogs:` instead of
     `AIGP_FLIGHTLOGS` (it no longer falls back to a guessed path: with neither it says so and stops); and
     `camera_mount_imu.py` requires `--drone` instead of defaulting to `AIGP_DRONE`. Two doc links that pointed at

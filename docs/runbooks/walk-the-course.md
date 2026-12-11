@@ -157,7 +157,7 @@ The map is written in the frame of the first keyframe, the place the drone sat, 
 
 ## From the map to the course (day one)
 
-Neel, 2026-12-06: day one "will be largely the same [as PQ1]... they're going to be rebuilding the course, so there's going to be
+Design note (2026): day one "will be largely the same [as PQ1]... they're going to be rebuilding the course, so there's going to be
 some small discrepancies, which is why we're going to be using Slam to find the new course, and then we'll use that as the map".
 Walk at **0 deg** (steeper mounts are for fast flights only). Then, after `./walk-course gollum map`:
 

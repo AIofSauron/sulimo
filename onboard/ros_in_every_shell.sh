@@ -12,7 +12,7 @@
 # What it writes: one marked block at the end of ~/.bashrc that sources /opt/ros/humble/setup.bash and
 # ~/ros2_ws/install/setup.bash when they exist. Only interactive shells run it (the block checks `$-` itself, whatever
 # the rest of ~/.bashrc does): a terminal, tmux, `ssh board` with no command. Scripts, `ssh board command` and the
-# pushes are unchanged. Sourcing ROS 2's own setup scripts is ROS's install-path plumbing, the one sourcing CLAUDE.md
+# pushes are unchanged. Sourcing ROS 2's own setup scripts is ROS's install-path plumbing (the sole exception in CONTRIBUTING.md
 # allows; it sets no run setting.
 set -euo pipefail
 

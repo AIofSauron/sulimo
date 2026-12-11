@@ -371,7 +371,7 @@ def main(argv=None):
                     help="patch camera_tilt_deg into the intrinsics file")
     args = ap.parse_args(argv)
 
-    drone = (args.drone or "").strip().lower()      # a drone is always named: no default (CLAUDE.md, 2026-11-17)
+    drone = (args.drone or "").strip().lower()      # a drone is always named: no default (CONTRIBUTING.md)
     path = args.calib_json or (calib_path(drone) if drone else None)
     if not path:
         ap.error("name the drone with --drone, or pass --calib-json")

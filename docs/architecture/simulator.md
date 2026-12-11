@@ -28,7 +28,7 @@ Read 2026-10-25 from `main` (4b9b273) and `origin/neel_checkpoint_10_23`. "Keep"
 own test here; "rewrite" is replaced by the model below, its tests and numbers mined; "drop" is
 not carried.
 
-### The plant on `main` (`native/sim/quad_plant.{hpp,cpp}`, Alex's, with the Betaflight simulator's additions)
+### The plant on `main` (`native/sim/quad_plant.{hpp,cpp}`, with Betaflight simulator additions)
 
 | Component | What it is | Grounding | Verdict | Why |
 |---|---|---|---|---|
@@ -42,8 +42,8 @@ not carried.
 | Pad contact | z = 0 clamp, level and still | gtest | **keep** | simple and correct |
 | Gate strike | a sphere r 0.27 m against the four members of each gate | gtest; frame sizes from the map | **keep** | the radius from the measured arm and prop circle |
 | Hand-written ANGLE FC | angle loop, rate PID with Betaflight's scalings | gains from the dump; 0185 stick replay p90 0.60/0.64° against the Betaflight simulator's 0.28/0.27° | **rewrite** | no throttle curve, thrust_linear, TPA, dynamic idle, filters, RC smoothing, anti-gravity, d_max, feedforward; **AIRMODE off where Gollum's dump has it on** (§4) |
-| Mixer | QUADX, scaled when the spread exceeds 1 | Alex's rule, not 4.4.3's | **rewrite** | 4.4.3's mixer with AIRMODE (§4) |
-| `throttle_curve` | integer port of `rc.c`'s throttle LUT | gtest | **keep** | faithful; one copy with Neel's `ctl::bf` |
+| Mixer | QUADX, scaled when the spread exceeds 1 | the legacy mixer rule, not 4.4.3's | **rewrite** | 4.4.3's mixer with AIRMODE (§4) |
+| `throttle_curve` | integer port of `rc.c`'s throttle LUT | gtest | **keep** | faithful; one copy with `ctl::bf` |
 | `thrust_of_output` | a motor output turned back into a stick throttle | gtest | **drop** | the motor output drives the ESC duty directly (§3.3) |
 | `step_motors` | the plant integrated on an FC's motor outputs | gtest; flew the whole stack | **keep** (interface) | the Betaflight simulator's seam (§2) |
 | `bf_sitl.{hpp,cpp}` | UDP state and motors, CRSF radio to the Betaflight simulator | flown; 20 of 20 starts arm | **keep** | the FC block's reference (§4) |
@@ -59,11 +59,11 @@ not carried.
 | Fake vision (`vision:=map`) | sightings from the true pose | **keep** | the regression cases' fake |
 | Toy plant | attitude lag on the stick | **keep** | the 14 regression cases only |
 
-### Neel's (`origin/neel_checkpoint_10_23`)
+### Legacy Realism Branch (`checkpoint_10_23`)
 
 | Component | Verdict | Why |
 |---|---|---|
-| His plant (`quad_plant` +373 lines; the `Realism` struct, every switch default off) | **rewrite** | the body physics is still Alex's; mined for the Betaflight terms, test cases and literature |
+| Legacy realism plant (`quad_plant` +373 lines; the `Realism` struct, every switch default off) | **rewrite** | the body physics is still Alex's; mined for the Betaflight terms, test cases and literature |
 | `Realism.rotor_drag` (linear drag ∝ ω, at the rotor plane) | **rewrite** | becomes §3.4's rotor drag |
 | `Realism.inflow` | **rewrite** | its solidity 0.125 assumes **2 blades** (Gollum's are 3), its gain 0.4 is fitted; §3.2 is momentum theory on the prop's own C_T |
 | `Realism.ground_effect` (Cheeseman-Bennett) | **keep** (port) | literature, §3.4 |
@@ -77,7 +77,7 @@ not carried.
 | His `gollum.yaml` | cross-checks only (§6) | see each value in §6 |
 | The visuals (venue, camera stage, world, corners, parity, sensor model) | **keep**, brought in late (plan Phase 6) | `venue/sensor_fit.json` was fit offline from real/rendered 0185 frames |
 
-Data only on Neel's machine: Frodo 0192, 0199, 0200 (two of the three "quiet-accelerometer" runs
+Archived flight logs (not in repo): Frodo 0192, 0199, 0200 (two of the three "quiet-accelerometer" runs
 his level-drift and force fits rest on), Frodo's dump `2026-09-22_2_mask15_dump`, and the renders.
 
 ### What reproduces (Phase 0, 2026-10-25, WSL Ubuntu 22.04)
@@ -85,7 +85,7 @@ his level-drift and force fits rest on), Frodo's dump `2026-09-22_2_mask15_dump`
 | Result | Reproduced |
 |---|---|
 | `tools/replay/run.py check` and `--native-all` | 15 of 15 SAME each (4b9b273) |
-| Alex's whole course in Gazebo, without the near-field rule | **struck gate 9t's left post at 1.46 m/s** at s 107 m, as expected (his fuse-everything flight struck the same post at 0.88 m/s) |
+| the full course in Gazebo, without the near-field rule | **struck gate 9t's left post at 1.46 m/s** at s 107 m, as expected (his fuse-everything flight struck the same post at 0.88 m/s) |
 | The 0185 stick replay into the Betaflight simulator | p90 0.28° roll, 0.27° pitch (0.29 / 0.27 before); the hand-written FC 0.60 / 0.64°; RMS 1.51 / 0.95° against 1.55 / 0.99° |
 | Neel's venue-look flight | not attempted: Phase 6, with his data |
 
@@ -203,7 +203,7 @@ A two-branch Thevenin pack, 6S:
 - V_bus = 6 · OCV(soc) − R_0 I_bus − v_1,  v̇_1 = (R_1 I_bus − v_1) / τ_1
 - ṡoc = −I_bus / (3600 C_Ah)
 
-OCV(soc) a standard LiPo curve (§6), anchored at 4.123 V/cell at rest (run 0090). Neel's fit, a
+OCV(soc) a standard LiPo curve (§6), anchored at 4.123 V/cell at rest (run 0090). SysID fit, a
 cross-check (§6): R_0 0.061 Ω, R_1 0.035 Ω at τ 8-20 s, 35 takeoffs.
 
 ### 3.6 Contact

@@ -4,7 +4,7 @@ Status (2026-11-10): built and tested on the laptop (WSL, RTX 4090 Laptop GPU). 
 until the competition.
 
 **The mode that is set is the mode that runs.** `detector_mode:=auto` was removed on 2026-11-10 and is refused with an error: the
-mode is never switched, silently or otherwise. Every launch file defaults to `detector_mode:=ml_gsc`, one process (Neel 2026-11-12; for a few hours on 2026-11-23 the default was `v3_gsc`, then Neel reversed that: "ML GSC not v3"), and `v3_gsc` is selectable with `detector_mode:=v3_gsc`. **The default is probed by default:** `drone.launch.py` has `probe:=true`, so the launch runs `mode_probe` for `ml_gsc` before the graph is built; the check is advisory (`probe_strict` aborts instead of warning), and nothing ever switches the mode.
+mode is never switched, silently or otherwise. Every launch file defaults to `detector_mode:=ml_gsc`, one process (design decision), and `v3_gsc` is selectable with `detector_mode:=v3_gsc`. **The default is probed by default:** `drone.launch.py` has `probe:=true`, so the launch runs `mode_probe` for `ml_gsc` before the graph is built; the check is advisory (`probe_strict` aborts instead of warning), and nothing ever switches the mode.
 
 The self-check is advisory. With `detector_mode:=ml_gsc` and `probe:=true` (the default on `drone.launch.py`; off on
 `gazebo.launch.py` and `replay.launch.py` unless given), `mode_probe` times `ml_gsc` on this machine, at this camera rate, before

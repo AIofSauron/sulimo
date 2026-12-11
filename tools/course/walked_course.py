@@ -439,7 +439,7 @@ def run_file(name, table_rel, report, template=TEMPLATE):
         f"#   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/ml_gsc_{name}_tilt00_lap60.yaml              a DRY RUN (props off)",
         f"#   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/ml_gsc_{name}_tilt00_lap60.yaml fly:=true    PROPS ON",
         f"#   python3 tools/preflight_day_one.py --drone {report['drone']} --run runs/planned/ml_gsc_{name}_tilt00_lap60.yaml   (check 10: course + table)",
-        "# No environment variable is read anywhere (CLAUDE.md).",
+        "# No environment variable is read anywhere (CONTRIBUTING.md).",
         ""]
     path = os.path.join(REPO, "runs", "planned", f"ml_gsc_{name}_tilt00_lap60.yaml")
     with open(path, "w", encoding="utf-8", newline="\n") as f:

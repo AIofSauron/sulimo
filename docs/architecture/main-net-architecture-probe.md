@@ -1,7 +1,7 @@
 # A faster main net: the architecture probe (design note, 2026-11-10; nothing trained)
 
 !!! note "The target is 30 fps, not 60 (2026-12-06)"
-    Neel, 2026-11-11: the floor is 30 fps (33.3 ms) for the whole ml_gsc chain on the Orin at 25 W; 60 fps is only a stretch goal.
+    Design note (2026): the floor is 30 fps (33.3 ms) for the whole ml_gsc chain on the Orin at 25 W; 60 fps is only a stretch goal.
     The 60 fps budgets below are the study's, not a requirement.
 
 **Why.** At 60 fps on the Orin NX at 25 W the frame budget is 16.7 ms of GPU (`perception-60fps-25w.md`).

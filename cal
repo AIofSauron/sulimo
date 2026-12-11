@@ -13,7 +13,7 @@
 # procedure docs/runbooks/calibrate-a-drone.md. This file only finds a python with PyYAML:
 # Git Bash's python3 is the Store stub or MSYS's, which has none.
 #
-# No environment variable is read or set here (CLAUDE.md): the Python comes from --python, then
+# No environment variable is read or set here (CONTRIBUTING.md): the Python comes from --python, then
 # local.yaml's `python_windows:` / `python:`, then the names and the aigp env, as ./walk-course
 # resolves it. The home directory is the shell's own tilde, never $HOME.
 

@@ -76,7 +76,7 @@ turn from gate 10 back to gate 1: the prediction models no detector miss there. 
 | `--course-se3-throttle` | `fc` | thrust to stick through Betaflight's own throttle path, read from the dump (`square`: the plain square map) |
 | `--course-se3-ff-lead-s` | 0.05 (RATE) | how far ahead of the errors the feedforward is taken: Betaflight's attitude lag |
 | `--course-se3-ff-lead-yaw-s`, `-thrust-s` | 0.15, 0.10 | the same for the heading and the collective |
-| `--course-se3-drag` | 0.243, 0.243, 0 /s | the rotor drag fed forward (Neel's fit) |
+| `--course-se3-drag` | 0.243, 0.243, 0 /s | the rotor drag fed forward (SysID fit) |
 | `--course-se3-predict-s` | 0.03 | compensates the command's delay: the state carried that far forward, tracked against the reference that far ahead. It is what keeps the gains above stable: without it kR 14 oscillates |
 | `--course-se3-tilt-max-deg` | 50 | caps the commanded tilt |
 
@@ -99,8 +99,8 @@ turn from gate 10 back to gate 1: the prediction models no detector miss there. 
 | `DET_CAMERA_TILT_DEG` (`params:`) | null: the file's, -2.2 deg | the camera mount's tilt; Gazebo's camera follows it (`world_check.py`) |
 | `camera_pitch` | `file` | `pad`: measured on the pad at every start |
 | `gate_tap_width` | 960 | the detector's picture width |
-| `DET_V2_BEARING_NO_NORMAL` (`params:`) | false (code default); **true in `runs/course.yaml`** (Neel 2026-12-06) | a v2 / main-net fit whose range is refused publishes its bearing without a normal (Fix 1, [decision log](../history/decisions.md) 2026-12-06) |
-| `gate_map_bearing_range_ratio` | 0 = off (code default); **1.5 in `runs/course.yaml`** (Neel 2026-12-06) | a bearing is not matched to a gate whose distance along the ray its PnP length disagrees with by more than this factor (Fix 1) |
+| `DET_V2_BEARING_NO_NORMAL` (`params:`) | false (code default); **true in `runs/course.yaml`** (design decision) | a v2 / main-net fit whose range is refused publishes its bearing without a normal (Fix 1, [decision log](../history/decisions.md) 2026-12-06) |
+| `gate_map_bearing_range_ratio` | 0 = off (code default); **1.5 in `runs/course.yaml`** (design decision) | a bearing is not matched to a gate whose distance along the ray its PnP length disagrees with by more than this factor (Fix 1) |
 | `DET_NET_BORDER_PX` (`params:`) | 0 = off, everywhere | a main-net corner within this many tap px of the border is not admitted into the fit (Fix 2: kept off, decision log 2026-12-06) |
 | `params.yaml` `LOC_*`, `MAP_*`, `ESKF_*` | defaults | the fusion's gates and the filter's noise: [params reference](params-reference.md). `LOC_MAX_RANGE_M` never above 18 m (owner's rule) |
 
@@ -124,6 +124,6 @@ turn from gate 10 back to gate 1: the prediction models no detector miss there. 
 | `sim_node` `stick_delay_s` | 0.010 under lockstep | the radio link's delay the SITL lacks: sticks reach the FC 37 ms after the stack (0185: 40) |
 | a scenario's `sim.stage` | true | the camera stage (rolling shutter, exposure, sensor) on the GPU |
 | `stage_queue:=` (a scenario's `sim.launch`) | 1 | pictures the stage holds while busy; 1 = the newest only ([Timing](../architecture/timing.md)) |
-| `look:=` | `venue` | Neel's venue visuals (`plain`: red boxes) |
-| `plant_file:=` | `tools/ros2/plant/gollum_plant.yaml` | Brian's first-principles plant |
+| `look:=` | `venue` | venue visuals (`plain`: red boxes) |
+| `plant_file:=` | `tools/ros2/plant/gollum_plant.yaml` | first-principles plant |
 | `sim.real_time_factor` | 1 | must be 1 with `fc:=betaflight` (the launch refuses less) |
