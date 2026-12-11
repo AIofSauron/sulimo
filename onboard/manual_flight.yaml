@@ -1,0 +1,44 @@
+# onboard/manual_flight.yaml -- the settings of manual_flight.py, the ONE command for a piloted (manual) flight.
+#
+#   python3 ~/target/manual_flight.py          # on the board: checks, then one run folder per flight until Ctrl-C
+#
+# Nothing here needs changing for a flight; the bare command is the right thing (Neel 2026-11-25: "one command ...
+# for manual flying that records everything that it needs. I don't want to have to rely on like setting up specific
+# settings"). Every stream and every other recorder setting is sysid_logger.yaml's default; this file holds only what
+# is particular to a piloted flight. Each run's meta.yaml records this file's content and sha256, the camera it
+# resolved and where each value came from. No environment variable is read.
+
+# The run file of the flight: ONE committed file describes every run (runs/planned/), a manual flight included. This one is
+# runs/planned/manual.yaml: the camera mounted 0 deg up (the likely day-one mount; camera_tilt_planned_deg 0, DET_CAMERA_TILT_DEG 0),
+# everything else ml_gsc_course.yaml's. Its drone, profile and autonomy.yaml's camera: and camera_fps are resolved by the flight's
+# own parser (seqlib.run_file + start_sequence.parse_args) and sysid_logger.flight_camera, the function the ROS 2 graph's bundle
+# takes vision.camera from, so the video looks like a flight's: the velocity replay (tools/sysid/piloted_velocity.py) runs the
+# flight's detectors on it with this file's tilt. `--run FILE` names another committed run file (another tilt); there is no tilt
+# flag: the file is the single source, and each run's meta.yaml records its path, sha256 and resolved content.
+run_file: runs/planned/manual.yaml
+
+name: manual                # run folders are ~/flightlogs/<NNNN>_manual (sysid_logger.yaml output.dir); --name for another
+preroll_s: 10.0             # seconds before each arm written at the front of the flight's folder: the still seconds
+                            # on the pad the velocity seed needs (video from the keyframe before, so 10 to 11 s)
+stop_delay_s: 1.5           # disarmed this long ends the flight's folder (a quick re-arm inside it keeps the folder)
+
+checks:                     # what is checked before "RECORDING READY"; a FAIL stops the command and says what to do
+  min_free_minutes: 30      # the disk must hold at least this much recording (video bitrate + 50 kB/s of FC records)
+  camera_wait_s: 6.0        # frames must arrive within this after the camera starts (Argus can take a few seconds)
+  camera_min_fps_frac: 0.8  # ... at no less than this fraction of the configured fps, measured over 1 s
+  stream_retries: 3         # each enabled stream is asked this many times before it FAILs
+  blackbox_used_warn_frac: 0.10   # a blackbox flash fuller than this is a WARN: erase it before the pack
+  # Processes that would fight this command for the MSP port or the camera (regexes on /proc/<pid>/cmdline): the
+  # ROS 2 graph (any aigp_nodes executable, `ros2 launch`), the PQ1 sequence, another recorder, camera viewers.
+  busy_processes:
+    - '(^|[/ ])start_sequence\.py'
+    - '(^|[/ ])sysid_logger\.py'
+    - '(^|[/ ])manual_flight\.py'
+    - 'ros2 launch'
+    - '/aigp_nodes/'
+    - 'gst-launch-1\.0'
+    - '(^|[/ ])show-camera\.py'
+    - '(^|[/ ])live-view-imu\.py'
+    - '(^|[/ ])preflight_day_one\.py'
+    - '(^|[/ ])(fc_cli|fc_backup|msp_bench|override_check|accel_calibrate)\.py'
+  busy_services: [sysid-logger, aigp-autonomy]    # systemctl is-active must not say `active` for either

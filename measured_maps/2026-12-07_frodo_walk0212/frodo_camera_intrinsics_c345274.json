@@ -1,0 +1,45 @@
+{
+    "reprojection_error": 0.7147024133468622,
+    "camera_matrix": [
+        [
+            1268.8826128397166,
+            0.0,
+            961.1274121093212
+        ],
+        [
+            0.0,
+            1263.4736850514882,
+            549.8519932313019
+        ],
+        [
+            0.0,
+            0.0,
+            1.0
+        ]
+    ],
+    "distortion_coefficients": [
+        [
+            0.05142470909586698,
+            -0.19577609436331395,
+            -0.0016250709308795704,
+            -0.0014759032523115792,
+            0.1847317748024186
+        ]
+    ],
+    "image_width": 1920,
+    "image_height": 1080,
+    "camera_tilt_deg": 0.0,
+    "board": {
+        "squares_x": 7,
+        "squares_y": 5,
+        "square_length_meters": 0.036,
+        "marker_length_meters": 0.027,
+        "aruco_dict": "DICT_5X5_100"
+    },
+    "pad_camera_height_m": 0.0952,
+    "camera_offset_body_m": [
+        0.13,
+        0.0254,
+        0.013
+    ]
+}

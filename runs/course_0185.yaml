@@ -1,0 +1,216 @@
+# runs/course_0185.yaml -- WHAT GOLLUM 0185 FLEW (2026-09-22): the PQ1 course from the START BOX, nose north at gate 1,
+# Jack's course law in ANGLE on the full map fusion with the V1pV2 detector, through the gates to
+# course_stop_after_gate (or course_gates) and course_stop_past_m past it, then land there. docs/COURSE_TEST.md,
+# METHOD 6.5. This was runs/course.yaml, the default profile, until 2026-11-11, when the owner made the default se3
+# in RATE with V3 (runs/course.yaml now). Kept whole, unchanged below this header, for what names 0185's
+# configuration: the 0185 replay (tools/replay/cases.yaml), the tests of the presets and the frame detector, and a
+# return to it. Its ANGLE needs the FC's ANGLE range, which RATE removes.
+#
+#   ./run gollum course_0185 --config run1 [--check | --fly]
+#
+# The fence is the path's own box (the sequence builds it: its N/E box +- fence_margin_m,
+# fence_back_m behind the start, its top + fence_up_margin_m), so there is no fence_xy here
+# and fence_up is derived, not set.
+#
+# Was: `./gate_hover.sh DRONE --mode 4` with gate_hover.yaml. Every value below is the flag
+# that command built, unchanged.
+#
+# How far to fly: the WHOLE qualified course by default (course_gates 23 below, 2026-09-21 --
+# both laps, gate 1 crossed three times, the landing 3 m past the third crossing). A shorter
+# attempt puts `course_gates: N` in runs/attempts/<session>/<name>.yaml: N is the path's first
+# N gates over both laps (1-23, the stacked gate 9 counted twice); it sets
+# course_stop_after_gate to gate_(N-1) and raises max_flight_s to at least 40 + 15 s a gate
+# and max_session_s to that + 180, recorded in the run's config_provenance as derived.
+# A `course_stop_after_gate: gate_K` in the attempt or `-- --course-stop-after-gate gate_K`
+# on the command line OUTRANKS this profile's course_gates (the higher layer flies, the
+# record says so); a count and a knot from the same layer are refused.
+
+law: course
+fc_mode: angle
+override_mask: 15
+gate_source: camera
+gate_map: true            # every sighting matched to the map's 11 openings and fused
+                          # (flight_client/map_fusion.py)
+gate_map_tau_c: 0         # the map fixes NOT deweighted (replays of 0081-0085, 2026-09-18)
+hover_alt: 1.35           # m over the pad: the openings' centre in the map
+course_gates: 23          # the whole course: gate_0 .. gate_22, gate 1 at gate_0, gate_11 and
+                          # gate_22 (2026-09-21; gate_1 = gates 1 and 2 until then). The board
+                          # derives course_stop_after_gate gate_22 from it. Also the board's own
+                          # default now. 23 gates on one pack is UNFLOWN: 0113/0114's packs died
+                          # at six (21.5 V); no floor in flight since 2026-10-26 (owner)
+course_stop_past_m: 2     # m along the spline past the last gate before the landing (owner, 2026-09-21 pm:
+                          # 3 until then). The reference decelerates at speed_rate 0.5 m/s2, slower than the
+                          # governor's a_stop assumes, so the drone rests ~v^2/2 PAST this point: 1.1 m at
+                          # 1.5 m/s. A gate-1 run then rests ~3.1 m past the plane, 1.4 m inside the north fence
+                          # (0.4 m with 3 at 1.5 m/s; docs/TRACE_COURSE_RUN_2026-09-21.md)
+                          # (the board's own default is 2)
+course_cruise: 1.5        # m/s along the spline (owner, 2026-09-21 pm; 1.0 for an hour before that, never flown;
+                          # 1.8 from 2026-09-18, the board's own default until 2026-09-21 pm, flew every clean run incl. 0160's
+                          # six gates; 0.5 before). Speed never separated the struck runs from the clean ones
+                          # (both flew ~1.7), and SLOWER LENGTHENS THE BLIND COAST before each gate (no ranged
+                          # fix inside ~4 m: 2.7 s at 1.5, 4 s at 1.0), which is where the estimated height sinks
+                          # (~0.16 m/s2 without a fix) and the drone climbs into the top bar. 1.8 overshoots the
+                          # gate-1 stop 1.6 m, outside the north fence, and pinned 0160 on the tilt clamp in the
+                          # bends after gate 6. The speed cap is max(--v-cap 3.0, 2 x cruise) = 3.0 m/s. FLOWN
+                          # at 1.5 on Frodo 0192 (2026-09-21 pm; the board's default since). The tracker
+                          # still slows for curvature and for the stop
+course_tilt_max_deg: 10   # BACK to what flew (owner, 2026-09-21 pm): 10 deg = 1.73 m/s2 on every
+                          # course flight through 0168. 15 stood here for a day (simulated) and
+                          # flew only on 0178 and 0180, which both struck a gate. 0160 did end ON
+                          # the 10 deg clamp (1.72 of 1.73 m/s2 for 4.5 s in the bend after gate
+                          # 6, at the 1.95 m/s flown there) -- at the 1.0 m/s cruise above that
+                          # bend asks (1.0/1.95)^2 = 26 % of what it did, 0.30 of the 1.73
+course_att_slew_dps: 25   # deg/s on the attitude demand: what Gollum 0185 flew (2026-09-22), the default since 2026-09-24 -- typed after `--`
+                          # on that run, with kx 4 / kv 2.5 below; 25 is the lowest slew a kx above 3 is
+                          # accepted with (seqlib/args.py check_args). Was 15: what flew with the 10 deg limit
+                          # through 0168 (the argparse default then, and again since 2026-09-21 pm). The two go together -- a
+                          # wider limit on a slow slew tracked worse in the sim than the flown
+                          # pair, so they are restored as the pair that flew. 30 (what the hover
+                          # law flies, and 0178/0180) is `-- --course-att-slew-dps 30`
+# ONE SET OF POSITION GAINS FOR A COURSE RUN (owner's rule, 2026-09-21): the takeoff/hover phase
+# flies the SAME kp / kd / ki as the course law's kx / kv / ki -- no difference, and none of them
+# left to chance: the argparse defaults ARE this set since 2026-09-21 pm (Frodo 0192). The values are
+# what has actually flown BOTH phases: 1.2 / 2.0 / 0.15
+# (course law 0160-0168; hover law 0151-0167, typed each time). 0177-0180 typed only the course
+# pair, so their takeoff and hover fell to the argparse 0.6 / 0.9 / 0.05 and the hover error sat at
+# 1.04-1.09 m rms (0.10-0.35 m with 1.2 / 2.0). The simulated 2.5 / 3.0 that stood here from
+# 2026-09-21 am has never flown; it is `-- --course-kx-xy 2.5 --course-kv-xy 3.0 --pos-kp 2.5
+# --pos-kd 3.0` away, BOTH pairs or neither.
+pos_kp: 4.0               # hover law (hover_controller.HoverGains), = course_kx_xy: what Gollum 0185 flew (2026-09-22), the default since 2026-09-24
+pos_kd: 2.5               # = course_kv_xy: what Gollum 0185 flew (2026-09-22), the default since 2026-09-24
+pos_ki: 0.15              # = course_ki_xy
+course_kx_xy: 4           # 1/s^2, horizontal position gain: what Gollum 0185 flew (2026-09-22), the default since 2026-09-24. 1.2 was every course flight through 0168 and
+                          # 0178. (--pos-kp never reaches the course law, nor this the hover law:
+                          # they are two options that this file keeps equal.)
+course_kv_xy: 2.5         # 1/s, horizontal velocity gain: what Gollum 0185 flew (2026-09-22), the default since 2026-09-24; zeta = kv / (2 sqrt kx) = 0.625 (2.0 / 0.91 through 0192)
+course_ki_xy: 0.15        # m/s^2 per m*s, the integral term: what 0160-0168 flew from the
+course_ki_z: 0.25         # command line, here so a bare `./run DRONE course` is not the PD law.
+                          # Frodo 0143-0145 flew 0.28-0.44 m UNDER the reference all course long
+                          # without it (hover_throttle 0.21 configured, 0.225 needed) and 0.4 m
+                          # off the line. Horizontally only the cross-track error is integrated;
+                          # frozen while the demand is clamped or the error is past
+                          # course_ex_max (1 m -- do not lower it: at 0.5 a thrust-map error
+                          # climbs away in the sim); seeded at the handover from the hover law's
+                          # pos_int / alt_int. Sized for kx 1.2 (kx*omega/8); the rule at kx 2.5
+                          # says 0.49, neither simulated nor flown. course.csv: a_int_n/e/d
+# The rest of the law is tunable too and left at the board's defaults: course_kx_z 1.6,
+# course_kv_z 2.5 (the vertical fit was too poor to tune from), course_ex_max 1.0,
+# course_int_max_xy 0.6, course_int_max_z 1.5, course_a_lat_max 2.0, course_a_stop 1.0,
+# course_speed_rate 0.5, course_max_lead 0.5, course_k_att 4.0, course_k_damp 0.15.
+course_corridor_m: 4      # m: land when the estimate is further than this from the path: what Gollum 0185 flew (2026-09-22), the default since 2026-09-24
+                          # (2 until 2026-09-19, 2.5 through 0192; 4 is above every flown cross-track, worst 2.36 m)
+course_yaw: handoff       # the gate ahead until its PnP is lost 0.5 s within 1 m of its plane, then
+                          # the next at 45 deg/s with the rate fed forward, no limit on the angle
+                          # (--course-yaw-handoff-s, --course-yaw-dps; 20 deg/s until 2026-09-20 pm,
+                          # the tracker's cap 90). The default again since 2026-09-21: it reads no
+                          # per-spline file, so `course_knots` is the ONE key that swaps the spline
+                          # (the A/B on the straight run-ins), and it is what 0120-0135 flew.
+                          # `plan` (2026-09-19 night to 2026-09-21; the precomputed yaw plan,
+                          # pq1_yaw_plan.json, or pq1_yaw_plan_<knots>.json off the nominal) is one
+                          # flag away: `-- --course-yaw plan`. PREFLIGHT refuses if the board's plan
+                          # does not match its knots, and ./run refuses unless plan and knots are
+                          # byte-identical to this checkout -- push before flying it.
+max_flight_s: 600         # 10 min: the most a course attempt may take (2026-09-21; 120 until
+                          # then, which would have landed a two-lap run mid-lap: both laps are
+                          # 282 m on the nominal spline, 295 on the straight, ~160 s at 1.8 m/s
+                          # before the bends). course_gates raises it only if this is lower
+max_session_s: 1500       # from PROCESS start, pad time included: what Gollum 0185 flew (2026-09-22), the default since 2026-09-24 (780 = max_flight_s + 180 through 0192)
+course_timeout_s: 600     # the course's own clock, from COURSE entry: the same 10 min (the
+                          # board's default too; 420 until 2026-09-21)
+hover_s: 4                # the hover before the course: 4 s (owner, 2026-09-21; 1 s until then).
+gate_acquire_s: 40        # s from engage for the pad pitch, the start pose AND 10 map fixes, with the vision
+                          # worker spawning inside it; the argparse default is 40 since 2026-09-21 pm (10 until then, never flown) -- 0160 and 0180
+                          # both typed 40 (owner, 2026-09-21). Past it: NOT TAKING OFF.
+                          # There are no more box slots, so this hover is the only place a
+                          # flight shows whether the hold gains hold (accept: within 0.2 m) and
+                          # whether the FC's attitude walks off the gyro before the course starts
+native: both              # the C++ estimator AND detector, ALWAYS, on the course (2026-09-21):
+                          # the board's default too since 2026-09-21 pm (`off` until then, for the
+                          # laptop's fake flights, which type --native off); every course flight
+                          # through 0192 flew it.
+                          # PREFLIGHT fails `native modules` if the .so are not built on the board
+control: pid
+rc_hz: 100
+poll_hz: "imu=200,attitude=50,altitude=2,rc=5,battery=1"
+gate_tap_width: 960
+gate_detector: V1pV2      # THE COURSE'S DETECTOR (2026-09-20), and the board's default on every
+                          # profile since 2026-09-21 pm (classical until then): v1 plus v2, per blob.
+                          #
+                          # V1pV2 is v1 PLUS v2, per blob: the classical cascade runs first
+                          # and its fits are kept WHOLE, then v2 is published only on the
+                          # blobs no classical fit covers (bbox IoU 0.5). It is the one mode
+                          # that cannot lose a fix `classical` would have made -- FLOOR is 0
+                          # by construction, and measured, not asserted
+                          # (docs/FLIGHTPATH_V2_SAFETY.md, tools/replay/v1v2_compare.py).
+                          # That is why the course flies it and the box test does not: it is
+                          # also the most expensive mode, v1 and v2 on every frame.
+                          # `hybrid-merge` is its old name and still parses.
+                          #
+                          # 2026-09-19: a course run no longer REFUSES a v2 mode with
+                          # `native: detector/both` -- the map path (observe_all) reaches the
+                          # v2 corner path now and dispatches on the mode exactly as the
+                          # single gate does. Back to the flown stack, no rebuild:
+                          # `-- --gate-detector classical`
+
+# The rest of what 0185 flew, which its attempt file (runs/attempts/2026-09-22_am/gollum_full.yaml
+# in the old repository) layered over this profile; folded in here 2026-09-24 and also the
+# board's own defaults (seqlib/args.py), so a bare `./run gollum course` flies it.
+# (hover_throttle is autonomy.yaml's drones.<name>: set here it would replace every drone's own measurement)
+v_cap_factor: 3           # cap = max(3.0, 3 x cruise 1.5) = 4.5 m/s (2x = 3.0 ended 0128 and 0134 on spikes)
+v_cap_s: 0.5              # over the cap this long before it counts (0.3 before)
+fence_margin_m: 3         # the path's box +- 3 m (1.5 before)
+min_cell_v: 3.4           # the pad's floor (3.6 before); in flight none since 2026-10-26 (owner)
+cells: 6                  # the battery rule at 6 x 3.4 = 20.4 V loaded whatever the pad reads (inferred before:
+                          # a pad read over 25.5 V made it 7S)
+course_lost: fly_on       # a lost track dead-reckons inside the corridor and the fence box
+course_lost_land_s: 0     # ... and never lands for it (owner 2026-11-18): a loud ERROR while no fix is accepted (10 s landing before)
+course_a_lat_max: 0.8     # m/s2, the governor's lateral budget: the tightest bend at ~1.0 m/s (2.0 before)
+native_cuda: require      # PREFLIGHT refuses unless the v2 module carries the CUDA dense stage and the Orin answers
+
+params:
+  DET_V2_BUDGET_MS: 30    # see runs/gate_hold.yaml for what these two are and why
+  DET_V2_PIPELINE: true
+  LOC_MAX_RANGE_M: 18
+                          # the farthest gate the estimator may RANGE from; past it a sighting
+                          # is demoted to bearing-only (gate_detector._far_bound). OWNER'S RULE,
+                          # 2026-09-21: NEVER above 18 m, and the code's own default since that evening (Frodo
+                          # 0192 flew it). It was 80 here from 2026-09-20 03:27
+                          # (= gate_detector.RELIABLE_RANGE_M, i.e. no cap), which silently
+                          # overrode the code's own 20 on EVERY course flight through 0180:
+                          # 160-350 accepted ranged fixes a run came from 20-30 m, and past
+                          # ~22 m most of those are the mask fallback (hsv+solvepnp), 0.6-0.9 m
+                          # noisy and 0.6-0.8 m long at 25 m. The old case for 80 (362 v2 poses
+                          # that agreed with v1 at 20-32 m, reports/v1v2_integ/demotions.md
+                          # section 6) is about agreement between detectors, not accuracy.
+                          # NOTHING ENFORCES THIS NUMBER YET: an attempt file or an exported
+                          # variable can put 80 back, and `--gate-detector classical` returns
+                          # before the bound and keeps 80 m -- stay on V1pV2. PREFLIGHT must
+                          # read `localize filter ... range 2-18 m`. BEFORE THE FIRST FLIGHT ON
+                          # IT, props off on the start mark: inside 18 m the pad has ONE ranged
+                          # gate (gate 1 at 8.1 m; gate 3 is 26 m away), and replays on the C++
+                          # estimator put the start pose 7-10 m wrong on 0164's and 0180's
+                          # stored pads under this cutoff. Go only if map_init is within 0.15 m
+                          # / 2 deg of the usual pose (N -0.70, E +0.45..+0.85), gate 1 is
+                          # `matched` ranged from the first frames and the estimate holds still.
+                          # Far NORMALS are kept out of attitude by normal_max_range_m as before.
+  ESKF15_LEVEL_FC_SIGMA_DEG: 10
+                          # how far the ESKF trusts the FC's roll/pitch (update_level_fc; 2 deg
+                          # until 2026-09-21). The FC's attitude DRIFTS in flight against the
+                          # integrated gyro -- 0161 roll to -3.6 deg in 12 s, 0165 -2.2, 0178
+                          # +3.5 -- and at 2 deg the filter followed it about halfway: 0.2-0.4
+                          # m/s2 of unmodelled push, the one-signed ~0.3 m lag behind its own
+                          # gate fixes on every approach that ended in a strike. At 10 deg, in
+                          # replay on the C++ estimator (two independent studies, 0159-0165,
+                          # 0178, 0180): both right-post hits move onto the post (0161 +0.34 ->
+                          # +0.78 m, 0165 +0.41 -> +0.71), the filter's roll error against the
+                          # gyro at gate 1 goes 2.3 -> 0.2 deg, no run deaf or lost, fix supply
+                          # unchanged. 10 rather than off: with few fixes (0179's hover) pitch
+                          # walked 4 deg with nothing holding it. FLOWN on Frodo 0192 (2026-09-21 pm), and the
+                          # code's own default since that evening. It
+                          # does not stop the push itself -- in ANGLE mode the FC's wrong level
+                          # is a real tilt: that is the mount, the props and acc_lpf_hz.
+                          # Back to 2 deg: `ESKF15_LEVEL_FC_SIGMA_DEG: 2` here (deleting the line leaves 10).
+                          # The rest of the localize filter's knobs (DET_V2_LOCALIZE_FILTER,
+                          # DET_V2_FILTER_REPROJ_ALPHA 0.025, _MIN_HITS 2, _DEDUP 0,
+                          # _CENTRE_RED 0) are gate_detector's own defaults now and are not
+                          # repeated here; the run log's `gate screens:` line prints what ran.

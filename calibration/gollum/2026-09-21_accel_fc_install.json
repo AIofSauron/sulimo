@@ -1,0 +1,41 @@
+{
+  "date": "2026-09-21",
+  "drone": "gollum",
+  "tool": "./cal (tools/calibrate_drone.py), fc_cli.write_settings",
+  "session": "0174_accel_cal",
+  "raw_units_per_count": 4.0,
+  "raw_units_per_count_note": "from calibration/cal.yaml, not probed in this session",
+  "offset_counts": [
+    -2.034,
+    -0.095,
+    -2.815
+  ],
+  "before": [
+    -11,
+    -1,
+    -8,
+    1
+  ],
+  "installed": [
+    -8,
+    0,
+    -11,
+    1
+  ],
+  "read_back": [
+    -8,
+    0,
+    -11,
+    1
+  ],
+  "eskf15_accel_scale_candidate": [
+    0.99535,
+    0.99652,
+    1.00167
+  ],
+  "gyro_offset_dps": [
+    -0.0036,
+    -0.002,
+    0.0024
+  ]
+}

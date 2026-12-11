@@ -1,0 +1,8 @@
+# PREFLIGHT: a fresh filter (reset), then the IMU's statistics over `seconds` at rest.
+bool reset                      # build a fresh estimator first (every PREFLIGHT pass does)
+float64 seconds
+---
+int64 n
+float64 a_norm
+float64 a_std
+float64[3] w_mean

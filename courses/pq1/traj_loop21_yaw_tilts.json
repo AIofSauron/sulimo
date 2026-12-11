@@ -1,0 +1,577 @@
+{
+    "what":  "se3 course table, heading planned per camera tilt (tools/traj/make_tilt_tables.py); PROVISIONAL: the simulator\u0027s dynamics are extrapolated at speed and are refitted from real fast flights",
+    "trajectory":  {
+                       "keyframes":  "tools/traj/keyframes.py --approach-m 9t=3.5 --half-loop-m 4.0",
+                       "gen_traj_args":  [
+                                             "--drag",
+                                             "0.243",
+                                             "0.243",
+                                             "0.0"
+                                         ],
+                       "yaw_se3_args":  [
+                                            "--objective",
+                                            "find"
+                                        ],
+                       "plant":  null,
+                       "duration_s":  65.61,
+                       "length_m":  293.1164454919099,
+                       "course":  {
+                                      "name":  "pq1",
+                                      "map":  "flight_client/course_map_pq1.json",
+                                      "map_sha256":  "f5accec519f8a86f8021c5f8cfacce7fb966e4278a7c3fc70c1f535c97a457af",
+                                      "knots":  "flight_client/pq1_knots.json",
+                                      "knots_sha256":  "e3d5f3557f28193ab49ba49568e4fafd28f5e9a616f2f7ac2c5853838696c6d2"
+                                  }
+                   },
+    "step_deg":  5,
+    "pattern":  "courses/pq1/traj_loop21_yaw_tilt%02d.csv",
+    "aliases":  {
+                    "courses/pq1/traj_loop21_yaw.csv":  15,
+                    "courses/pq1/traj_loop21_yaw_tilt00_lap60.csv":  0,
+                    "courses/pq1/traj_loop21_yaw_tilt00_lap60_face.csv":  0,
+                    "courses/pq1/traj_loop21_yaw_tilt25_face.csv":  25,
+                    "courses/pq1/traj_loop21_yaw_tilt25_splits.csv":  25
+                },
+    "tables":  {
+                   "0":  {
+                             "file":  "traj_loop21_yaw_tilt00.csv",
+                             "sha256":  "fd3cdfa26174f96d735e940a35c6e7b85643749bd705ea634e6d0cc1ba15cd46",
+                             "coverage":  {
+                                              "tilt_deg":  0.0,
+                                              "window_s":  39.89999999999987,
+                                              "in_view_s":  0.0,
+                                              "window_m":  176.19690937668025,
+                                              "in_view_m":  0.0,
+                                              "course_s":  65.61,
+                                              "course_m":  293.1164454919099,
+                                              "share_time":  0.0,
+                                              "share_dist":  0.0,
+                                              "centre_share_time":  0.2230576441102762,
+                                              "centre_share_dist":  0.21679215994430606,
+                                              "gaps":  {
+                                                           "last_pass_s":  64.28,
+                                                           "gsc":  {
+                                                                       "worst_s":  0.63,
+                                                                       "over_025_s":  4
+                                                                   },
+                                                           "v3":  {
+                                                                      "worst_s":  0.53,
+                                                                      "over_025_s":  3
+                                                                  }
+                                                       }
+                                          }
+                         },
+                   "5":  {
+                             "file":  "traj_loop21_yaw_tilt05.csv",
+                             "sha256":  "2894ec4a5b50ba4691a7864781cde88cea0ef55c8948c7ea1676dff71ef1c344",
+                             "coverage":  {
+                                              "tilt_deg":  5.0,
+                                              "window_s":  39.89999999999987,
+                                              "in_view_s":  0.65,
+                                              "window_m":  176.19690937668025,
+                                              "in_view_m":  3.3178431366291607,
+                                              "course_s":  65.61,
+                                              "course_m":  293.1164454919099,
+                                              "share_time":  0.01629072681704266,
+                                              "share_dist":  0.018830314041071817,
+                                              "centre_share_time":  0.47869674185464156,
+                                              "centre_share_dist":  0.48963985001318544,
+                                              "gaps":  {
+                                                           "last_pass_s":  64.28,
+                                                           "gsc":  {
+                                                                       "worst_s":  0.87,
+                                                                       "over_025_s":  2
+                                                                   },
+                                                           "v3":  {
+                                                                      "worst_s":  0.77,
+                                                                      "over_025_s":  2
+                                                                  }
+                                                       }
+                                          }
+                         },
+                   "10":  {
+                              "file":  "traj_loop21_yaw_tilt10.csv",
+                              "sha256":  "afc657fdd4cddc0c28362966fe09fa0cf6c588ab7f559fe9c78fdeb4ef0bc634",
+                              "coverage":  {
+                                               "tilt_deg":  10.0,
+                                               "window_s":  39.89999999999987,
+                                               "in_view_s":  1.3000000000000005,
+                                               "window_m":  176.19690937668025,
+                                               "in_view_m":  5.806523177942795,
+                                               "course_s":  65.61,
+                                               "course_m":  293.1164454919099,
+                                               "share_time":  0.03258145363408533,
+                                               "share_dist":  0.03295473909550477,
+                                               "centre_share_time":  0.5664160401002571,
+                                               "centre_share_dist":  0.5887814494735123,
+                                               "gaps":  {
+                                                            "last_pass_s":  64.28,
+                                                            "gsc":  {
+                                                                        "worst_s":  1.1,
+                                                                        "over_025_s":  2
+                                                                    },
+                                                            "v3":  {
+                                                                       "worst_s":  1.0,
+                                                                       "over_025_s":  2
+                                                                   }
+                                                        }
+                                           }
+                          },
+                   "15":  {
+                              "file":  "traj_loop21_yaw_tilt15.csv",
+                              "sha256":  "1cccdb22ae8981e574f5398d40c28726742150f41f8c27fe7c46f9a1d3102b67",
+                              "coverage":  {
+                                               "tilt_deg":  15.0,
+                                               "window_s":  39.89999999999987,
+                                               "in_view_s":  0.25,
+                                               "window_m":  176.19690937668025,
+                                               "in_view_m":  0.9904769823137097,
+                                               "course_s":  65.61,
+                                               "course_m":  293.1164454919099,
+                                               "share_time":  0.006265664160401023,
+                                               "share_dist":  0.005621420862702146,
+                                               "centre_share_time":  0.5413533834586527,
+                                               "centre_share_dist":  0.5501986739679066,
+                                               "gaps":  {
+                                                            "last_pass_s":  64.28,
+                                                            "gsc":  {
+                                                                        "worst_s":  1.33,
+                                                                        "over_025_s":  3
+                                                                    },
+                                                            "v3":  {
+                                                                       "worst_s":  1.23,
+                                                                       "over_025_s":  2
+                                                                   }
+                                                        }
+                                           }
+                          },
+                   "20":  {
+                              "file":  "traj_loop21_yaw_tilt20.csv",
+                              "sha256":  "844b731a04aad144fc1ccac8b02a21dcb42228ad751429cfda0f91b85da89449",
+                              "coverage":  {
+                                               "tilt_deg":  20.0,
+                                               "window_s":  39.89999999999987,
+                                               "in_view_s":  3.2499999999999964,
+                                               "window_m":  176.19690937668025,
+                                               "in_view_m":  14.428168572200816,
+                                               "course_s":  65.61,
+                                               "course_m":  293.1164454919099,
+                                               "share_time":  0.08145363408521321,
+                                               "share_dist":  0.08188661551012648,
+                                               "centre_share_time":  0.7130325814536431,
+                                               "centre_share_dist":  0.6971689634980406,
+                                               "gaps":  {
+                                                            "last_pass_s":  64.28,
+                                                            "gsc":  {
+                                                                        "worst_s":  1.4,
+                                                                        "over_025_s":  5
+                                                                    },
+                                                            "v3":  {
+                                                                       "worst_s":  1.3,
+                                                                       "over_025_s":  2
+                                                                   }
+                                                        }
+                                           }
+                          },
+                   "25":  {
+                              "file":  "traj_loop21_yaw_tilt25.csv",
+                              "sha256":  "f3781e209c9c73f5ab7c2ee18754b48103bbe6d8985e78ec3eb6678ca5dd2004",
+                              "coverage":  {
+                                               "tilt_deg":  25.0,
+                                               "window_s":  39.89999999999987,
+                                               "in_view_s":  2.5999999999999988,
+                                               "window_m":  176.19690937668025,
+                                               "in_view_m":  10.998313037897605,
+                                               "course_s":  65.61,
+                                               "course_m":  293.1164454919099,
+                                               "share_time":  0.0651629072681706,
+                                               "share_dist":  0.062420578640145184,
+                                               "centre_share_time":  0.650375939849632,
+                                               "centre_share_dist":  0.6285502111194524,
+                                               "gaps":  {
+                                                            "last_pass_s":  64.28,
+                                                            "gsc":  {
+                                                                        "worst_s":  1.43,
+                                                                        "over_025_s":  6
+                                                                    },
+                                                            "v3":  {
+                                                                       "worst_s":  1.37,
+                                                                       "over_025_s":  3
+                                                                   }
+                                                        }
+                                           }
+                          },
+                   "30":  {
+                              "file":  "traj_loop21_yaw_tilt30.csv",
+                              "sha256":  "31254b090042cc68ab3336fff1792a2feab3135b29f2a962c07f1e0d33a15415",
+                              "coverage":  {
+                                               "tilt_deg":  30.0,
+                                               "window_s":  39.89999999999987,
+                                               "in_view_s":  1.4500000000000006,
+                                               "window_m":  176.19690937668025,
+                                               "in_view_m":  5.483301383984825,
+                                               "course_s":  65.61,
+                                               "course_m":  293.1164454919099,
+                                               "share_time":  0.03634085213032595,
+                                               "share_dist":  0.031120304001827984,
+                                               "centre_share_time":  0.4974937343358449,
+                                               "centre_share_dist":  0.4787498734326269,
+                                               "gaps":  {
+                                                            "last_pass_s":  64.28,
+                                                            "gsc":  {
+                                                                        "worst_s":  2.0,
+                                                                        "over_025_s":  8
+                                                                    },
+                                                            "v3":  {
+                                                                       "worst_s":  1.6,
+                                                                       "over_025_s":  6
+                                                                   }
+                                                        }
+                                           }
+                          },
+                   "35":  {
+                              "file":  "traj_loop21_yaw_tilt35.csv",
+                              "sha256":  "52543114aa2a7ccc50eac1c0e0cba74aeb522fed7fda900cfe5c9392648b4308",
+                              "coverage":  {
+                                               "tilt_deg":  35.0,
+                                               "window_s":  39.89999999999987,
+                                               "in_view_s":  1.850000000000001,
+                                               "window_m":  176.19690937668025,
+                                               "in_view_m":  6.964747082948211,
+                                               "course_s":  65.61,
+                                               "course_m":  293.1164454919099,
+                                               "share_time":  0.046365914786967596,
+                                               "share_dist":  0.039528202325380846,
+                                               "centre_share_time":  0.3132832080200522,
+                                               "centre_share_dist":  0.2866062958324988,
+                                               "gaps":  {
+                                                            "last_pass_s":  64.28,
+                                                            "gsc":  {
+                                                                        "worst_s":  1.93,
+                                                                        "over_025_s":  14
+                                                                    },
+                                                            "v3":  {
+                                                                       "worst_s":  1.57,
+                                                                       "over_025_s":  11
+                                                                   }
+                                                        }
+                                           }
+                          },
+                   "40":  {
+                              "file":  "traj_loop21_yaw_tilt40.csv",
+                              "sha256":  "6fb4d9596751d62ff77017beb37f31e7a526317394a37db64fe1e7f760f11d82",
+                              "coverage":  {
+                                               "tilt_deg":  40.0,
+                                               "window_s":  39.89999999999987,
+                                               "in_view_s":  0.8000000000000002,
+                                               "window_m":  176.19690937668025,
+                                               "in_view_m":  3.1604734879963634,
+                                               "course_s":  65.61,
+                                               "course_m":  293.1164454919099,
+                                               "share_time":  0.020050125313283276,
+                                               "share_dist":  0.0179371675654071,
+                                               "centre_share_time":  0.21929824561403552,
+                                               "centre_share_dist":  0.18953550536888095,
+                                               "gaps":  {
+                                                            "last_pass_s":  64.28,
+                                                            "gsc":  {
+                                                                        "worst_s":  2.27,
+                                                                        "over_025_s":  24
+                                                                    },
+                                                            "v3":  {
+                                                                       "worst_s":  1.93,
+                                                                       "over_025_s":  22
+                                                                   }
+                                                        }
+                                           }
+                          },
+                   "45":  {
+                              "file":  "traj_loop21_yaw_tilt45.csv",
+                              "sha256":  "d6e242125de2f299ae42d6eb35ff1652c37526747061cb1374e3347e400bd927",
+                              "coverage":  {
+                                               "tilt_deg":  45.0,
+                                               "window_s":  39.89999999999987,
+                                               "in_view_s":  0.0,
+                                               "window_m":  176.19690937668025,
+                                               "in_view_m":  0.0,
+                                               "course_s":  65.61,
+                                               "course_m":  293.1164454919099,
+                                               "share_time":  0.0,
+                                               "share_dist":  0.0,
+                                               "centre_share_time":  0.1165413533834588,
+                                               "centre_share_dist":  0.09048140548568206,
+                                               "gaps":  {
+                                                            "last_pass_s":  64.28,
+                                                            "gsc":  {
+                                                                        "worst_s":  3.63,
+                                                                        "over_025_s":  28
+                                                                    },
+                                                            "v3":  {
+                                                                       "worst_s":  3.5,
+                                                                       "over_025_s":  26
+                                                                   }
+                                                        }
+                                           }
+                          }
+               },
+    "paced":  {
+                  "traj_loop21_yaw_tilt00_lap60.csv":  {
+                                                           "tilt_deg":  0,
+                                                           "sha256":  "6a32e6527a23f933de25594e2fd65dcaa772eb349de1c54652f474d6ee415b24",
+                                                           "trajectory":  {
+                                                                              "keyframes":  "tools/traj/keyframes.py --approach-m 9t=3.5 --half-loop-m 4.0",
+                                                                              "gen_traj_args":  [
+                                                                                                    "--drag",
+                                                                                                    "0.243",
+                                                                                                    "0.243",
+                                                                                                    "0.0",
+                                                                                                    "--v-max",
+                                                                                                    "4.5"
+                                                                                                ],
+                                                                              "yaw_se3_args":  [
+                                                                                                   "--objective",
+                                                                                                   "find"
+                                                                                               ],
+                                                                              "plant":  null,
+                                                                              "duration_s":  120.74,
+                                                                              "length_m":  293.1164454930363,
+                                                                              "course":  {
+                                                                                             "name":  "pq1",
+                                                                                             "map":  "flight_client/course_map_pq1.json",
+                                                                                             "map_sha256":  "f5accec519f8a86f8021c5f8cfacce7fb966e4278a7c3fc70c1f535c97a457af",
+                                                                                             "knots":  "flight_client/pq1_knots.json",
+                                                                                             "knots_sha256":  "e3d5f3557f28193ab49ba49568e4fafd28f5e9a616f2f7ac2c5853838696c6d2"
+                                                                                         }
+                                                                          },
+                                                           "coverage":  {
+                                                                            "tilt_deg":  0.0,
+                                                                            "window_s":  73.24999999999798,
+                                                                            "in_view_s":  0.9000000000000002,
+                                                                            "window_m":  175.6535288759063,
+                                                                            "in_view_m":  2.4315653760258025,
+                                                                            "course_s":  120.74,
+                                                                            "course_m":  293.1164454930363,
+                                                                            "share_time":  0.012286689419795563,
+                                                                            "share_dist":  0.013842963426847104,
+                                                                            "centre_share_time":  0.284641638225266,
+                                                                            "centre_share_dist":  0.2615752042364511,
+                                                                            "gaps":  {
+                                                                                         "last_pass_s":  118.29,
+                                                                                         "gsc":  {
+                                                                                                     "worst_s":  0.13,
+                                                                                                     "over_025_s":  0
+                                                                                                 },
+                                                                                         "v3":  {
+                                                                                                    "worst_s":  0.1,
+                                                                                                    "over_025_s":  0
+                                                                                                }
+                                                                                     }
+                                                                        },
+                                                           "made_with":  "python3 tools/traj/make_tilt_tables.py --drag 0.243 0.243 0.0 --tilts 0:0:5 --paced lap60 --gen-args \"--v-max 4.5\""
+                                                       },
+                  "traj_loop21_yaw_tilt00_lap60_face.csv":  {
+                                                                "tilt_deg":  0,
+                                                                "heading":  "face_gate",
+                                                                "twin_of":  "traj_loop21_yaw_tilt00_lap60.csv",
+                                                                "sha256":  "d7a805b9d9ecf537bfcdb7ed71ec3f6739518823cb35edc5764a8afb8521f5bd",
+                                                                "trajectory":  {
+                                                                                   "keyframes":  "tools/traj/keyframes.py --approach-m 9t=3.5 --half-loop-m 4.0",
+                                                                                   "gen_traj_args":  [
+                                                                                                         "--drag",
+                                                                                                         "0.243",
+                                                                                                         "0.243",
+                                                                                                         "0.0",
+                                                                                                         "--v-max",
+                                                                                                         "4.5"
+                                                                                                     ],
+                                                                                   "yaw_se3_args":  [
+                                                                                                        "--objective",
+                                                                                                        "face"
+                                                                                                    ],
+                                                                                   "plant":  null,
+                                                                                   "duration_s":  120.74,
+                                                                                   "length_m":  293.1164454930363,
+                                                                                   "course":  {
+                                                                                                  "name":  "pq1",
+                                                                                                  "map":  "flight_client/course_map_pq1.json",
+                                                                                                  "map_sha256":  "f5accec519f8a86f8021c5f8cfacce7fb966e4278a7c3fc70c1f535c97a457af",
+                                                                                                  "knots":  "flight_client/pq1_knots.json",
+                                                                                                  "knots_sha256":  "e3d5f3557f28193ab49ba49568e4fafd28f5e9a616f2f7ac2c5853838696c6d2"
+                                                                                              }
+                                                                               },
+                                                                "coverage":  {
+                                                                                 "tilt_deg":  0.0,
+                                                                                 "window_s":  73.24999999999798,
+                                                                                 "in_view_s":  2.8999999999999977,
+                                                                                 "window_m":  175.6535288759063,
+                                                                                 "in_view_m":  7.2260793017827405,
+                                                                                 "course_s":  120.74,
+                                                                                 "course_m":  293.1164454930363,
+                                                                                 "share_time":  0.039590443686007885,
+                                                                                 "share_dist":  0.0411382529461605,
+                                                                                 "centre_share_time":  0.9023890784982964,
+                                                                                 "centre_share_dist":  0.9135938574726868,
+                                                                                 "gaps":  {
+                                                                                              "last_pass_s":  118.29,
+                                                                                              "gsc":  {
+                                                                                                          "worst_s":  1.5,
+                                                                                                          "over_025_s":  4
+                                                                                                      },
+                                                                                              "v3":  {
+                                                                                                         "worst_s":  1.37,
+                                                                                                         "over_025_s":  4
+                                                                                                     }
+                                                                                          }
+                                                                             },
+                                                                "made_with":  "python3 tools/traj/make_tilt_tables.py --drag 0.243 0.243 0.0 --tilts 0:0:5 --paced lap60 --gen-args \"--v-max 4.5\" --heading face_gate"
+                                                            },
+                  "traj_loop21_yaw_tilt25_face.csv":  {
+                                                          "tilt_deg":  25,
+                                                          "heading":  "face_gate",
+                                                          "twin_of":  "traj_loop21_yaw_tilt25.csv",
+                                                          "sha256":  "0d9177f4c026b95076a42baf41720a8567719d4cca774ec8ed756787a2ee7766",
+                                                          "trajectory":  {
+                                                                             "keyframes":  "tools/traj/keyframes.py --approach-m 9t=3.5 --half-loop-m 4.0",
+                                                                             "gen_traj_args":  [
+                                                                                                   "--drag",
+                                                                                                   "0.243",
+                                                                                                   "0.243",
+                                                                                                   "0.0"
+                                                                                               ],
+                                                                             "yaw_se3_args":  [
+                                                                                                  "--objective",
+                                                                                                  "face"
+                                                                                              ],
+                                                                             "plant":  null,
+                                                                             "duration_s":  65.61,
+                                                                             "length_m":  293.1164454919099,
+                                                                             "course":  {
+                                                                                            "name":  "pq1",
+                                                                                            "map":  "flight_client/course_map_pq1.json",
+                                                                                            "map_sha256":  "f5accec519f8a86f8021c5f8cfacce7fb966e4278a7c3fc70c1f535c97a457af",
+                                                                                            "knots":  "flight_client/pq1_knots.json",
+                                                                                            "knots_sha256":  "e3d5f3557f28193ab49ba49568e4fafd28f5e9a616f2f7ac2c5853838696c6d2"
+                                                                                        }
+                                                                         },
+                                                          "coverage":  {
+                                                                           "tilt_deg":  25.0,
+                                                                           "window_s":  39.89999999999987,
+                                                                           "in_view_s":  3.1999999999999966,
+                                                                           "window_m":  176.19690937668025,
+                                                                           "in_view_m":  12.996731499378438,
+                                                                           "course_s":  65.61,
+                                                                           "course_m":  293.1164454919099,
+                                                                           "share_time":  0.08020050125313301,
+                                                                           "share_dist":  0.0737625395664208,
+                                                                           "centre_share_time":  0.7894736842105368,
+                                                                           "centre_share_dist":  0.7617478066876846,
+                                                                           "gaps":  {
+                                                                                        "last_pass_s":  64.28,
+                                                                                        "gsc":  {
+                                                                                                    "worst_s":  1.43,
+                                                                                                    "over_025_s":  8
+                                                                                                },
+                                                                                        "v3":  {
+                                                                                                   "worst_s":  1.3,
+                                                                                                   "over_025_s":  5
+                                                                                               }
+                                                                                    }
+                                                                       },
+                                                          "made_with":  "python3 tools/traj/make_tilt_tables.py --drag 0.243 0.243 0.0 --tilts 25:25:5 --heading face_gate"
+                                                      },
+                  "traj_loop21_yaw_tilt25_splits.csv":  {
+                                                            "tilt_deg":  25,
+                                                            "sha256":  "8547d26aa38c32dd674313e6c17e13e439fb3963d20ba4a66066815aa6927c65",
+                                                            "trajectory":  {
+                                                                               "keyframes":  "tools/traj/keyframes.py --split-s-g6 --split-s-9t --pass-m 0.0 --runout-gate 2 --stop-past-m 4.0",
+                                                                               "gen_traj_args":  [
+                                                                                                     "--c-max-g",
+                                                                                                     "2.40",
+                                                                                                     "--c-min-g",
+                                                                                                     "0.20",
+                                                                                                     "--rate",
+                                                                                                     "7.5",
+                                                                                                     "--margin",
+                                                                                                     "0.06",
+                                                                                                     "--v-max",
+                                                                                                     "14.5",
+                                                                                                     "--drag",
+                                                                                                     "0.255",
+                                                                                                     "0.255",
+                                                                                                     "0.0",
+                                                                                                     "--drag-kq",
+                                                                                                     "0.0088",
+                                                                                                     "--allow-inverted",
+                                                                                                     "--per-seg"
+                                                                                                 ],
+                                                                               "yaw_se3_args":  [
+                                                                                                    "--tilt-deg",
+                                                                                                    "25",
+                                                                                                    "--objective",
+                                                                                                    "find",
+                                                                                                    "--find-rule",
+                                                                                                    "gsc",
+                                                                                                    "--rate-dps",
+                                                                                                    "140",
+                                                                                                    "--accel-dps2",
+                                                                                                    "300",
+                                                                                                    "--drag",
+                                                                                                    "0.255",
+                                                                                                    "0.255",
+                                                                                                    "0.0",
+                                                                                                    "--launch-hold-s",
+                                                                                                    "0.4"
+                                                                                                ],
+                                                                               "reatt_args":  [
+                                                                                                  "--reatt",
+                                                                                                  "--drag",
+                                                                                                  "0.255",
+                                                                                                  "0.255",
+                                                                                                  "0.0",
+                                                                                                  "--drag-kq",
+                                                                                                  "0.0088",
+                                                                                                  "--c-min-g",
+                                                                                                  "0.20"
+                                                                                              ],
+                                                                               "duration_s":  29.31,
+                                                                               "length_m":  262.3,
+                                                                               "course":  {
+                                                                                              "name":  "pq1",
+                                                                                              "map":  "flight_client/course_map_pq1.json",
+                                                                                              "map_sha256":  "f5accec519f8a86f8021c5f8cfacce7fb966e4278a7c3fc70c1f535c97a457af",
+                                                                                              "knots":  "flight_client/pq1_knots.json",
+                                                                                              "knots_sha256":  "e3d5f3557f28193ab49ba49568e4fafd28f5e9a616f2f7ac2c5853838696c6d2"
+                                                                                          }
+                                                                           },
+                                                            "coverage":  {
+                                                                             "tilt_deg":  25.0,
+                                                                             "gaps":  {
+                                                                                          "last_pass_s":  28.38,
+                                                                                          "gsc":  {
+                                                                                                      "worst_s":  0.9,
+                                                                                                      "over_025_s":  12
+                                                                                                  },
+                                                                                          "v3":  {
+                                                                                                     "worst_s":  0.57,
+                                                                                                     "over_025_s":  9
+                                                                                                 }
+                                                                                      }
+                                                                         }
+                                                        }
+              },
+    "legacy":  {
+                   "traj_loop21_yaw.csv":  {
+                                               "sha256":  "5502de2a846293cc84f631c253ce1de35f4fbc2af4ca936b248c769eac640619",
+                                               "trajectory":  {
+                                                                  "course":  {
+                                                                                 "name":  "pq1",
+                                                                                 "map":  "flight_client/course_map_pq1.json",
+                                                                                 "map_sha256":  "f5accec519f8a86f8021c5f8cfacce7fb966e4278a7c3fc70c1f535c97a457af",
+                                                                                 "knots":  "flight_client/pq1_knots.json",
+                                                                                 "knots_sha256":  "e3d5f3557f28193ab49ba49568e4fafd28f5e9a616f2f7ac2c5853838696c6d2"
+                                                                             }
+                                                              },
+                                               "note":  "the 15 deg-planned table runs/gazebo_se3.yaml flew 2026-11-11 (aliases: 15); kept for the simulator"
+                                           }
+               }
+}

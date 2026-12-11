@@ -1,0 +1,50 @@
+# Gollum's first-principles plant (native/sim/plant.hpp; read by native/sim/plant_file.hpp), the
+# finals build: no pool-noodle landing gear (runs 0154 onward; the noodles flew only on 0105-0135), 1.745 kg.
+# Each value: its source (measured: run, method / literature / estimate) and its range, as
+# docs/architecture/simulator.md §6 gives them; a fitted value names the runs it was fitted on.
+# Keys left out keep PlantParams' defaults (the spec's nominal values).
+
+mass_kg: 1.745                # measured: the owner's scale, 2026-10-18; +-0.01
+ixx: 0.007                    # estimate: component build-up; 0.005-0.015 (fit_attitude on 0166/0167: not identifiable, +-25 % moves the cost < 0.3 %)
+iyy: 0.009                    # estimate: component build-up; 0.005-0.015 (likewise)
+izz: 0.013                    # estimate: component build-up; 0.010-0.030
+arm_m: 0.17                   # estimate: an 8" frame; 0.15-0.20
+
+ct0: 0.139                    # measured: fit_hover on 0166, 0167 (no noodles), K_v from Bilbo 0007; +-0.007 (K_v's 2.3 % twice); 0154-0160's long hovers 0.144-0.146 (unexplained); held-out 0185: 0.137
+cp0: 0.0666                   # C_P0 x meter scale measured 0.072 (fit_hover, 0166/0167; 0185 0.073); split at a figure of merit 0.55 (literature: 0.5-0.6 for small 3-blade props), so the meter's scale ~1.08; 0.055-0.080
+kv_rpm_per_v: 1104            # measured: Bilbo 0007 props off, rpm / (V duty), p10-p90 1073-1135; the same motors
+winding_r_ohm: 0.065          # literature: 2806.5-2810 datasheets; 0.048-0.080
+no_load_a: 1.0                # literature: the same datasheets; 0.9-1.5
+rotor_inertia: 2.5e-5         # estimate: blades as tapered rods + the bell; 1.8e-5 to 3.5e-5
+
+drag_dx: 0.255                # measured: fit_drag on 0167, 0169, 0182, 0.255 +- 0.007 /s (0164 left out: its ESKF ran 18 m off in the takeoff); held-out 0185 0.270; the noodle runs 0109-0133 0.239
+drag_dy: 0.255                # measured weakly (the same runs 0.192 +- 0.079, little lateral motion; 0185 0.238); a quad's rotor drag is the same both ways in the rotor plane
+k_h: 0.009                    # literature: Faessler 2018; 0-0.01
+body_cda_m2: 0.025            # estimate: 0.015-0.040 (not identifiable below 3 m/s)
+
+capacity_ah: 5.0              # measured: the charger note
+cell_v_rest: 4.123            # measured: run 0090 at rest
+pack_r0_ohm: 0.062            # measured: fit_pack on 0154-0160, 0166, 0167, 0182 (the logged current against the voltage), 0.044-0.068 over tau_1 3-30 s; Neel 0.052-0.068
+pack_r1_ohm: 0.061            # measured: the same, 0.060-0.073 over tau_1 3-30 s (the prior's 0.01-0.05 too low); held-out 0185's voltage RMS 0.099 V (0.035: 0.363 V)
+pack_tau1_s: 15.0             # Neel's 8-20 s: not identifiable on flights of 13-47 s (fit_pack's profile is flat over 3-30 s)
+avionics_a: 1.0               # measured: lockstep MSP_ANALOG on the pad reads ~0.9 A at this value (to fit on the logs' pad)
+
+# The sensors (native/sim/sensors/imu.hpp), body FRD, x, y, z
+imu_gyro_noise_dps: 0.0031, 0.0031, 0.0032     # measured: fit_imu_noise on 0184's pad (datasheet 0.0028); held-out 0185 ratio 0.93
+imu_acc_noise_mss: 6.9e-4, 6.9e-4, 6.9e-4      # literature: the ICM-42688-P datasheet (at acc_lpf 10 not identifiable: under a count at rest)
+imu_vib_acc_1x_mss: 5.6, 4.7, 2.7              # measured: score_imu --fit on 0154-0160, 0166, 0167 (acc_lpf 100), the MSP IMU's 1-95 Hz RMS in HOVER; held-out 0185 (acc_lpf 10) 4.0/4.8/4.9 counts against 6.2/5.0/4.3. The 100 Hz walk comes out 5-15 deg (the logs' 3-6)
+current_meter_scale: 1.08                      # with cp0: C_P0 x scale measured 0.072, split at a figure of merit 0.55; 0.9-1.3
+
+# The gyro of /fc/imu (the board's MSP link: what the fusion integrates), 2026-11-22 (native/sim/sensors/imu.hpp MspGyro; Neel's approval to make
+# the simulator's gyro realistic). The block above is the chip as the FC samples it; these are what the real flights' gyro has beyond it. Every
+# term OFF by deleting its line. The seed is the run's, so a run is repeatable. Frodo 0180 (no plant file for Frodo or Bilbo yet): flight noise
+# 0.032, 0.018, 0.014 deg/s/sqrt(Hz); Allan bias instability 0.0004-0.0009 deg/s (calibration/frodo/2026-09-21_imu_static_180s.json).
+imu_msp_gyro_flight_noise_dps: 0.0164, 0.0277, 0.0130   # measured, then fitted: white vibration noise AT THE CHIP at the hover's rotor speed (grows with omega^2, nothing on the pad), added to the datasheet noise above. Target: the robust first-difference density of the raw MSP gyro in the 4.5 s hover before the course, Gollum 0128 / 0130 / 0134 / 0135 (not 0185): 4.8e-4, 7.5e-4, 2.5e-4 rad/s/sqrt(Hz) (the same flights' course: 6.2e-4, 1.0e-3, 3.3e-4; the pad 1e-4..2.5e-4, one count). MSP reports the gyro after the FC's filters, so the chip-level value that reproduces that is fitted in the simulator (tools/sim_racing/gyro_density.py on the real log and on the run)
+imu_msp_gyro_scale_err_max: 0.005, 0.005, 0.005         # estimate: +-0.5 % a run, uniform, per axis (the ICM-42688-P's datasheet sensitivity tolerance, not calibrated by the FC). The real logs cannot resolve it: the yaw the filter had to correct against the gates over 0134 / 0130's 360-375 deg of turning is +0.7 % / -0.3 % of the turn (no better than the bias error over 55 s, 2 deg), so |scale error| < ~1 % and 0.5 % is within it. Conservative = kept at the larger rough figure
+imu_msp_gyro_bias0_sigma_dps: 0.03, 0.03, 0.03          # measured: the gyro's mean the ESKF seeds from the pad window (est wb at arming), 15 values over Gollum 0122 / 0127 / 0134 / 0135 and Frodo 0180: rms 0.032 deg/s; calibration/*/README.md static biases are all under 0.05 deg/s. A draw a run, N(0, sigma); the fusion estimates it on the pad
+imu_msp_gyro_bias_walk_dps: 6.2e-4, 4.9e-4, 7.6e-4      # measured: Allan bias instability B at its floor tau (Gollum 2026-09-21_imu_static_180s.json: 0.00113 @ 10 s, 0.00127 @ 20 s, 0.00139 @ 10 s deg/s), as a random walk K = B sqrt(3 / tau) deg/s/sqrt(s) (sigma_Allan(tau) = K sqrt(tau / 3)). Static, at rest
+imu_msp_gyro_bias_walk_flight_dps: 0.0009, 0.0004, 0.0035   # fitted, deg/s/sqrt(s) more at hover rotor speed (grows with omega^2): the filter's gyro-bias estimate wanders over a 56 s flight by std 0.0085 / 0.0055 / 0.028 deg/s on Gollum 0134 / 0135 (not 0185), the simulator's with only the static walk 0.0036 / 0.0018 / 0.0031: the quadrature difference over sqrt(56 s). CONSERVATIVE: the filter's estimate also absorbs what is not gyro bias (heading error, scale), so this may be more than the gyro does
+imu_msp_pad_gyro_floor_dps: 0, 0.0095, 0.0285    # measured, then fitted: the ARMED drone still on the pad (idle, then the RAMP's spin-up), white at the chip, density floor + slope a (a = (rotor speed / hover)^2: ~0.05 idle, ~0.36 at the RAMP's end). Target: the MSP gyro's sd per axis (deg/s) in ARMED_IDLE / RAMP on Gollum 0122, 0127, 0128, 0130, 0134, 0135 (not 0185): mean 0.14 0.27 0.40 / 1.05 1.15 0.44 (the same pads before arming: 0.04). The simulator without it is 0.04 / 0.14: the real armed pad is 4-10x noisier
+imu_msp_pad_gyro_slope_dps: 0.20, 0.208, 0.010   # fitted with the floor above (deg/s / sqrt(Hz) at the chip)
+imu_msp_pad_acc_floor_mss: 0, 0.0006, 0.0008     # measured, then fitted: the accelerometer's, same form (m/s2 / sqrt(Hz) at the chip, so behind the FC's acc_lpf_hz). Target: the MSP accelerometer's sd per axis (counts) in ARMED_IDLE / RAMP at acc_lpf_hz 10, the configuration the simulator flies: Gollum 0087, 0088, 0090 (boot 6, the 2026-09-18 dump) 0.8 1.8 1.5 / 5.2 5.7 6.5; held out 0091-0099 0.9 1.7 1.6 / 5.6 7.3 8.0 (before arming 0-0.5). Refitted 2026-11-22: the first fit (0, 0.0037, 0.005 / 0.10, 0.16, 0.10) matched 0122-0135, flown at acc_lpf_hz 100 (4.8 8.8 8.9 / 30 46 26 counts, nearly white at the 200 Hz poll), through the simulator's 10 Hz filter: 4-9x the real noise at 10 Hz, all of it under 10 Hz, so the rigid pad's specific force wandered 10-24 counts over 0.125 s and Betaflight and the ESKF's pad ZUPT tilted 0.3-0.6 deg before the liftoff
+imu_msp_pad_acc_slope_mss: 0.024, 0.017, 0.020   # fitted with the floor above (the first fit scaled per axis by the ratio of the 10 Hz target to the simulator's sd with it)

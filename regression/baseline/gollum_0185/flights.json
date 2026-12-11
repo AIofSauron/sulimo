@@ -1,0 +1,198 @@
+[
+ {
+  "armed_s": 173.0800000000436,
+  "boxes": [
+   "ARM",
+   "ANGLE",
+   "HORIZON",
+   "ANTI GRAVITY",
+   "MAG",
+   "HEADFREE",
+   "HEADADJ",
+   "CAMSTAB",
+   "PASSTHRU",
+   "BEEPER",
+   "LEDLOW",
+   "CALIB",
+   "OSD DISABLE",
+   "TELEMETRY",
+   "SERVO1",
+   "SERVO2",
+   "SERVO3",
+   "BLACKBOX",
+   "FAILSAFE",
+   "AIR MODE",
+   "3D",
+   "FPV ANGLE MIX",
+   "USER1",
+   "USER2",
+   "USER3",
+   "USER4",
+   "PID AUDIO",
+   "MSP OVERRIDE",
+   "STICK COMMANDS DISABLE",
+   "BEEPER MUTE",
+   "READY"
+  ],
+  "camera_pitch": {
+   "delta_deg": 3.489558244208894,
+   "file_deg": -2.2,
+   "gate": "1",
+   "iqr_deg": 0.05090819972748317,
+   "n": 15,
+   "ok": true,
+   "range_m": 8.142199247772766,
+   "tilt_deg": 1.289558244208894
+  },
+  "end_reason": "session ended with the run open",
+  "engaged": true,
+  "estimator_predict_max_ms": 0.0,
+  "handback": false,
+  "have_baro": true,
+  "killed": true,
+  "land_reason": "4.0 m off the path (> --course-corridor-m 4.0)",
+  "override_config": [
+   true,
+   "mask 15 (0b1111: roll+pitch+throttle+yaw); ARM AUX1 1600-2100, OVERRIDE AUX5 1700-2100 (from <repo>/onboard/fc_config/gollum/2026-09-22_1_acclpf10/dump_all.txt)"
+  ],
+  "poller": {
+   "imu": 34440,
+   "ticks": 45775,
+   "timeouts": 0
+  },
+  "verdict": [
+   [
+    "MSP link",
+    true,
+    true,
+    "395 replies, 0 timeouts, error None"
+   ],
+   [
+    "FC status",
+    true,
+    true,
+    "ok"
+   ],
+   [
+    "disarmed",
+    true,
+    true,
+    "ok"
+   ],
+   [
+    "ANGLE mode",
+    true,
+    true,
+    "active now (modes ['ANGLE', 'USER1'])"
+   ],
+   [
+    "PID profile",
+    true,
+    true,
+    "3 in the Configurator (CLI profile 2)"
+   ],
+   [
+    "mode names",
+    true,
+    true,
+    "31 modes from MSP_BOXIDS"
+   ],
+   [
+    "override switch off",
+    true,
+    true,
+    "off"
+   ],
+   [
+    "override mask and switches",
+    true,
+    true,
+    "mask 15 (0b1111: roll+pitch+throttle+yaw); ARM AUX1 1600-2100, OVERRIDE AUX5 1700-2100 (from <repo>/onboard/fc_config/gollum/2026-09-22_1_acclpf10/dump_all.txt)"
+   ],
+   [
+    "arming blockers",
+    true,
+    true,
+    "[]"
+   ],
+   [
+    "attitude level",
+    true,
+    true,
+    "roll -0.1 pitch 0.4 deg"
+   ],
+   [
+    "battery",
+    true,
+    true,
+    "25.05 V, 6S (pinned), 4.17 V/cell (min 3.4); lands under 20.4 V loaded"
+   ],
+   [
+    "hover throttle",
+    false,
+    true,
+    "0.215 (measured)"
+   ],
+   [
+    "barometer",
+    false,
+    true,
+    "FC reports a baro"
+   ],
+   [
+    "logging",
+    true,
+    true,
+    "last record 0.0 s ago, <n> GB free in <runs>"
+   ],
+   [
+    "camera",
+    true,
+    true,
+    "30 frames in 1 s (want 30)"
+   ],
+   [
+    "IMU at rest",
+    true,
+    true,
+    "200 Hz, |a| 9.83 m/s2 (std 0.00), |w| 0.04 deg/s (min 40.0 Hz)"
+   ],
+   [
+    "estimator seeded",
+    true,
+    true,
+    "gravity residual 0.000 m/s2, gravity 9.8425 m/s2 from the seed, spawn yaw 0.0 deg, gyro bias [-0.01, -0.03, 0.02] deg/s"
+   ],
+   [
+    "estimator at rest",
+    false,
+    "True",
+    "at_rest 68% of 1.5 s, |v| 0.000, tilt [-0.11, -0.44] deg, sig_p 1.73 m"
+   ],
+   [
+    "native modules",
+    true,
+    true,
+    "estimator and detector (exact fast paths {'hsv_formula': True, 'edge_dt': True, 'roi_blur': 0}) with the v2 corners, mode V1pV2, cuda: not built in C++"
+   ],
+   [
+    "vision cross-check",
+    false,
+    false,
+    "not implemented: gate 1 vs the map needs the detector on real frames (TODO 6)"
+   ],
+   [
+    "pad camera height",
+    true,
+    true,
+    "0.085 m, the camera's pitch measured on the pad"
+   ],
+   [
+    "geofence",
+    true,
+    true,
+    "the course's box: N -22.0..26.6 m, E -3.0..22.2 m, 5.09 m up (the path to the stop +- 3 m, 2 m behind the start, its top + 1 m), from the pad"
+   ]
+  ]
+ }
+]

@@ -1,0 +1,48 @@
+# sim/scenarios/course_gazebo_tilt25_splits.yaml -- FULL GAZEBO SITL INVERTED SPLIT-S VALIDATION
+# Flies courses/pq1/traj_loop21_yaw_tilt25_splits.csv (28-col full-attitude CSV, 10.3 s / 10.2 s laps,
+# 115 deg closed-loop inverted Split-S over gate 9t into 9b, quadratic drag kq=0.0088 matching gollum_plant.yaml,
+# tilt-prioritized SO(3) attitude control, within Gollum SITL 440 deg/s rate cap) on real Betaflight 4.4.3 lockstep
+# SITL + Gazebo Harmonic venue world + V3/ml_gsc perception + 15-state ESKF.
+kind: sim
+description: inverted Split-S over 9t->9b on Gazebo (25 deg tilt, tilt-prioritized SO(3), quadratic drag, 10.2 s laps)
+drone: gollum
+profile: course
+args: [--fake-camera-real, --camera-fps, "30", --camera-pitch, file, --min-free-gb, "0", --native-cuda, allow,
+       --cam-dt-ms, "-11", --pad-max-reproj-px, "2.5",
+       --course-se3-table, courses/pq1/traj_loop21_yaw_tilt25_splits.csv,
+       --camera-tilt-planned-deg, "25",
+       --course-se3-drag, "0.255", "0.255", "0.0",
+       --course-se3-drag-kq, "0.0088",
+       --course-se3-allow-inverted,
+       --course-se3-tilt-pri,
+       --course-se3-thr-slew, "4.0",
+       --course-se3-w-max-dps, "430.0",
+       --course-se3-ex-max, "1.0",
+       --course-se3-ev-max, "2.5",
+       --course-se3-int-sigma, "4.0",
+       --course-se3-predict-s, "0.03",
+       --course-se3-ff-lead-s, "0.01",
+       --course-se3-ff-lead-thrust-s, "0.025",
+       --course-se3-ff-lead-yaw-s, "0.01",
+       --max-tilt-deg, "75.0",
+       --max-throttle, "0.95"]
+# No params block (runs/course.yaml already sets DET_CAMERA_TILT_DEG: 25 and DET_CALIB is 1 by default;
+# ml_gsc refuses a second --run-config).
+sim:
+  world: gazebo
+  fc: betaflight
+  lockstep: true
+  sitl_config: gollum_lockstep_rate
+  rtf: 0.5
+  stage: false
+  look: venue
+  plant_file: tools/ros2/plant/gollum_plant.yaml
+  launch: {detector_mode: ml_gsc}
+score: [gates, track, freeze, seq_check, link, fixes, esterr, clocks, timing]
+timeout_s: 600
+expect:
+  exit_code: 0
+  phases: [TAKEOFF, HOVER, COURSE, LAND]
+  land_reason: stop reached
+  checks: [seq_check]
+  max: {strikes: 0, gates_outside: 0}

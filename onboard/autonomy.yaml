@@ -1,0 +1,167 @@
+# autonomy.yaml -- settings for start_sequence.py, the boot-time autonomy service.
+#
+# Keys are start_sequence.py's long options with "_" for "-" (hover_throttle for
+# --hover-throttle); `start_sequence.py --help` lists them all. `defaults:` applies to
+# every drone, then `drones.<name>:` on top, the name read from ~/.drone_name on the board.
+# Command-line flags win over both. Pushed to the board with ./sync-drone.sh DRONE push.
+
+defaults:
+  # The conservative first hover (2026-09-16): Betaflight ANGLE holds level on centred
+  # sticks (no attitude commands from the Jetson, so it may drift), and the Jetson
+  # closes only altitude, on the FC baro, with throttle kept near hover.
+  fc_mode: angle            # course_0185 fallback (aux 5 1 4 900 2100); standard for se3 since 2026-12-08 is RATE only (aux 5 empty)
+  law: course               # the course law on the full map fusion: what Gollum 0185 flew (2026-09-22), the default since 2026-09-24
+                            # (level -- sticks centred, throttle from the altitude PID -- until then)
+  # Thrust was taken to be the same on every drone (decision 2026-09-17): both numbers are
+  # Bilbo's, from the --ramp runs of 2026-09-16, the pilot's read of a free hover. Frodo's
+  # first autonomous liftoffs (runs 0023/0028, 2026-09-18) measured it at 0.22 -- see
+  # drones.frodo below -- so 0.25 stays only for the drones with no measurement yet, and
+  # is ~15 % high in throttle (~30 % in thrust) if they are built like Frodo.
+  # A starting point for a drone nobody measured: PREFLIGHT refuses to fly on it (2026-12-07). Measure the drone's own and put
+  # it, with the loaded voltage it was measured at, under drones.<name>.
+  hover_throttle: 0.215     # Gollum's (drones.gollum below carries the measurement)
+  hover_v_ref: 23.2         # V loaded, where hover_throttle was measured: the hover follows the battery in flight (0: it does not)
+  hover_v_exp: 1.0          # duty ~ 1/V
+  liftoff_throttle: 0.18    # RAMP ends here; the altitude loop then slews up at thr_slew
+  hover_throttle_guess: 0.40  # ballpark hover; used only if hover_throttle is unset
+  # The camera's frame stamp against the IMU clock: the frame was really exposed this
+  # much later than the stamp says (negative = earlier). Measured 2026-09-19 from
+  # rotation alone (gyro against optical flow, tools/replay/cam_imu_offset.py) on
+  # start_sequence's own runs 0092/0093/0097/0100/0101: -21..-25 ms, and the fused
+  # replay's NIS agrees (METHOD 3.5-3.6). The stamp is the camera driver's push time,
+  # after exposure. The +20 flown until then came from PnP-bias sweeps confounded by the
+  # 5-6 deg camera-pitch error. Fleet-wide (camera, driver, stamping), Gollum-measured.
+  cam_dt_ms: -22.0
+  thr_band: 0.10            # throttle held to hover +- 0.10 (floor only once lifted)
+  max_throttle: 0.55        # hard cap on top of the band
+  thr_slew: 0.30            # throttle fraction per second; look at it again before a table faster than lap60, with se3's rate limit
+  # The altitude loop as physics (2026-09-18, run 0023): alt_kp/kd/ki are DERIVED from a
+  # natural frequency, a damping ratio and this drone's hover_throttle through the thrust
+  # map (hover_controller.alt_gains_from), so the response is the same on every airframe.
+  # At Frodo's 0.21: kp 0.024/m, kd 0.026 per m/s, ki 0.0045. The fixed 0.08/0.05 below
+  # were tuned at the sim's 0.38 and were 2.7 rad/s undamped on Frodo; they apply only
+  # with alt_omega 0. The preflight's `control` line prints what results.
+  # 1.5 is what run 0035 flew (2026-09-18, the first 30 s hold, with control pid): altitude
+  # 1.13 +- 0.05 m for a 1.14 reference, throttle 0.2113 +- 0.0013, no oscillation. Runs
+  # 0031-0033 floated 0.6 m low at this omega, but on a flat pack (21.7 V) with pd: the
+  # integrator, not stiffness, is what carries a hover-throttle error. 2.0 was tried on
+  # paper for an hour and never flown; the flown value stays.
+  alt_omega: 1.5            # rad/s (period 4.2 s; the sim's tuning was ~1.4 at its 0.38)
+  alt_zeta: 0.8
+  thrust_map_exp: 2         # thrust ~ throttle^2: rpm^2, and what 0023's four segments fit
+  thr_floor_frac: 0.7       # hover law: never below 0.7 x hover (49 % thrust: a descent, not a drop)
+  alt_kp: 0.08              # throttle per m of altitude error (fallback, alt_omega 0)
+  alt_kd: 0.05              # throttle per m/s of climb-rate error (fallback, alt_omega 0)
+  alt_ki_level: 0.03        # throttle per m*s, only once lifted and within 0.30 m of the reference
+  alt_i_max: 0.05           # integrator clamp
+  liftoff_m: 0.15
+  # 1.35 = the opening centre: where every gate mode wants to be, and where the camera sees
+  # the whole ring. The 0.75 of the conservative first hover (on the baro) was still what
+  # mode 2 flew on 2026-09-18 (runs 0031-0033: the command passes no --hover-alt), so the
+  # "not at the desired altitude" was partly the reference. Must stay under fence_up.
+  hover_alt: 1.35
+  climb_mps: 0.2
+  descent_mps: 0.2
+  hover_s: 4.0              # the hover before the next phase: 4 s, what the course flew (Frodo 0192, 2026-09-21)
+  ceiling_margin_m: 0       # off (2026-09-18): fence_up is the ceiling, and the hover throttle follows the battery
+                            # (hover_v_ref). It was 0.40 and landed Gollum's two rockets, 0087/0088, at 0.25
+  fence_up: 1.5             # land above this, m on the ESKF height (--law course: its path box instead)
+  max_flight_s: 600.0       # the default flight time is 10 min since 2026-09-22 (owner; 45 until then -- every
+                            # profile sets its own: hover 60, circle 90, sysid 80, course 600)
+  min_cell_v: 3.4           # the pad's floor; 0185 also landed under it in flight, dropped 2026-10-26 (owner)
+  rc_hz: 100                # every RC frame costs one FC serial tick: 2000/s on Gollum since 2026-09-19
+                            # (serial_update_rate_hz), ~100/s on an FC still at the default 100
+  preroll_s: 10.0
+  override_mask: 15         # all four sticks: what Gollum 0185 flew (2026-09-22), the default since 2026-09-24 (4 = throttle only, the
+                            # pilot flying roll, pitch and yaw, from 2026-09-16 to the first hovers).
+                            # Bits are receiver channels AETR: throttle is bit 2 (mask 8 is yaw)
+  mask_check: dump          # the newest fc_config/<drone>/*/dump_all.txt; never `cli` from boot (a CLI
+                            # reboot leaves Bilbo's FC silent until a power cycle)
+
+# Per-drone overrides, on top of defaults. Gollum is the drone this repository flies; Bilbo's and
+# Frodo's entries are kept (owner, 2026-09-24) because they are measured calibration, with the
+# recordings and READMEs under calibration/<drone>/. What genuinely differs per drone is the IMU
+# calibration: `accel_scale` is 1 / that drone's own six-side fit (a GAIN, true / measured: the filter multiplies by it) and
+# `sigma_wb0` the gyro-bias prior from its own Allan curve, both from
+# calibration/<drone>/README.md. Until 2026-09-17 nothing applied either, so the READMEs
+# still describe them as measured-but-unused; start_sequence.py now reads them from here.
+drones:
+  bilbo:
+    accel_scale: [1.00311, 1.00050, 0.99940]  # 1 / the fit [0.9969, 0.9995, 1.0006], calibration/bilbo/README.md, 2026-09-15; the
+                                              # fit itself stood here until 2026-12-07, which doubled the error it was to remove
+    sigma_wb0: 0.003                          # rad/s, 20 min static 2026-09-16
+  frodo:
+    accel_scale: [1.00259, 1.00080, 0.99976]   # 1 / the fit [0.99742, 0.9992, 1.00024], calibration/frodo/README.md, 2026-09-16, kept
+                                               # over the 09-21 ./cal fit [0.99396, 0.99662, 1.00218] (owner, 2026-09-21); the fit
+                                               # itself was flown (0160-0180) and stood here until 2026-12-07
+    sigma_wb0: 0.001                          # rad/s, 20 min static 2026-09-16
+    # Measured 2026-09-18 from the first autonomous liftoffs (runs 0023 and 0028, full 6S at
+    # 24.4 V): throttle against the vertical acceleration the gate and the FC baro agreed on,
+    # through a quadratic throttle->thrust map, gives 0.21-0.23 on every segment (climb at
+    # 0.26, decel at 0.16, fall at 0.19, 0028's climb at 0.28). Set a shade low on purpose:
+    # a P term lifts it the last 0.01 (12 cm low); a high value is a drone that cannot come
+    # down (0023 rocketed to 2.3 m at 0.27 on the fleet 0.25). calibration/frodo/README.md 14.
+    # Frodo's own (Brian, 2026-12-08): onboard/pad_run_report.py's hover throttle fit on its first three cage hovers (RATE,
+    # HoverController, 18 s settled each): 0241_auto 0.2256 at 22.45 V loaded, 0242_auto 0.2270 at 22.18 V, 0243_auto 0.2315 at
+    # 22.12 V; at 23.2 V 0.2182, 0.2170 and 0.2207, mean 0.2186. Those three flew on 0.215 with the defaults' hover_v_ref 23.2
+    # (Gollum's, as Gimli had it that day). Until 2026-12-08 0.21 with hover_v_ref 0 (a constant hover, as flown through 0192).
+    # hover_v_exp 1.0 from the defaults.
+    hover_throttle: 0.219
+    hover_v_ref: 23.2
+  gollum:
+    accel_scale: [1.00467, 1.00349, 0.99833]   # 1 / the fit [0.99535, 0.99652, 1.00167], calibration/gollum/README.md, 2026-09-21
+                                               # (./cal); the fit itself was flown (0185) and stood here until 2026-12-07
+    # sigma_wb0 unset (falls back to the 0.005 module default): the 346 s static is too
+    # short for the flight-length Allan term the other two were set from. TODO step 4.
+    # Measured in run 0090 (2026-09-18, mode 2 from the pad, props on, flown at 0.2): 0.236 in the
+    # steady hover and hold at 23.19 V loaded, 19 A (24.74 V resting; the alt integrator carried the
+    # 0.036 the yaml's 0.2 was short). 0087 rocketed at the fleet 0.25; its peak's 0.215 was a coast.
+    # hover_v_ref makes it follow the battery in flight: duty ~ 1/V (hover_controller.hover_throttle_at).
+    hover_throttle: 0.215     # the shorter landing gear's value (Gollum 0155-0160, 0.03-0.07 m sd, no
+                              # overshoot): what Gollum 0185 flew (2026-09-22), the default since 2026-09-24. 0.236 was the noodles' (0147 overshot on it)
+    hover_v_ref: 23.2
+    hover_v_exp: 1.0
+  gimli:
+    accel_scale: [0.99900, 0.99603, 0.99580]   # 1 / the fit [1.00100, 1.00399, 1.00422], 2026-12-10 (./cal, run 0087;
+                                               # tools/calibrate_drone.py accel_gain); the fit's offsets are on the FC
+                                               # (acc_calibration = -2,-3,-19,1). Was [1.00298, 0.99606, 0.99534] (run 0070, 2026-12-09)
+    sigma_wb0: 0.001    # rad/s, 600 s static 2026-12-09 (./cal, run 0072): worst term x 3 (calibration/gimli/README.md). Was 0.0005
+                        # from the 1200 s log of 2026-12-07 (run 0026); Alexander chose the new log's value (2026-12-09)
+    # Gimli's own: updated from 0.207 (2026-12-08 cage hovers at low 20.6-21.5 V packs, which left -0.81 to -1.10 m/s^2 trim
+    # error and TAKEOFF timeouts on every venue flight) to 0.217 at 23.2 V from the 4 venue flights 0065/0066/0067/0084
+    # (near-hover 0.217-0.219 @ 23.2 V, matching identical 8" siblings Frodo 0.219 and Legolas 0.220). hover_v_exp 1.0 from defaults.
+    hover_throttle: 0.217
+    hover_v_ref: 23.2
+  legolas:
+    accel_scale: [0.99918, 1.00004, 0.99987]   # 1 / the fit [1.00082, 0.99996, 1.00013], calibration/legolas/README.md, 2026-12-08
+                                               # (./cal, run 0002); the fit's offsets are on the FC (acc_calibration = 2,-4,-13,1)
+    sigma_wb0: 0.0005   # rad/s, from the 300 s static log (run 0003, 2026-12-08) by Gimli's rule: the worst term, x's drift of
+                        # 0.0092 deg/s over the run, x 3 = 4.8e-4 rad/s, at the 0.0005 step. Set at Alexander's word (2026-12-08):
+                        # calibration/cal.yaml calls a short log too short for the slow drift; a 20-minute log would confirm it
+                        # (calibration/legolas/README.md). 0010_auto and 0011_auto flew on the 0.005 module default
+    # Legolas's own (2026-12-08): onboard/pad_run_report.py's hover throttle fit on its first cage hover, 0010_auto
+    # (runs/planned/cage_hover_15deg.yaml, RATE, HoverController, 17.4 s settled): 0.2170 at 23.53 V loaded, 0.2201 at 23.2 V.
+    # 0011_auto (the se3 stationary hover) flew 0.218 at 23.33-23.44 V, 0.219-0.220 at 23.2 V. It replaces the starting
+    # value, Gimli's 0.207, which the two flew on. hover_v_exp 1.0 from the defaults.
+    hover_throttle: 0.220
+    hover_v_ref: 23.2
+  gandalf:
+    # All four are Legolas's values, copied 2026-12-10 (Brian: the frame is the same as Legolas's, "gandalf has the same fc", "copy legolas hover throttle";
+    # calibration/gandalf/README.md). None was measured on this board.
+    accel_scale: [0.99918, 1.00004, 0.99987]   # drones.legolas's, 2026-12-08 (run 0002 there); Legolas's FC holds that fit's offsets
+                                               # (acc_calibration = 2,-4,-13,1); this drone's FC has not been read
+    sigma_wb0: 0.0005   # rad/s, drones.legolas's, from Legolas's 300 s static log (run 0003 there, 2026-12-08)
+    hover_throttle: 0.220   # drones.legolas's: its first cage hover, 0010_auto there (0.2201 at 23.2 V, 2026-12-08). A cage hover on
+                            # this drone replaces it (docs/runbooks/add-a-drone.md, step 6)
+    hover_v_ref: 23.2
+
+  aragorn:
+    accel_scale: [1.00181, 0.99697, 0.99824]   # 1 / the fit [0.99819, 1.00304, 1.00176], calibration/aragorn/2026-12-10_accel_six_side.json
+                                               # (run 0014); the fit's offsets are NOT on the FC yet
+    hover_throttle: 0.207
+    hover_v_ref: 23.2
+
+# camera: overrides of sysid_logger.yaml's camera section, same keys. The flight exposure
+# profile lives there (argus_props: pinned short exposure, floating gain, anti-banding, TNR
+# and edge enhancement off); override it here only for a per-drone or per-venue value, e.g.
+#   argus_props: "exposuretimerange='1000000 1000000' gainrange='1 16' ispdigitalgainrange='1 4' aeantibanding=0 tnr-mode=0 ee-mode=0"

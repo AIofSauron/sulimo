@@ -1,0 +1,54 @@
+# The real clips tools/time_detector.py times the detectors on (on the Orin at 25 W; docs/runbooks/day-one-preflight.md "Time a detector").
+#
+# TIMING ONLY (Neel 2026-12-06: "0185 and 200 footage can go onto the drone, absolutely", for timing). A clip here measures how long
+# each detector takes on real frames, never what it sees: no tool fits, tunes, calibrates or scores on these clips. 0185 stays the
+# golden held-out log (never trained or tuned on). The original logs were only read; every clip is a new file.
+#
+# Each clip is the camera's own pictures (1920x1080 H.264, CRF 16, yuv420p: the format of models/probe/probe_clip.mkv; mode_probe
+# decodes them and resizes to the tap as the camera node does) and CLIP.pose.csv, the flown estimator's pose at each frame (GSC needs
+# the attitude, else every group abstains and its cost is understated). Cut with tools/ros2/probe_clip.py (the 0185 / 0200 clips with
+# --timing-only, which writes "TIMING ONLY" into the pose file); the exact commands are below each entry. The files are not in git
+# (about 37 MB each): the manifest tools/models_manifests/models-2026-12-08.txt lists them as release assets,
+# tools/fetch_models.sh --url <release-url> installs them and `sync-drone.sh push` sends models/.
+#
+# The windows were chosen as the hardest stretches for the detectors' cost: the most gates in view at once (the most candidates,
+# instances and GSC groups per frame), the 9t/9b stack close up, gate passes and the fastest turns of those flights.
+# Order = the table's order. `default: true` clips are timed when --clips is not given.
+
+clips:
+  0122_probe:
+    file: models/probe/probe_clip.mkv            # the existing canned clip (manifest models-2026-11-10 onwards)
+    source: gollum/0122_auto
+    frames: 150
+    default: true
+    why: >-
+      the launch self-check's own clip (5 s, looped); kept so every table compares with the preflight's check 11 and earlier audits
+  0185_stack:
+    file: models/probe/timing_0185_stack.mkv
+    source: gollum/0185_auto
+    frames: 360
+    first: 2809                                  # camera.mkv index (camera frames 2839..3198), 93-105 s after the first camera frame
+    default: true
+    why: >-
+      the 9t/9b stack at close range (9b, then 9t; both openings and their posts fill the frame), then the turn away from it
+      (152 deg/s yaw, the fastest of 0185); the densest stack scene of 0185
+    cut: python3 -s tools/ros2/probe_clip.py LOGS/gollum/0185_auto models/probe/timing_0185_stack.mkv --frames 360 --first 2809 --timing-only
+  0185_dense:
+    file: models/probe/timing_0185_dense.mkv
+    source: gollum/0185_auto
+    frames: 360
+    first: 3241                                  # probe_clip's auto window: the most mapgate records (1131) of any 360 frames of 0185
+    default: true
+    why: >-
+      the second lap's 9b -> 10 -> 1 -> 2 stretch, 107-119 s, up to 5 gates in view, a 60 deg/s turn and three gate passes
+    cut: python3 -s tools/ros2/probe_clip.py LOGS/gollum/0185_auto models/probe/timing_0185_dense.mkv --frames 360 --timing-only
+  0200_dense:
+    file: models/probe/timing_0200_dense.mkv
+    source: frodo/0200_auto
+    frames: 360
+    first: 1291                                  # probe_clip's auto window: the most mapgate records (1199) of any 360 frames of 0200
+    default: true
+    why: >-
+      frodo 0200, 43-55 s, 5 -> 6/10 -> 1 -> 2 -> 4: up to 5 gates in view (164 sightings in one second), the 9t/9b stack at range,
+      a 49 deg/s turn; another drone's camera and another day's light
+    cut: python3 -s tools/ros2/probe_clip.py LOGS/frodo/0200_auto models/probe/timing_0200_dense.mkv --frames 360 --timing-only

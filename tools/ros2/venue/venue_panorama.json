@@ -1,0 +1,27 @@
+{
+ "source": "<flightlogs>/gollum/0185_auto",
+ "frames_used": 970,
+ "step": 5,
+ "width": 4096,
+ "el_band_deg": [
+  -8.0,
+  70.0
+ ],
+ "el_seen_deg": [
+  -7.9541015625,
+  30.102539062499996
+ ],
+ "hole_fraction_in_seen_rows": 0.06878577728974654,
+ "camera_tilt_deg": 1.27,
+ "gate_mask_grow": 1.4,
+ "floor_hsv_median": [
+  30.0,
+  94.0,
+  21.0
+ ],
+ "floor_srgb": [
+  21,
+  21,
+  13
+ ]
+}

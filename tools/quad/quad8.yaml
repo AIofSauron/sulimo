@@ -1,0 +1,50 @@
+# tools/quad/quad8.yaml -- a generic 8-inch quadrotor for tools/quad/model.py (2026-10-08).
+#
+# Not one of our drones: an 8-inch, 6S quad of the class Gollum belongs to, put together from
+# open-source data so the course spline can be timed against a model before Gollum's own
+# dynamics are fitted. Fitting Gollum replaces the numbers in a copy of this file, not the model.
+#
+# Each value says where it comes from:
+#   [data]      a published measurement
+#   [sim]       what an open-source simulator uses for its airframe
+#   [estimate]  a lumped-mass or rule-of-thumb figure: nothing has measured it
+#
+# The lumped-mass estimate behind mass and inertia (a generic 8-inch long-range build with a
+# companion computer): frame 0.26 kg (its arms 0.10 of it), four motors of the 2807 class 0.22,
+# four 8-inch props 0.036, the FC and a 4-in-1 ESC 0.04, a 6S 3000 mAh pack 0.45, a camera and a
+# companion computer 0.25, wiring and receiver 0.05: 1.31 kg. Inertia: the motors and props as
+# points at the arm's end, the arms as rods, the rest a 0.16 x 0.12 x 0.08 m box at the centre.
+
+airframe:
+  mass_kg: 1.30         # [estimate] the lumped sum above
+  arm_m: 0.175          # [estimate] centre to a motor: a 350 mm wheelbase, the usual 8-inch frame
+                        # (8-inch props need >= 0.144 m to clear each other on a QUADX)
+  ixx: 0.0065           # [estimate] kg m^2, roll: the lumped model gives 0.0061 in roll, 0.0070 in pitch
+  iyy: 0.0065           # [estimate] kg m^2, pitch: kept equal to roll, as the open-source models do
+  izz: 0.0120           # [estimate] kg m^2, yaw: the lumped model's 0.0120
+
+rotor:
+  prop_d_m: 0.2032      # 8 inches
+  ct: 0.098             # [data] static thrust coefficient, T = ct rho n^2 D^4 (n in rev/s): UIUC
+                        # Propeller Data Site vol. 1, APC Thin Electric 8x4, apce_8x4_static_2791rd,
+                        # 0.098 at 6989 RPM (0.089-0.098 over 3000-7000 RPM, rising with RPM)
+  cp: 0.040             # [data] static power coefficient, P = cp rho n^3 D^5: the same file, 0.039-0.040
+                        # model.py derives k_f = ct rho D^4 / (4 pi^2) = 5.2e-6 N/(rad/s)^2 and the
+                        # yaw torque per newton k_m / k_f = cp D / (2 pi ct) = 0.0132 m (RotorS and
+                        # PX4's x500 use 0.016)
+  rho: 1.225            # kg/m^3, sea-level standard air
+  omega_max: 1600.0     # [estimate] rad/s (15,300 RPM): an 8-inch prop on a 6S motor of ~1300-1500 KV
+                        # under load. Gives 13.3 N a rotor, a thrust-to-weight of 4.2
+  omega_min: 160.0      # [estimate] rad/s: the idle, a tenth of the ceiling (0.13 N a rotor)
+  tau_m: 0.03           # [estimate] s, the rotor speed's first-order lag. RotorS / PX4 use 0.0125 up and
+                        # 0.025 down for 10-inch research props; the stack's own fit of throttle to
+                        # thrust on our drones (params.yaml MODEL_TAU_A) is 0.05, the ESC included
+
+drag:
+  # specific force: -R diag(lin) R^T v (the rotors' drag, linear, in the body frame) - quad |v| v
+  lin: [0.19, 0.19, 0.0]   # [sim] 1/s: RotorS / PX4's rotorDragCoefficient 8.06428e-5 N s/m per rad/s,
+                           # in the rotor plane only, taken at this model's hover rotor speed (784 rad/s):
+                           # 4 x 784 x 8.06e-5 / 1.30 kg
+  quad: 0.0094             # [estimate] 1/m: the body's parasitic drag, 0.5 rho Cd A / m with Cd A = 0.02 m^2.
+                           # The stack's V5 model, fitted on our own flights (params.yaml MODEL_KQ),
+                           # has 0.0493 for the horizontal plane: a fit of Gollum should decide

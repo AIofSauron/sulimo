@@ -1,0 +1,14 @@
+# aigp_core for a dependent package: aigp_core_setup(<target>) gives it the library, the native/
+# include roots and the numerics flags.
+find_package(OpenCV REQUIRED COMPONENTS core imgproc calib3d videoio)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(AIGP_GST REQUIRED IMPORTED_TARGET gstreamer-1.0 gstreamer-app-1.0 gstreamer-video-1.0)
+set(AIGP_NATIVE_DIR "@NATIVE@")
+set(AIGP_CORE_LIB "${aigp_core_DIR}/../../../lib/libaigp_core.a")
+
+function(aigp_core_setup target)
+	target_include_directories(${target} PRIVATE ${AIGP_NATIVE_DIR} ${AIGP_NATIVE_DIR}/common ${OpenCV_INCLUDE_DIRS})
+	target_compile_options(${target} PRIVATE "SHELL:-idirafter \"${AIGP_NATIVE_DIR}/third_party/eigen3\""
+		-ffp-contract=off -DEIGEN_DONT_PARALLELIZE)
+	target_link_libraries(${target} ${AIGP_CORE_LIB} ${OpenCV_LIBS} PkgConfig::AIGP_GST @AIGP_CORE_CUDA_LINK@ pthread -l:liblapack.so.3)
+endfunction()

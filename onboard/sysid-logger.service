@@ -1,0 +1,36 @@
+# sysid-logger.service -- flight logging from boot: one run directory per flight.
+#
+# Installed by ./autolog.sh install, which substitutes @HERE@ and @USER@ and places this
+# in /etc/systemd/system/. From boot the logger keeps the MSP link and the camera running
+# and writes nothing while the flight controller is disarmed. When the FC arms it opens
+# ~/flightlogs/NNNN_flight/ and writes the last output.preroll_s (10 s) of IMU,
+# status and video first, then the flight; output.stop_delay_s after the disarm the run is
+# finished (video index, binary log trailer, summary.md) and it waits for the next arm.
+# Pulling the battery after a landing therefore loses nothing; pulling it mid-flight leaves
+# a run without a trailer, which export_aigplog.py and sync-drone.sh still read.
+#
+#   journalctl -u sysid-logger -f        console: events, warnings, restarts
+#   ./autolog.sh status | log | runs
+
+[Unit]
+Description=Flight logger: Betaflight telemetry + camera, a run per flight
+After=nvargus-daemon.service
+Wants=nvargus-daemon.service
+ConditionPathExists=/dev/ttyTHS1
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@USER@
+SupplementaryGroups=video dialout
+WorkingDirectory=@HERE@
+ExecStart=/usr/bin/python3 -u @HERE@/sysid_logger.py --armed-only --no-status-line --name flight
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+KillMode=mixed
+TimeoutStopSec=40
+Nice=-10
+
+[Install]
+WantedBy=multi-user.target

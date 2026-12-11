@@ -1,0 +1,143 @@
+{
+ "case": {
+  "argv": [
+   "--drone",
+   "bilbo",
+   "--hover-alt",
+   "0.6",
+   "--climb-mps",
+   "0.3",
+   "--descent-mps",
+   "0.3",
+   "--hover-s",
+   "1",
+   "--preflight-every-s",
+   "0.2",
+   "--config",
+   "",
+   "--mask-check",
+   "dump",
+   "--native",
+   "eskf",
+   "--native-cuda",
+   "allow",
+   "--cells",
+   "4",
+   "--min-free-gb",
+   "0.0",
+   "--console",
+   "all",
+   "--max-session-s",
+   "300",
+   "--fake-pilot",
+   "handback_reengage",
+   "--law",
+   "course",
+   "--fc-mode",
+   "angle",
+   "--hover-throttle",
+   "0.38",
+   "--override-mask",
+   "15",
+   "--camera",
+   "off",
+   "--gate-source",
+   "fake",
+   "--gate-map",
+   "--gate-map-tau-c",
+   "0",
+   "--max-flight-s",
+   "120",
+   "--course-yaw",
+   "handoff",
+   "--hover-v-ref",
+   "16.0",
+   "--course-stop-after-gate",
+   "gate_1",
+   "--course-timeout-s",
+   "15",
+   "--fake",
+   "--runs-dir",
+   "regression/baseline/handback_reengage_course/runs"
+  ],
+  "env": {
+   "machine": "x86_64",
+   "numpy": "1.21.5",
+   "python": "3.10.12",
+   "release": "Ubuntu 22.04.5 LTS",
+   "system": "Linux"
+  },
+  "kind": "fake",
+  "name": "handback_reengage_course"
+ },
+ "files": {
+  "assoc.csv.gz": {
+   "rows": 82,
+   "sha256": "cf3e5f34519649f988709809e5fe54bc685b9899ba35b3a387eaf63b3c910304"
+  },
+  "cmd.csv.gz": {
+   "rows": 965,
+   "sha256": "b2dd0d92d0843cdc036f30f894abe2a047561981a133ef58c53c6a7f6daac951"
+  },
+  "est.csv.gz": {
+   "rows": 833,
+   "sha256": "921888b320c7b69f39e569dbb3dc241a4a651c2d666f97d7b527fec23ba4c363"
+  },
+  "event.csv.gz": {
+   "rows": 83,
+   "sha256": "d22e25dd85313be42015f3adef6b6e14df7070a7a25261c52008c0b357ed1871"
+  },
+  "fc_altitude.csv.gz": {
+   "rows": 50,
+   "sha256": "cf6f102e0521d0e2d3a0cf23c4110f4c882e1c6ab0afc41cf609d901af6c3af4"
+  },
+  "fc_attitude.csv.gz": {
+   "rows": 1219,
+   "sha256": "58bd97de48c90a0e4805cee04f1dc6b582ab4a83d02baed2f5b0f5d425e3410d"
+  },
+  "fc_battery.csv.gz": {
+   "rows": 26,
+   "sha256": "d2973c8405c2fcecb286aa751f8ff7c1a0d1d82456bf7d3ef1d6b57f197e0da5"
+  },
+  "fc_imu.csv.gz": {
+   "rows": 4871,
+   "sha256": "b3456543c10324908fef45a9920b84da4831686c43d046586e2cd2d90f00ad0c"
+  },
+  "fc_rc.csv.gz": {
+   "rows": 123,
+   "sha256": "e506d6c3a0835bf92c8d47b78646b32ab9881a07ef9f4b544c8f6cda99f23f77"
+  },
+  "fc_status.csv.gz": {
+   "rows": 123,
+   "sha256": "63e93a8b65f97490617438bfb6e2579dfa221bcd938a190e845791d0b3206e04"
+  },
+  "flights.json": {
+   "rows": 1,
+   "sha256": "c2b0d1289d8697895b5c0118f099602ecf87a2977e7d4aaf903c9ef7d3899ae8"
+  },
+  "hover.csv.gz": {
+   "rows": 118,
+   "sha256": "21b722df805e2a79810955d35fb52539151d81c4890fab063c462708b38cf933"
+  },
+  "mapgate.csv.gz": {
+   "rows": 891,
+   "sha256": "ba75f4f2208e17c959ad7e8d482d30ef8f47514733153e78382dbf7d97ce8946"
+  },
+  "step_fc_pick.csv.gz": {
+   "rows": 6412,
+   "sha256": "4dd824e457adfbb8ae227cda7365791d7902c0b1db8e26ecb308731a7a3bb050"
+  },
+  "step_fc_reply.csv.gz": {
+   "rows": 6412,
+   "sha256": "57566f4237253fb2f85449cabfa3c91738013daa2558de6a04044fbc0722d16b"
+  },
+  "step_rc_frame.csv.gz": {
+   "rows": 2436,
+   "sha256": "4dfb3452355b3a80a8e922b055ed8550cb3bb95e1ef931472dc30cfac1769f5f"
+  },
+  "step_rc_set.csv.gz": {
+   "rows": 967,
+   "sha256": "d8a1810afedeaab570ef5ff627599763a36779629e14d4672b3830e733f034d2"
+  }
+ }
+}

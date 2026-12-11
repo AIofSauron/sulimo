@@ -1,0 +1,150 @@
+{
+  "acc_1g": 512.0,
+  "gyro_counts_per_dps": 16.4,
+  "runs": [],
+  "six_position": null,
+  "long_static": {
+    "run": "0189_static_level",
+    "duration_s": 175.0,
+    "rate_hz": 661.3,
+    "taus_s": [
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      0.5,
+      1,
+      2,
+      5,
+      10,
+      20
+    ],
+    "gyro": {
+      "x": {
+        "bias_dps": -0.0083,
+        "sd_dps": 0.0321,
+        "noise_density_dps_per_sqrt_hz": 0.00125,
+        "allan_dev_dps": [
+          0.01442,
+          0.0097,
+          0.00698,
+          0.00508,
+          0.00314,
+          0.00229,
+          0.00162,
+          0.001,
+          0.00068,
+          0.00041
+        ],
+        "arw_dps_sqrt_hz": 0.00229,
+        "bias_instability_dps": 0.00041,
+        "bias_instability_tau_s": 20,
+        "drift_dps_over_run": -0.0022
+      },
+      "y": {
+        "bias_dps": -0.0134,
+        "sd_dps": 0.0356,
+        "noise_density_dps_per_sqrt_hz": 0.00138,
+        "allan_dev_dps": [
+          0.01598,
+          0.01067,
+          0.00779,
+          0.00558,
+          0.00357,
+          0.0027,
+          0.00207,
+          0.00156,
+          0.0011,
+          0.00086
+        ],
+        "arw_dps_sqrt_hz": 0.0027,
+        "bias_instability_dps": 0.00086,
+        "bias_instability_tau_s": 20,
+        "drift_dps_over_run": 0.0018
+      },
+      "z": {
+        "bias_dps": 0.0101,
+        "sd_dps": 0.0374,
+        "noise_density_dps_per_sqrt_hz": 0.00145,
+        "allan_dev_dps": [
+          0.01732,
+          0.01169,
+          0.00834,
+          0.00579,
+          0.00379,
+          0.0026,
+          0.00186,
+          0.00109,
+          0.00075,
+          0.00081
+        ],
+        "arw_dps_sqrt_hz": 0.0026,
+        "bias_instability_dps": 0.00075,
+        "bias_instability_tau_s": 10,
+        "drift_dps_over_run": -0.0024
+      }
+    },
+    "accel": {
+      "x": {
+        "mean_mss": -0.0304,
+        "sd_mss": 0.0094,
+        "noise_density_mss_per_sqrt_hz": 0.00037,
+        "allan_dev_mss": [
+          0.00417,
+          0.00281,
+          0.00203,
+          0.0014,
+          0.00089,
+          0.00063,
+          0.00046,
+          0.00027,
+          0.00024,
+          0.00021
+        ],
+        "vrw_mss_sqrt_hz": 0.00063,
+        "bias_instability_mss": 0.00021,
+        "bias_instability_tau_s": 20
+      },
+      "y": {
+        "mean_mss": 0.2041,
+        "sd_mss": 0.0091,
+        "noise_density_mss_per_sqrt_hz": 0.00035,
+        "allan_dev_mss": [
+          0.00402,
+          0.00265,
+          0.00194,
+          0.00143,
+          0.00091,
+          0.00066,
+          0.00048,
+          0.00029,
+          0.00025,
+          0.00032
+        ],
+        "vrw_mss_sqrt_hz": 0.00066,
+        "bias_instability_mss": 0.00025,
+        "bias_instability_tau_s": 10
+      },
+      "z": {
+        "mean_mss": 9.8258,
+        "sd_mss": 0.0056,
+        "noise_density_mss_per_sqrt_hz": 0.00022,
+        "allan_dev_mss": [
+          0.00227,
+          0.0015,
+          0.00107,
+          0.00077,
+          0.00053,
+          0.00039,
+          0.00028,
+          0.00021,
+          0.0002,
+          0.00019
+        ],
+        "vrw_mss_sqrt_hz": 0.00039,
+        "bias_instability_mss": 0.00019,
+        "bias_instability_tau_s": 20
+      }
+    }
+  }
+}

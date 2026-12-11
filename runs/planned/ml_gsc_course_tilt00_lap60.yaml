@@ -1,0 +1,103 @@
+# runs/planned/ml_gsc_course_tilt00_lap60.yaml -- DAY ONE'S FIRST AUTONOMOUS RUN: the course with the camera 0 deg up, about a minute a lap.
+#
+#   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/ml_gsc_course_tilt00_lap60.yaml              a DRY RUN (props off, the default)
+#   ros2 launch aigp_nodes drone.launch.py run:=runs/planned/ml_gsc_course_tilt00_lap60.yaml fly:=true    PROPS ON
+#   python3 -s tools/ros2/bundle.py --run runs/planned/ml_gsc_course_tilt00_lap60.yaml --print      (what it resolves to, without launching)
+#   python3 tools/preflight_day_one.py --drone gollum --run runs/planned/ml_gsc_course_tilt00_lap60.yaml   (check 10 judges this file's tilt and table)
+#
+# Neel 2026-12-05: the first autonomous run on day one is the course with the camera at 0 deg up, at about 1 minute per lap, "or
+# something close to what we did with 0185". It is runs/planned/ml_gsc_course.yaml (same drone, FC dump, profile runs/course.yaml: se3
+# in Betaflight RATE, ml_gsc, every launch argument and node parameter below unchanged) with THREE differences, set below the profile:
+#   - camera_tilt_planned_deg 0 (the course's file says 25): THE CAMERA MUST BE MOUNTED 0 deg UP; the pad measures it at every start
+#     and refuses the takeoff more than 4 deg from 0 (as runs/planned/manual.yaml, the day's piloted flights);
+#   - DET_CAMERA_TILT_DEG 0, the detectors' mount tilt (keep it equal to camera_tilt_planned_deg);
+#   - THE PACE: course_se3_table courses/pq1/traj_loop21_yaw_tilt00_lap60.csv, the same keyframes and course as every per-tilt
+#     table timed under a 4.5 m/s ceiling (gen_traj --v-max 4.5) instead of the 45 deg tilt limit, so every speed is the fast table's
+#     / 1.84: 57.0 s a lap gate 1 to gate 1 (the fast tables 31.0 s), the table 121 s, peak 3.8 m/s (7.0), mean 2.4 m/s (4.5), peak
+#     tilt 12 deg (39); and its heading planned for 0 deg AT THIS PACE (yaw_se3 --objective find on the slow table: the pitch at
+#     speed moves where the camera points; predicted worst gap 0.13 s, none over 0.25 s, against 0.63 s and 4 on the fast tilt-0 table).
+#     Made by `python3 tools/traj/make_tilt_tables.py --drag 0.243 0.243 0.0 --tilts 0:0:5 --paced lap60 --gen-args "--v-max 4.5"`;
+#     the manifest (courses/pq1/traj_loop21_yaw_tilts.json) pairs it with 0 deg (aliases) and hashes it (paced).
+#     0185 (the course law in ANGLE, cruise 1.5 m/s) flew ~93 s a lap at 1.45 m/s mean: this is about 1.6x that, the "1 minute".
+# THE HEADING (course_se3_heading, 2026-12-06): `table` flies the table's planned heading above (on the way into a gate the camera
+# points well off the direction of travel, 67-89 deg at 3 m in the simulator, so it sees the gates after the one it flies through);
+# `face_gate` flies the same positions and timing facing the gate being flown through, as 0185's course law did: the twin table
+# courses/pq1/traj_loop21_yaw_tilt00_lap60_face.csv (make_tilt_tables.py ... --heading face_gate), hashed in the same manifest and
+# checked by the startup, the launch and the preflight's check 10 like the table. Both completed the course in Gazebo
+# (docs/history/decisions.md 2026-12-06) with the half loop at 3 m; on the 4 m one (2026-12-07) `table` has completed it once and `face_gate` has not been simulated. Neel 2026-12-06: "keep the heading ... I think just having them be easily flagged is perfect."
+# The speed guard follows the table (v_cap = course_se3_v_cap_factor x its peak, seqlib/args.py). No environment variable is read
+# anywhere (CONTRIBUTING.md).
+
+drone: gollum                    # a planned run never takes its drone from the machine (~/.drone_name)
+profile: course               # the settings this run builds on (runs/course.yaml); keys below this line outrank it
+fc_dump: 2026-09-22_1_acclpf10   # the FC dump PREFLIGHT, the throttle path and the sim plant read (onboard/fc_config/gollum/)
+
+camera_tilt_planned_deg: 0   # the camera mount of this run: 0 deg up (Neel 2026-12-05; runs/course.yaml's 25 is the fast course's)
+course_se3_table: courses/pq1/traj_loop21_yaw_tilt00_lap60.csv   # the paced tilt-0 table: 57.0 s a lap (4 m half loop), peak 3.8 m/s (above)
+course_se3_heading: table   # THE HEADING: table (the table's own, planned for what the detector can find; the simulator flew it) |
+                            # face_gate (the table's face-gate twin, traj_loop21_yaw_tilt00_lap60_face.csv: the same path and timing,
+                            # facing the gate being flown through, as 0185 flew). Neel 2026-12-06: keep this one, the other one key away
+params:
+  DET_CAMERA_TILT_DEG: 0   # the detectors' mount tilt = camera_tilt_planned_deg (runs/course.yaml: keep the two equal)
+
+# The two start_sequence options detector_mode ml_gsc adds on the command line (run_file.DETECTOR_MODES; they outrank every yaml, and a value here
+# that disagrees is refused), written out so the file says what flies.
+# FUSION NOT FLOWN: gate_map_view_corr (with runs/course.yaml's tau_c 1 s, measured floors and map term) is the one major fusion change from
+# what flew 0185, validated on replays (0135 / 0200 / 0185) and in the simulator only (diagnostics/2026-12-06_fusion_ab, decisions.md
+# 2026-12-06). The fusion exactly as 0185 flew it, everything else identical: run:=runs/planned/ml_gsc_course_tilt00_lap60_asflown_fusion.yaml
+gate_detector: learned
+gate_map_preset: gpn
+gate_map_view_corr: true
+
+launch:
+  cuda_graph: true   # both nets' launches as one captured CUDA graph each
+  detector_mode: ml_gsc   # v3 | v3_gsc | ml_gsc: the gate nodes and the fusion that goes with them
+  frame_deadline_ms: 33.3   # every detector stage finishes a frame within this many ms (0: off)
+  fuse_on_arrival: true   # the estimator fuses each sighting frame when it arrives
+  gsc_engine: models/learned/gsc_e2l_640x384.qb_int8.int8.engine
+  gsc_fast_ncand: 0
+  gsc_fast_preempt: "8,64"
+  gsc_fast_preempt_check: false
+  gsc_fast_print_check: false
+  gsc_fast_print_pre: "4,16"
+  gsc_fast_ref_sub: "1,2"
+  gsc_fast_solve1: false
+  gsc_green_sms: 0
+  gsc_jpeg_q: 0
+  gsc_onnx: models/learned/gsc_e2l_640x384.qb_int8.onnx
+  gsc_policy: frame
+  ml_gsc_combined: true   # ml_gsc as ONE process (ml_gsc_node)
+  net_runtime: trt
+  net_topk: 64
+  probe: true   # the advisory self-check (mode_probe) before the graph: ml_gsc only
+  probe_force: false
+  probe_strict: false   # true: a failed self-check aborts the launch
+  probe_timeout_s: 120.0
+  sink: aigplog
+  v3_classical_thread: true
+  v3_cuda: true   # V3's GPU stages (the launch aborts when they cannot run: never a silent CPU run)
+
+node_params:                       # the parameters of the C++ nodes that are not launch arguments (run_file.NODE_PARAMS)
+  estimator:
+    state_source: filter
+  fc_link:
+    port: ""
+  gate_detector:
+    hold_s: 0.0
+    net_dcc_threads: 3       # the main net's DCC on the CPU (stage D, decode rtmo_dcc_cpu: the engine's sidecar selects it); timing only
+  image_source:
+    restamp: true
+  gsc:
+    gsc_fp16: true
+    gsc_threads: 4
+    gsc_max_hz: 30.0
+    gsc_near_owner: true
+    gsc_owner_wait_s: 0.5
+    gsc_max_age_ms: 40.0
+    gsc_frame_slack_ms: 33.333333333333336
+    gsc_oosm_ms: -1.0
+
+ros:                              # the DDS transport every node process is started with
+  domain_id: 0                    # set in each node through rclcpp::InitOptions (no ROS_DOMAIN_ID)
+  rmw: rmw_fastrtps_cpp           # the RMW this run expects; it is read from the rmw API at start and WARNED about when different
+  fastdds_profile: derived  # drone.launch.py / look.launch.py: local (config/fastdds_local: every process on shared memory + 127.0.0.1 only, the graph stays on the drone, Neel 2026-12-05); elsewhere shm with GSC, else none

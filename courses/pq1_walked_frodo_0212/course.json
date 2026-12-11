@@ -1,0 +1,50 @@
+{
+ "_README": [
+  "COURSE pq1_walked_frodo_0212: the walked map of a rebuilt pq1 course (tools/course/walked_course.py). A run file's `course: pq1_walked_frodo_0212` flies these files and refuses any other (onboard/seqlib/course.py). Regenerate, never hand-edit."
+ ],
+ "name": "pq1_walked_frodo_0212",
+ "based_on": "pq1",
+ "what": "pq1's openings as walked (measured_maps/2026-12-07_frodo_walk0212/map_solve_raw.json)",
+ "map": {
+  "file": "courses/pq1_walked_frodo_0212/course_map.json",
+  "sha256": "26cdeccab596baf898002ebbc7336caf4094046e7cbeaebe3baa7fa5b41eefc7"
+ },
+ "fusion_maps": {
+  "walked": {
+   "file": "courses/pq1_walked_frodo_0212/course_map.json",
+   "sha256": "26cdeccab596baf898002ebbc7336caf4094046e7cbeaebe3baa7fa5b41eefc7"
+  }
+ },
+ "knots": {
+  "nominal": {
+   "file": "courses/pq1_walked_frodo_0212/knots.json",
+   "sha256": "83b307a64ae613856d1f4522ec5d569ccd471cf534c047c6fe6419854ed707e2"
+  }
+ },
+ "tables": "courses/pq1_walked_frodo_0212/tilt_tables.json",
+ "keyframes_args": "--approach-m 9t=3.5 --half-loop-m 4.0 --gate6-north --runout-gate 2 --stop-past-m 4.0",
+ "openings": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9t",
+  "9b",
+  "10"
+ ],
+ "stacks": [
+  [
+   "9t",
+   "9b"
+  ]
+ ],
+ "init_gate": "1",
+ "walk": {
+  "file": "courses/pq1_walked_frodo_0212/walk_map.json",
+  "sha256": "6fef97dac896f34f1aa871fdaa27218e36486505ccec6c045d98d65b64022e18"
+ }
+}

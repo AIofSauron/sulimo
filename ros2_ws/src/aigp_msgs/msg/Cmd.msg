@@ -1,0 +1,20 @@
+# The control tick's record. Log topic: cmd.
+std_msgs/Header header
+string phase
+float64 stick_r
+float64 stick_p
+float64 stick_y
+float64 throttle
+int32 streaming
+int32 override
+float64 z_ref_up
+float64 z_up
+float64 vz_up
+float64 px
+float64 py
+float64 pz
+float64 sig_p
+float64 tilt_deg
+int32 armed
+float64 u_hover
+float64 v_bat

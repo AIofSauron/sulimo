@@ -1,0 +1,140 @@
+{
+ "head": "gsc",
+ "net": "GSC E2 L, INT8 QAT (best.pt, keep default, step 2000)",
+ "cfg": {
+  "widen": 0.375,
+  "fpn": 128,
+  "stage4": true,
+  "pose_tower": true,
+  "c8": 256,
+  "d8": [
+   1,
+   2,
+   4,
+   1
+  ],
+  "c4": 128,
+  "n4": 3
+ },
+ "weights": "gsc_g04/best.pt",
+ "input": "image",
+ "outputs": [
+  "gsc"
+ ],
+ "gsc_shape": [
+  1,
+  28,
+  96,
+  160
+ ],
+ "canvas_wh": [
+  640,
+  384
+ ],
+ "picture_wh": [
+  640,
+  360
+ ],
+ "picture_y0": 12,
+ "pad_value": 114,
+ "stride": 4,
+ "crop_row0": 3,
+ "grid_hw": [
+  90,
+  160
+ ],
+ "cell_thr": 0.3,
+ "channels": {
+  "seg": [
+   0,
+   4
+  ],
+  "bar": [
+   4,
+   17
+  ],
+  "member": [
+   17,
+   20
+  ],
+  "xy": [
+   20,
+   22
+  ],
+  "L": [
+   22,
+   25
+  ],
+  "ctr": [
+   25,
+   28
+  ]
+ },
+ "logl_clamp": [
+  -3.0,
+  7.0
+ ],
+ "ctr_scale": 64.0,
+ "gmac": {
+  "trunk": 4.931,
+  "decoder": 2.503
+ },
+ "made_by": "tools/amodal_corners/gsc/qat/qat_export.py",
+ "weights_sha256": "8dd528718c422409e4c4d49476bc10a01d4af8c23a45532c844ee62c87f94de2",
+ "trunk": "own (QAT fine-tune of pv6 + armL)",
+ "int8_convs": 60,
+ "int8_kept_fp": [
+  "trunk.backbone.stem.conv.conv",
+  "head"
+ ],
+ "int8_scheme": "QAT: act per tensor symmetric (LSQ), weight per channel max-abs",
+ "qat_check": [
+  {
+   "img": 0,
+   "ort_vs_fq_max": 2.1217103004455566,
+   "ort_vs_fq_seg": 0.9600911458333333,
+   "ort_vs_fq_xy_med_mm": 23.018892854452133,
+   "fq_vs_float_seg": 0.8972005208333333,
+   "fq_vs_float_xy_med_mm": 101.01553797721863,
+   "gate_cells": 4777
+  },
+  {
+   "img": 1,
+   "ort_vs_fq_max": 5.767614364624023,
+   "ort_vs_fq_seg": 0.9985026041666667,
+   "ort_vs_fq_xy_med_mm": 9.151539765298367,
+   "fq_vs_float_seg": 0.9936197916666667,
+   "fq_vs_float_xy_med_mm": 13.261833228170872,
+   "gate_cells": 3111
+  },
+  {
+   "img": 2,
+   "ort_vs_fq_max": 5.690351963043213,
+   "ort_vs_fq_seg": 0.9989583333333333,
+   "ort_vs_fq_xy_med_mm": 9.525531902909279,
+   "fq_vs_float_seg": 0.997265625,
+   "fq_vs_float_xy_med_mm": 12.852520681917667,
+   "gate_cells": 2900
+  },
+  {
+   "img": 3,
+   "ort_vs_fq_max": 3.4359254837036133,
+   "ort_vs_fq_seg": 0.9916015625,
+   "ort_vs_fq_xy_med_mm": 15.962665900588036,
+   "fq_vs_float_seg": 0.9853515625,
+   "fq_vs_float_xy_med_mm": 23.182321339845657,
+   "gate_cells": 3151
+  },
+  {
+   "img": 4,
+   "ort_vs_fq_max": 5.793978691101074,
+   "ort_vs_fq_seg": 0.9983723958333334,
+   "ort_vs_fq_xy_med_mm": 21.59814164042473,
+   "fq_vs_float_seg": 0.994921875,
+   "fq_vs_float_xy_med_mm": 64.8723840713501,
+   "gate_cells": 1308
+  }
+ ],
+ "onnx_sha256": "0768637d87a16a0ff74a1cc3192aba6c1266560fcadd533d86fcd82d40de92ad",
+ "wsp_edit": "venue-wsp g04: net.head.weight rows 1,2 (face, side); ch 4,36,65,83,95,97,120 -1.2; ch 9,12,26,28,38 -0.6; source ONNX c1117ab4e256..."
+}

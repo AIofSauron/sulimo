@@ -1,0 +1,19 @@
+# The hover law on this machine's Python, against the fake FC and its toy plant (onboard/seqlib/fakes.py): takeoff, a
+# 5 s hover at 0.6 m, land. The fake has no horizontal physics, so its estimate walks off (about 0.3 m/s, 2026-11-11) and
+# the hover never counts as settled: LAND says "hover never settled; landing anyway" after --hover-timeout-s. It proves
+# the sequence and the height loop, not the hold (sim/scenarios/hover_sim_rate.yaml flies the hold on Betaflight). The height bar is
+# onboard/test_start_sequence.py's: the settled half's mean within 0.15 m of hover_alt.
+# Every option is here, so nothing comes from onboard/autonomy.yaml (--config "").
+kind: fake
+description: the hover law against the fake FC (any machine with the flight stack's Python)
+drone: gollum
+args: [--config, "", --fake-pilot, normal, --law, hover, --gate-source, fake, --fc-mode, acro, --override-mask, "15",
+       --camera, "off", --hover-throttle, "0.38", --hover-alt, "0.6", --hover-s, "5", --climb-mps, "0.3",
+       --descent-mps, "0.3", --preflight-every-s, "0.2", --mask-check, dump, --native, "off", --native-cuda, allow,
+       --cells, "4", --min-free-gb, "0.5", --console, all, --max-session-s, "120"]
+timeout_s: 300
+expect:
+  exit_code: 0
+  phases: [TAKEOFF, HOVER, LAND, SETTLE]
+  min: {hover_alt_err_m: -0.15}
+  max: {hover_alt_err_m: 0.15}

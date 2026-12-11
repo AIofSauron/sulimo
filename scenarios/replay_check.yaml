@@ -1,0 +1,10 @@
+# The regression replay: every case of tools/replay/cases.yaml flown again on the virtual clock and compared with
+# regression/baseline/ file by file. Cases that read a recorded flight need local.yaml's flightlogs:.
+kind: replay
+description: the regression replay against regression/baseline
+replay:
+  cases: []          # none listed: every case
+  keep: true         # the new runs beside the result, for a diff
+timeout_s: 3600
+expect:
+  exit_code: 0

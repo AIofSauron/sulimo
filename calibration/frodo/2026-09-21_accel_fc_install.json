@@ -1,0 +1,41 @@
+{
+  "date": "2026-09-21",
+  "drone": "frodo",
+  "tool": "./cal (tools/calibrate_drone.py), fc_cli.write_settings",
+  "session": "0188_accel_cal",
+  "raw_units_per_count": 4.0,
+  "raw_units_per_count_note": "from calibration/cal.yaml, not probed in this session",
+  "offset_counts": [
+    -1.303,
+    -2.93,
+    -4.101
+  ],
+  "before": [
+    0,
+    0,
+    0,
+    1
+  ],
+  "installed": [
+    -5,
+    -12,
+    -16,
+    1
+  ],
+  "read_back": [
+    -5,
+    -12,
+    -16,
+    1
+  ],
+  "eskf15_accel_scale_candidate": [
+    0.99396,
+    0.99662,
+    1.00218
+  ],
+  "gyro_offset_dps": [
+    -0.0187,
+    -0.0276,
+    0.0377
+  ]
+}

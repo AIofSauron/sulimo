@@ -1,0 +1,210 @@
+{
+  "frame": "x forward, y left, z up (METHOD 3.4)",
+  "acc_1g": 512.0,
+  "gyro_counts_per_dps": 16.4,
+  "sides": {
+    "zup": {
+      "acc_mean_counts": [
+        -3.575,
+        6.991,
+        509.014
+      ],
+      "gyro_mean_dps": [
+        0.0003,
+        -0.0034,
+        -0.0005
+      ],
+      "samples": 5000,
+      "duration_s": 7.44
+    },
+    "zdown": {
+      "acc_mean_counts": [
+        10.112,
+        0.939,
+        -517.215
+      ],
+      "gyro_mean_dps": [
+        0.0016,
+        -0.0258,
+        0.0318
+      ],
+      "samples": 5000,
+      "duration_s": 7.38
+    },
+    "ydown": {
+      "acc_mean_counts": [
+        -9.656,
+        -513.202,
+        11.859
+      ],
+      "gyro_mean_dps": [
+        0.0028,
+        -0.0404,
+        0.0549
+      ],
+      "samples": 5000,
+      "duration_s": 7.35
+    },
+    "yup": {
+      "acc_mean_counts": [
+        -7.066,
+        507.341,
+        67.3
+      ],
+      "gyro_mean_dps": [
+        -0.1105,
+        -0.0283,
+        0.0362
+      ],
+      "samples": 5000,
+      "duration_s": 7.36
+    },
+    "xdown": {
+      "acc_mean_counts": [
+        -510.208,
+        -11.179,
+        33.842
+      ],
+      "gyro_mean_dps": [
+        -0.0056,
+        -0.0312,
+        0.0501
+      ],
+      "samples": 5000,
+      "duration_s": 7.35
+    },
+    "xup": {
+      "acc_mean_counts": [
+        507.603,
+        7.115,
+        50.323
+      ],
+      "gyro_mean_dps": [
+        -0.0008,
+        -0.0363,
+        0.054
+      ],
+      "samples": 5000,
+      "duration_s": 7.38
+    }
+  },
+  "fit": {
+    "offset_counts": [
+      -1.303,
+      -2.93,
+      -4.101
+    ],
+    "offset_mss": [
+      -0.0249,
+      -0.0561,
+      -0.0785
+    ],
+    "scale": [
+      0.99396,
+      0.99662,
+      1.00218
+    ],
+    "notes": [],
+    "T": [
+      [
+        1.005413,
+        0.010761,
+        0.004244
+      ],
+      [
+        -0.017767,
+        1.00592,
+        -0.019528
+      ],
+      [
+        -0.104168,
+        -0.141117,
+        1.000094
+      ]
+    ],
+    "misalignment_deg": {
+      "xy": 0.613,
+      "xz": 0.242,
+      "yx": -1.012,
+      "yz": -1.112,
+      "zx": -5.946,
+      "zy": -8.032
+    },
+    "checks": {
+      "zup": {
+        "corrected_counts": [
+          0.0,
+          0.0,
+          512.0
+        ],
+        "norm_g": 1.0
+      },
+      "zdown": {
+        "corrected_counts": [
+          9.34,
+          13.71,
+          -514.9
+        ],
+        "norm_g": 1.00618
+      },
+      "ydown": {
+        "corrected_counts": [
+          -13.82,
+          -513.46,
+          88.84
+        ],
+        "norm_g": 1.0181
+      },
+      "yup": {
+        "corrected_counts": [
+          -0.0,
+          512.0,
+          0.0
+        ],
+        "norm_g": 1.0
+      },
+      "xdown": {
+        "corrected_counts": [
+          -511.59,
+          0.0,
+          92.12
+        ],
+        "norm_g": 1.01527
+      },
+      "xup": {
+        "corrected_counts": [
+          512.0,
+          0.0,
+          0.0
+        ],
+        "norm_g": 1.0
+      }
+    },
+    "fc_acc_calibration": {
+      "before": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "during": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "after": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "note": "FC's acc_calibration left as it was: [0, 0, 0, 1]"
+    },
+    "gyro_offset_dps": [
+      -0.0187,
+      -0.0276,
+      0.0377
+    ]
+  }
+}

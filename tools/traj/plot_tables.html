@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>se3 tables: tilt x pace</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+ body{font:14px/1.45 system-ui,sans-serif;margin:0;padding:14px 18px;background:#14161a;color:#e7e9ee}
+ h1{font-size:17px;margin:0 0 2px}
+ .sub{color:#9aa3b2;font-size:12.5px;margin-bottom:12px;max-width:95ch}
+ .bar{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;
+      background:#1c1f26;border:1px solid #2a2f3a;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+ .grp b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8d97a8;margin-bottom:5px}
+ label{margin-right:11px;white-space:nowrap;cursor:pointer}
+ select{background:#232833;color:#e7e9ee;border:1px solid #39404e;border-radius:5px;padding:3px 6px}
+ #stat{color:#9aa3b2;font-size:12.5px;margin:9px 0 13px}
+ #stat b{color:#e7e9ee}
+ .hint{color:#6f7889;font-size:11.5px;margin:14px 0 2px}
+ .warn{color:#ffb454}
+ .row{display:flex;gap:14px;flex-wrap:wrap}
+ .row>div{flex:1 1 440px;min-width:380px}
+</style>
+<h1>se3 course tables — camera tilt against pace</h1>
+<div class="sub">
+ Within one <b>course shape</b> the path is identical in every cell: gen_traj solves one trajectory and scales all segment
+ times by a single factor, and only <i>psi</i> differs between tilts. So each shape's path is drawn once; what changes between
+ cells of a shape is the <b>speed</b> along it and the <b>heading</b>. Change the shape &mdash; the 9t/9b half loop at 3.0 m
+ instead of the committed 4.0 m &mdash; and the path itself moves, so both are drawn and can be compared directly.
+ Every selected cell's blind stretches, where no gate is findable by the GSC rule (vis_gaps.py), are marked on its path in
+ that cell's own colour. Gates are the concentric squares they really are: the 1.50 m opening in pink inside the 2.70 m ring.
+</div>
+<div class="bar">
+ <div class="grp"><b>paces</b><div id="paces"></div></div>
+ <div class="grp"><b>camera tilt</b><div id="tilts"></div></div>
+ <div class="grp"><b>9t/9b half loop</b><div id="shapes"></div></div>
+ <div class="grp"><b>3-D path coloured by</b><select id="focus"></select></div>
+</div>
+<div id="stat"></div>
+<div class="row"><div id="dv" style="height:300px"></div><div id="dp" style="height:300px"></div></div>
+<div class="hint">The 3-D view takes the mouse wheel to zoom, so it is last on the page — drag to rotate, right-drag to pan.</div>
+<div id="d3" style="height:640px"></div>
+<script>
+const D = /*DATA*/;
+const C = D.cells, PATHS = D.paths;
+const COL = ["#4fa3ff","#ffb454","#5fd38d","#ff6b8a","#c08bff","#49d6d6","#ffe066","#ff9e5e"];
+const SHCOL = {};                                    // one flat colour per shape, for its bare path
+// not the gate pink (#ff6b8a): a shape's bare path must not read as a gate
+D.shapes.forEach((s,i)=>SHCOL[s] = ["#7b8698","#49d6d6","#ffe066","#c08bff"][i%4]);
+const key = (t,p,s)=>t+"|"+p+"|"+s;
+const el = id=>document.getElementById(id);
+
+function boxes(host, vals, suf, init){
+  el(host).innerHTML = vals.map(v=>
+    `<label><input type="checkbox" value="${v}" ${init.includes(v)?"checked":""}> ${v}${suf}</label>`).join("");
+  el(host).querySelectorAll("input").forEach(i=>i.onchange=refresh);
+}
+const picked = h => [...el(h).querySelectorAll("input:checked")].map(i=>i.value);
+
+function selected(){
+  const out=[];
+  for(const p of picked("paces")) for(const t of picked("tilts")) for(const s of picked("shapes")){
+    const c = C[key(t,p,s)]; if(c) out.push(c);
+  }
+  return out;
+}
+
+function square(g, h){   // the gate's real shape: a square of half-side h, upright, across the axis
+  // geometry.gate_corners_in_frame: corners are c + h*(sr*right + su*up), right = [-ax_e, ax_n, 0]
+  // normalised in NED and up = world up. Display is x=east, y=north, z=up.
+  let rx=g.ax[0], ry=-g.ax[1];                       // right, as (east, north)
+  const n=Math.hypot(rx,ry)||1; rx/=n; ry/=n;
+  const x=[],y=[],z=[];
+  for(const [sr,su] of [[-1,1],[1,1],[1,-1],[-1,-1],[-1,1]]){   // TL TR BR BL, closed
+    x.push(g.e + h*sr*rx); y.push(g.n + h*sr*ry); z.push(g.up + h*su); }
+  return {x,y,z};
+}
+
+function draw3d(sel, c){
+  const tr=[], shown=[...new Set(sel.map(q=>q.shape))];
+  shown.forEach(sh=>{
+    const P=PATHS[sh], focused = c && c.shape===sh;
+    tr.push({type:"scatter3d",mode:"lines",x:P.e,y:P.n,z:P.up,name:sh,hoverinfo:"name",
+      line: focused
+        ? {width:7,color:c.v,colorscale:"Viridis",showscale:true,
+           colorbar:{title:{text:"speed m/s",side:"right"},thickness:12,len:.6,x:1.02}}
+        : {width:4,color:SHCOL[sh]}});
+  });
+  // every selected cell's blind stretches, on its own path, in the colour it has in the plots
+  // above; sizes descend so cells blind in the same place nest instead of hiding one another
+  sel.forEach((q,i)=>{
+    if(!q.blind) return;
+    const P=PATHS[q.shape], x=[],y=[],z=[];
+    q.blind.forEach((b,j)=>{ if(b){x.push(P.e[j]);y.push(P.n[j]);z.push(P.up[j]);} });
+    if(x.length) tr.push({type:"scatter3d",mode:"markers",x,y,z,
+      name:`${q.tilt}° ${q.pace} ${q.shape} blind`,hoverinfo:"name",
+      marker:{size:Math.max(3,8-1.1*i),color:COL[i%COL.length],line:{width:.5,color:"#14161a"}}});
+  });
+  if(c){                               // where the nose (and so the camera) points: a 1.6 m stub
+    const P=PATHS[c.shape], st=Math.max(1,Math.round(P.s.length/70)), L=1.6, x=[],y=[],z=[];
+    for(let i=0;i<P.s.length;i+=st){ const a=c.psi[i]*Math.PI/180;
+      x.push(P.e[i], P.e[i]+L*Math.sin(a), null);
+      y.push(P.n[i], P.n[i]+L*Math.cos(a), null);
+      z.push(P.up[i], P.up[i], null); }
+    tr.push({type:"scatter3d",mode:"lines",x,y,z,line:{width:2.5,color:"#e7e9ee"},
+             name:"nose / camera",hoverinfo:"skip",opacity:.75});
+  }
+  D.gates.forEach(g=>{
+    const o=square(g,D.opening_half_m), r=square(g,D.ring_half_m);
+    tr.push({type:"scatter3d",mode:"lines",x:r.x,y:r.y,z:r.z,line:{width:2,color:"#5a6274"},
+             hoverinfo:"skip",showlegend:false});
+    tr.push({type:"scatter3d",mode:"lines",x:o.x,y:o.y,z:o.z,line:{width:4,color:"#ff6b8a"},
+             hoverinfo:"text",text:"gate "+g.label,showlegend:false});
+    tr.push({type:"scatter3d",mode:"text",x:[g.e],y:[g.n],z:[g.up+1.7],text:[g.label],
+             textfont:{size:13,color:"#ffd9e0"},hoverinfo:"skip",showlegend:false});
+  });
+  Plotly.react("d3",tr,{paper_bgcolor:"#14161a",font:{color:"#cfd5e0"},margin:{l:0,r:0,t:6,b:0},
+    showlegend:true,legend:{x:0,y:.97,bgcolor:"rgba(0,0,0,0)"},
+    scene:{aspectmode:"data",xaxis:ax("east m"),yaxis:ax("north m"),zaxis:ax("up m"),
+           camera:{eye:{x:1.5,y:-1.7,z:.95}}}},{displaylogo:false,responsive:true});
+}
+const ax = t => ({title:t,color:"#8d97a8",gridcolor:"#2b3140",zerolinecolor:"#39404e",
+                  backgroundcolor:"#171a20",showbackground:true});
+const lay2 = (t,y) => ({title:{text:t,font:{size:13}},paper_bgcolor:"#14161a",plot_bgcolor:"#171a20",
+  font:{color:"#aab2c0",size:11},margin:{l:56,r:12,t:30,b:76},showlegend:true,
+  legend:{font:{size:10},orientation:"h",y:-0.30,yanchor:"top"},
+  xaxis:{title:"arc length along the course (m)",gridcolor:"#272d3a",zerolinecolor:"#39404e"},
+  yaxis:{title:y,gridcolor:"#272d3a",zerolinecolor:"#39404e"}});
+
+function draw2d(sel){
+  const sv=[], sp=[];
+  sel.forEach((c,i)=>{
+    const P=PATHS[c.shape], col=COL[i%COL.length], nm=`${c.tilt}° ${c.pace} ${c.shape}`;
+    sv.push({x:P.s,y:c.v,name:nm,mode:"lines",line:{width:1.5,color:col}});
+    const off=c.psi.map((a,j)=>{let d=(a-P.track[j])%360; if(d>180)d-=360; if(d<-180)d+=360; return d;});
+    for(let j=1;j<off.length;j++) if(Math.abs(off[j]-off[j-1])>180) off[j-1]=null;   // break at the wrap
+    sp.push({x:P.s,y:off,name:nm,mode:"lines",line:{width:1.5,color:col},connectgaps:false});
+    if(c.blind){                                     // blind stretches on the speed trace
+      const x=[],y=[];
+      c.blind.forEach((b,j)=>{ if(b){x.push(P.s[j]);y.push(c.v[j]);} });
+      if(x.length) sv.push({x,y,mode:"markers",name:nm+" blind",marker:{size:4,color:"#ff3b5c"},showlegend:i===0});
+    }
+  });
+  Plotly.react("dv",sv,lay2("speed along the course","m/s"),{displaylogo:false,responsive:true});
+  Plotly.react("dp",sp,lay2("where the nose points, relative to the direction of travel","deg (+ = left of track)"),
+    {displaylogo:false,responsive:true});
+}
+
+function refresh(){
+  const sel=selected();
+  const f=el("focus"), prev=f.value;
+  f.innerHTML = sel.map(c=>`<option value="${key(c.tilt,c.pace,c.shape)}">${c.tilt}° ${c.pace} — ${c.shape}</option>`).join("")
+             || `<option value="">(nothing selected)</option>`;
+  if([...f.options].some(o=>o.value===prev)) f.value=prev;
+  const c = C[f.value];
+  draw3d(sel, c); draw2d(sel);
+  el("stat").innerHTML = sel.length ? sel.map(c=>{
+    const bad = c.worst>=2 ? ' class="warn"' : "";
+    return `<span${bad}><b>${c.tilt}° ${c.pace} ${c.shape}</b> — table ${c.table_s}s, `
+         + `peak ${Math.max(...c.v).toFixed(2)} m/s, worst blind ${c.worst.toFixed(2)}s, ${c.over} over 0.25s</span>`;
+  }).join(" &nbsp;·&nbsp; ") : "nothing selected";
+}
+el("focus").onchange = ()=>{ draw3d(selected(), C[el("focus").value]); };
+boxes("paces", D.paces, "", ["lap60"]);
+boxes("tilts", D.tilts.map(String), "°", ["0"]);
+boxes("shapes", D.shapes, "", D.shapes);
+refresh();
+</script>

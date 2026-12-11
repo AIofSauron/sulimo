@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>aigp_core</name>
+  <version>0.1.0</version>
+  <description>The AIGP autonomy stack's C++ library (the repository's native/ tree, without its Python bindings), built for the ROS 2 nodes.</description>
+  <maintainer email="noreply@example.com">AIGP</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>libopencv-dev</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,3 @@
+# Betaflight / BF_BLOCK2 (SH74) 4.4.3 Aug 31 2026 / 12:58:00 (8034950b5) MSP API: 1.45
+# config: YES
+# board: manufacturer_id: NONE, board_name: NONEH743

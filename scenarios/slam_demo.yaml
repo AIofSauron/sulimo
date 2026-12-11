@@ -1,0 +1,12 @@
+# The course map from a synthetic walk of the PQ1 gates through gollum's lens file: what `./walk-course demo` does.
+# Needs no drone and no recording. Rendered corners have no glare or blur, so this is the pipeline's floor, not a walk's.
+kind: slam
+description: SLAM on a synthetic walk of the PQ1 gates (no drone, about a minute)
+slam:
+  source: synthetic
+  reference: flight_client/course_map_pq1.json
+  show_map: true
+expect:
+  exit_code: 0
+  max: {plan_rms_m: 0.05, yaw_rms_deg: 3.0}
+  min: {landmarks: 11}

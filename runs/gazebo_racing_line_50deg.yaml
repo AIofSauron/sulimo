@@ -1,0 +1,96 @@
+# runs/gazebo_racing_line_50deg.yaml -- SIMULATOR ONLY: the stack flying Alex's 50 deg racing line
+# (tools/quad/line50.json: 33.9 s for both laps on his model, top 15.6 m/s) on the quadcopter plant,
+# for the sim racing-line ladder (diagnostics/2026-10-14_sim_racing_line_rungs/README.md). Every
+# number below that differs from a flight default is raised for the line, says what the line
+# asks, and is refused on the pad: --sim-lift-bounds is --fake only.
+#
+#   bundle:  python3 -s tools/ros2/bundle.py --out B.json -- --fake --drone gollum --profile gazebo_racing_line_50deg
+#   rung 1:  ros2 launch aigp_nodes racing.launch.py bundle:=B.json rung:=truth sink:=rosbag2
+#   rung 2:  ros2 launch aigp_nodes racing.launch.py bundle:=B.json rung:=corners \
+#                camera_file:=<repo>/calibration/gollum/camera_intrinsics.json camera_tilt_deg:=25 sink:=rosbag2
+#
+# The course law's own governor follows a CRUISE speed with a curvature cap, not the line's timed
+# profile (flight_client/geo_tracker.py step 1); --course-speed-table (below) gives it the line's.
+# The cruise numbers are the ones that, on a perfect tracker, fly the line in its own time
+# (tools/sim_racing/governor_offline.py: cruise 15.6, a_lat 9.4, speed_rate 8, preview 4 m -> 33.92 s
+# against the line's 33.93 s); with the table they only set the speed cap guard (3 x cruise).
+law: course
+fc_mode: angle
+override_mask: 15
+gate_source: fake             # the map fake feeds the fusion (rung 1); rung 2 replaces it with the corner camera
+gate_map: true
+gate_map_tau_c: 0
+camera: "off"
+camera_pitch: pad             # measured on the pad as on the board; the check is about the mount's own tilt:
+pad_camera_height: -0.013     # [the drone's taped 0.085] the simulator's quad stands with its CG on the floor, so its
+                              # lens is the lever arm's 0.013 m BELOW it (test_start_sequence's pad_pitch uses the same);
+                              # the taped 0.085 read the perfect 25 deg sim camera as 24.22 (rung 2, 2026-10-14)
+pad_pitch_mount_deg: 25       # [0] the camera is built 25 deg up, so +-10 deg (--pad-pitch-max-deg) about 25
+                              # (until 2026-10-14 the profile read the file instead: the absolute +-10 refused it)
+hover_alt: 0.40               # [1.35] THE LOOK HEIGHT (2026-10-14): from the start box a 25 deg up camera sees
+                              # gate 1's whole opening only below 0.44 m of climb from Gollum's taped lens height,
+                              # 0.54 m from this profile's floor-level one (seqlib.geometry.blind_start; the corner
+                              # camera agrees: whole at 0.45, gone by 0.57). At 1.35 the takeoff and
+                              # hover flew 8.6 s blind and entered COURSE at sigma_h 5.9-6.0 against the 6 m
+                              # lost bound -- a coin flip per seed (rung 2: 2 of 8 lost for the whole run). At
+                              # 0.40 the fusion is never blind and the guards below are the flight's again
+# the localisation fixes of branch racing-attitude-localization-fixes (all opt-in, all off on the board):
+gate_upright: level           # [body] the gate-upright normal test against the world's vertical, not the body's
+gate_map_bearing_range_ratio: 1.5   # [0] a PnP-length bearing is not matched to a gate its range disagrees with
+course_progress: resync       # [sequential] one uncorroborated crossing no longer freezes the count
+course_progress_pass_time_s: 1.0    # [0] at 12 m/s a gate 12 m out corroborates (7 m otherwise)
+native: eskf                  # the C++ filter; no detector runs (no pictures)
+native_cuda: allow
+mask_check: dump
+min_free_gb: 0.0
+sim_lift_bounds: true         # the course bounds below are past COURSE_GAIN_BOUNDS
+# the line and its yaw
+course_knots: tools/quad/line50.json
+course_yaw: handoff
+course_yaw_dps: 90            # the line was flown with the handoff law at 90 deg/s (45 flies)
+# the line's own speed: the governor flies the timed line's v(s) (tools/sim_racing/line_speed_table.py from
+# tools/quad/fly.py fit's reference) in place of cruise and the curvature cap. Without it the cruise governor
+# below (cruise 15.6, a_lat 9.4) struck gate 6's left post at 6.8 m/s, and at a_lat 5-7 gate 9t/9b
+course_speed_table: tools/quad/line50_speed.json
+# the law's limits, raised to what the line asks (flight defaults in brackets)
+course_tilt_max_deg: 50       # [10] the line's tilt limit
+course_att_slew_dps: 360      # [25] the line's body rate: 95th pct 165, max 392 deg/s
+course_cruise: 15.6           # [1.5] the line's top speed
+course_a_lat_max: 9.4         # [0.8] 80 % of g tan(50 deg) = 11.69 m/s^2
+course_speed_rate: 8.0        # [0.5] m/s^2 up and down; the line's along-track accel -11.0 .. +8.6
+course_a_stop: 8.0            # [1.0] the braking into the stop
+course_az_max: 10.0           # [1.5] the line's vertical accel reaches 9.06 m/s^2 up (the climb to 9t)
+course_ev_max: 3.0            # [0.5] the velocity-error clamp: a 0.5 m/s clamp at 15 m/s is no feedback
+course_thrust_max: 25.0       # [17.65 = 1.8 g] the line's specific thrust peaks at 21.6 (2.2 g)
+course_ff_acc_max: 16.0       # [10] the line's acceleration peaks at 14.6
+course_thrust_exp: 2.0        # [1, linear] the airframe's thrust ~ throttle^2 (the plant's, --thrust-map-exp); the
+                              # linear map gives 2.42 g for a 50 deg bank's 1.56 g (rung 1, first flight: gate 2's top bar)
+thr_slew: 3.0                 # [0.5 /s] the line's thrust goes 0.7 -> 2.2 g in a few tenths of a second
+hover_v_tau_s: 0.3            # [2.0 s] the battery's sag at the line's 1.6-2.2 g is 3-4 V in a second: the hover
+                              # throttle's voltage scaling must follow it (rung 1, second flight: gate 1's bottom bar)
+course_kx_z: 4.0              # [1.6] the vertical loop stiff enough to hold the height through the tilt's swings
+course_kv_z: 4.0              # [2.5]
+# the tilt kill, raised for the line with a persistence (2026-10-14, branch racing-line-timed-for-gollum). The kill
+# reads max(|roll|, |pitch|), not the tilt: over 115 completed rung-1 flights of both lines at both drag ends the line
+# peaked at 54.2 deg on that measure (the tilt itself 58.3), the FC's level bias adds up to ~2 -- 1.1 x under the
+# flown single-sample 60. 70 is 1.3 x the line's peak, held 0.1 s; Gollum's real collision (run 0135, the board
+# killed at 64) trips it 0.12 s after the flown kill (onboard/test_seq_native.py). --sim-lift-bounds only.
+max_tilt_deg: 70              # [60]
+max_tilt_persist_s: 0.1       # [0: one sample]
+# kept at the flight values on purpose (a guard that trips here is a finding, not a setting):
+# course_corridor_m 4, level_limit_deg 55 (Gollum's FC, profile 2),
+# course_ex_max 1.0, course_max_lead 0.5, course_curv_preview_m 4, the horizontal gains (kx 4, kv 2.5, ki 0.15)
+min_cell_v: 3.0               # [3.4 V a cell, one sample] the line's 2.2 g sags a 6S pack under 20.4 V in a second:
+                              # the battery rule landed rung 1 at 32 s of 35 (20.36 V); one sample, no persistence
+gate_lost_s: 3                # the flight value again (30 until 2026-10-14: a hover at 1.35 m with the 25 deg up
+                              # camera saw no whole opening and the lost timer landed rung 2 5.6 s into TAKEOFF;
+                              # the look height above ends that, and PREFLIGHT now refuses a blind start longer
+                              # than this: seqlib.args, blind_start)
+course_lost_land_s: 0         # no landing on lost fixes (owner 2026-11-18; 10, then 30 until 2026-10-14, before)
+course_stop_past_m: 2
+course_timeout_s: 120
+max_flight_s: 180
+max_session_s: 400
+params:
+  DET_CALIB: 1                # Gollum's calibration loaded: the lever arm the fusion takes out of each fix
+  DET_CAMERA_TILT_DEG: 25.0   # the camera tilted 25 deg up, as the line was searched for

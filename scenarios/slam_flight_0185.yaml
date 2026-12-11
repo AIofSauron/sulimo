@@ -1,0 +1,12 @@
+# The course map from flight 0185's own sightings (the regression baseline in the repository), scored against the
+# PQ1 map. Real sightings: 0.109 m plan rms when this file was written (2026-11-11).
+kind: slam
+description: SLAM on flight 0185's recorded sightings (the repository's baseline)
+slam:
+  source: baseline
+  path: regression/baseline/gollum_0185
+  reference: flight_client/course_map_pq1.json
+expect:
+  exit_code: 0
+  max: {plan_rms_m: 0.15}
+  min: {landmarks: 11}

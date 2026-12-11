@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>aigp_nodes</name>
+  <version>0.1.0</version>
+  <description>The AIGP autonomy stack as ROS 2 nodes: one rclcpp node per module of the C++ library (docs/architecture/cpp-port-and-ros2.md, stages R1-R4).</description>
+  <maintainer email="noreply@example.com">AIGP</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>rosgraph_msgs</depend>
+  <depend>aigp_msgs</depend>
+  <depend>aigp_core</depend>
+  <depend>rosbag2_cpp</depend>
+  <depend>yaml-cpp</depend>
+  <depend>ament_index_cpp</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

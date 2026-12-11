@@ -1,0 +1,21 @@
+# The fusion's verdict on one sighting. Log topic: mapgate.
+std_msgs/Header header
+float64 t_cap
+string status
+string gate
+bool accepted
+bool bearing
+string method
+float64 range_m
+float64 az_deg
+float64 el_deg
+float64 reproj_px
+float64 nis
+float64 nis_f
+float64 deweight
+float64 sig_h
+int32 n_hyp
+bool reloc
+float64 det_ms
+float64 offer_ms
+float64[3] n

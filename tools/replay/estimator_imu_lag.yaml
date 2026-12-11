@@ -1,0 +1,4 @@
+# replay experiment (tools/replay/run.py --extra-args "--run-config tools/replay/estimator_imu_lag.yaml"): the IMU predicted
+# at the FC's sample time, 5 ms before its reply (the gyro filters' age, measured in the lockstep sim 0062/0069)
+params:
+  ESKF15_IMU_LAG_S: 0.005

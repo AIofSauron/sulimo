@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- THE DRONE'S GRAPH STAYS ON THE DRONE (Neel, 2026-12-05). Every process drone.launch.py and look.launch.py start (ros: fastdds_profile
+     local, onboard/seqlib/run_file.py) starts IN THIS DIRECTORY: Fast DDS loads DEFAULT_FASTRTPS_PROFILES.xml from the working
+     directory (no environment variable), and aigp::init (aigp_nodes/bundle_params.hpp) refuses to start a process of a local run that
+     is not here.
+     The builtin transports are off. What is left: shared memory (the 128 MB segment of config/fastdds_shm, so the camera's 1.5 MB tap
+     reaches GSC whole) and UDPv4 on the loopback interface only, with discovery by unicast to 127.0.0.1 (participants 0-31 of the
+     domain on this machine): no multicast, no socket on any other interface, so nothing on the Wi-Fi (a laptop running a simulator or
+     a replay on the same domain) can discover the drone's graph or be discovered by it.
+     On the drone, a `ros2` command line sees the graph only when it is started in this directory too (it then uses the same
+     transports); from another machine nothing does. -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>shm_big</transport_id>
+      <type>SHM</type>
+      <segment_size>134217728</segment_size>
+      <maxMessageSize>8388608</maxMessageSize>
+    </transport_descriptor>
+    <transport_descriptor>
+      <transport_id>udp_loopback</transport_id>
+      <type>UDPv4</type>
+      <interfaceWhiteList><address>127.0.0.1</address></interfaceWhiteList>
+      <maxInitialPeersRange>32</maxInitialPeersRange>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="drone_local_participant" is_default_profile="true">
+    <rtps>
+      <useBuiltinTransports>false</useBuiltinTransports>
+      <userTransports>
+        <transport_id>shm_big</transport_id>
+        <transport_id>udp_loopback</transport_id>
+      </userTransports>
+      <builtin>
+        <metatrafficUnicastLocatorList>
+          <locator><udpv4><address>127.0.0.1</address></udpv4></locator>
+        </metatrafficUnicastLocatorList>
+        <initialPeersList>
+          <locator><udpv4><address>127.0.0.1</address></udpv4></locator>
+        </initialPeersList>
+      </builtin>
+    </rtps>
+  </participant>
+</profiles>

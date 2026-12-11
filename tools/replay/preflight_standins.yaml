@@ -1,0 +1,26 @@
+# The bench stand-ins of the day-one preflight's replay (tools/preflight_day_one.py, check 7-9), written out once, never derived.
+#
+# The preflight replays the bundled excerpt models/probe/day_one_0200 (Frodo's 0200, flown in ANGLE with its camera at Frodo's
+# calibration tilt 0.0 deg). The flight profile `course` flies RATE with the camera planned 25 deg up, so that recording could
+# never pass its sequencer ("ACRO, no ANGLE") or its pad (25 deg plan against a 0 deg camera). Neel 2026-11-23: "Yes of course
+# use the settings that the replay used" -- the stand-ins of the 2026-11-23 0185 bench replay, as fixed values here. Neel
+# 2026-11-23: "NOTHING not deterministic": every value below is literal; the preflight only CHECKS the excerpt against it
+# (its meta.json drone and camera_pitch.file_deg) and FAILs the replay rows when they disagree, and it
+# writes these values into its report.json and on every replay row. Nothing here is flown; the profile, detectors, estimator
+# and sequencer are unchanged. A new excerpt means new values here, by hand.
+
+excerpt: models/probe/day_one_0200
+excerpt_drone: frodo              # meta.json args.drone
+excerpt_camera_tilt_deg: 0.0      # meta.json camera_pitch.file_deg (the tilt its detectors were told; frodo's calibration then)
+
+# applied when the profile flies RATE (fc_mode: acro): MSP_BOXIDS with id 1 (ANGLE, always on in the recording) replaced by the
+# unused id 35, so the recorded flags read as a RATE FC; the saved FC dump is still judged by "identity: FC in RATE", unchanged
+rate:
+  box_ids: [0, 35, 2, 4, 5, 6, 7, 8, 12, 13, 15, 17, 19, 20, 23, 24, 25, 26, 27, 28, 29, 30,
+            40, 41, 42, 43, 44, 50, 51, 52, 53]
+
+# applied when the profile plans a camera tilt (camera_tilt_planned_deg): the recording's camera, its table, the detectors told it
+tilt:
+  camera_tilt_planned_deg: 0
+  course_se3_table: courses/pq1/traj_loop21_yaw_tilt00.csv
+  DET_CAMERA_TILT_DEG: 0.0

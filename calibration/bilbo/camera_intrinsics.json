@@ -1,0 +1,41 @@
+{
+    "reprojection_error": 0.2762969076386055,
+    "camera_matrix": [
+        [
+            1270.72942465338,
+            0.0,
+            975.948094927691
+        ],
+        [
+            0.0,
+            1267.136595492838,
+            496.97820412014926
+        ],
+        [
+            0.0,
+            0.0,
+            1.0
+        ]
+    ],
+    "distortion_coefficients": [
+        [
+            0.04216739379050097,
+            -0.2045904236198376,
+            -0.0020095407577579018,
+            0.0007963679526446269,
+            0.2338857876633083
+        ]
+    ],
+    "image_width": 1920,
+    "image_height": 1080,
+    "camera_tilt_deg": -3.0,
+    "camera_tilt_note": "camera pitch relative to the IMU body frame, up-positive: -3.0 +- 0.5 deg measured 2026-09-17 from flights 0044/0045 (tools/replay/map_adjust.py, same-frame gate pairs); README.md's 2.95 deg vanishing-point figure has the opposite sign, unresolved",
+    "camera_offset_body_m": [0.12, 0.02, 0.013],
+    "board": {
+        "squares_x": 7,
+        "squares_y": 5,
+        "square_length_meters": 0.036,
+        "marker_length_meters": 0.027,
+        "aruco_dict": "DICT_5X5_100"
+    }
+}

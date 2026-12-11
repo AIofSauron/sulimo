@@ -1,0 +1,252 @@
+{
+ "_README": "MEASURED gate positions from one hand-carried walk (frodo 0212_manual_1, 2026-12-07 night, the replacement camera), map-free gate_slam solve. NOT a flight map and not in course_maps.py. See README.md in this folder.",
+ "frame": "pad frame: origin = the drone standing where this walk began (the owner: about one drone width left of the start box); N along the drone's nose there, E right, D down. Not shifted or rotated onto any course map or onto walk 0202.",
+ "solver": "tools/slam/gate_slam.py --walk (AIGP-PQ2 main 3b2a02dd), walk_cfg, unchanged",
+ "sigma_note": "formal, from the free gauge at the pad, so they grow with distance from it",
+ "camera_tilt_error_deg": 2.538,
+ "gates": [
+  {
+   "gate": "1",
+   "opening_centre_ned_m": [
+    7.316,
+    0.152,
+    -1.316
+   ],
+   "height_m": 1.316,
+   "through_axis_ned": [
+    0.99995,
+    0.01,
+    0.0
+   ],
+   "through_axis_yaw_deg": 0.57,
+   "sigma_ned_m": [
+    0.115,
+    0.141,
+    0.123
+   ],
+   "sigma_yaw_deg": 1.64,
+   "sightings": 552
+  },
+  {
+   "gate": "2",
+   "opening_centre_ned_m": [
+    17.089,
+    1.631,
+    -1.309
+   ],
+   "height_m": 1.309,
+   "through_axis_ned": [
+    0.999997,
+    -0.002271,
+    0.0
+   ],
+   "through_axis_yaw_deg": -0.13,
+   "sigma_ned_m": [
+    0.125,
+    0.355,
+    0.124
+   ],
+   "sigma_yaw_deg": 1.68,
+   "sightings": 350
+  },
+  {
+   "gate": "3",
+   "opening_centre_ned_m": [
+    23.616,
+    9.012,
+    -1.268
+   ],
+   "height_m": 1.268,
+   "through_axis_ned": [
+    -0.01397,
+    0.999902,
+    0.0
+   ],
+   "through_axis_yaw_deg": 90.8,
+   "sigma_ned_m": [
+    0.283,
+    0.536,
+    0.124
+   ],
+   "sigma_yaw_deg": 1.67,
+   "sightings": 375
+  },
+  {
+   "gate": "4",
+   "opening_centre_ned_m": [
+    16.401,
+    18.54,
+    -1.254
+   ],
+   "height_m": 1.254,
+   "through_axis_ned": [
+    -0.999981,
+    -0.006083,
+    0.0
+   ],
+   "through_axis_yaw_deg": -179.65,
+   "sigma_ned_m": [
+    0.545,
+    0.339,
+    0.125
+   ],
+   "sigma_yaw_deg": 1.69,
+   "sightings": 175
+  },
+  {
+   "gate": "5",
+   "opening_centre_ned_m": [
+    7.791,
+    16.829,
+    -1.247
+   ],
+   "height_m": 1.247,
+   "through_axis_ned": [
+    0.945591,
+    0.325357,
+    0.0
+   ],
+   "through_axis_yaw_deg": 18.99,
+   "sigma_ned_m": [
+    0.497,
+    0.148,
+    0.124
+   ],
+   "sigma_yaw_deg": 1.68,
+   "sightings": 254
+  },
+  {
+   "gate": "6",
+   "opening_centre_ned_m": [
+    2.597,
+    8.497,
+    -1.267
+   ],
+   "height_m": 1.267,
+   "through_axis_ned": [
+    0.02558,
+    -0.999673,
+    0.0
+   ],
+   "through_axis_yaw_deg": -88.53,
+   "sigma_ned_m": [
+    0.269,
+    0.16,
+    0.124
+   ],
+   "sigma_yaw_deg": 1.67,
+   "sightings": 293
+  },
+  {
+   "gate": "7",
+   "opening_centre_ned_m": [
+    -3.921,
+    17.716,
+    -1.284
+   ],
+   "height_m": 1.284,
+   "through_axis_ned": [
+    -0.998892,
+    -0.047059,
+    0.0
+   ],
+   "through_axis_yaw_deg": -177.3,
+   "sigma_ned_m": [
+    0.523,
+    0.308,
+    0.126
+   ],
+   "sigma_yaw_deg": 1.7,
+   "sightings": 120
+  },
+  {
+   "gate": "8",
+   "opening_centre_ned_m": [
+    -11.327,
+    14.482,
+    -1.293
+   ],
+   "height_m": 1.293,
+   "through_axis_ned": [
+    0.787647,
+    0.616127,
+    0.0
+   ],
+   "through_axis_yaw_deg": 38.03,
+   "sigma_ned_m": [
+    0.432,
+    0.509,
+    0.127
+   ],
+   "sigma_yaw_deg": 1.69,
+   "sightings": 118
+  },
+  {
+   "gate": "9b",
+   "opening_centre_ned_m": [
+    -16.171,
+    8.199,
+    -1.279
+   ],
+   "height_m": 1.279,
+   "through_axis_ned": [
+    0.99982,
+    -0.018993,
+    0.0
+   ],
+   "through_axis_yaw_deg": -1.09,
+   "sigma_ned_m": [
+    0.263,
+    0.646,
+    0.127
+   ],
+   "sigma_yaw_deg": 1.68,
+   "sightings": 189
+  },
+  {
+   "gate": "9t",
+   "opening_centre_ned_m": [
+    -16.171,
+    8.199,
+    -3.977
+   ],
+   "height_m": 3.977,
+   "through_axis_ned": [
+    0.999822,
+    -0.018887,
+    0.0
+   ],
+   "through_axis_yaw_deg": -1.08,
+   "sigma_ned_m": [
+    0.263,
+    0.646,
+    0.128
+   ],
+   "sigma_yaw_deg": 1.68,
+   "sightings": 127
+  },
+  {
+   "gate": "10",
+   "opening_centre_ned_m": [
+    -4.473,
+    0.41,
+    -1.282
+   ],
+   "height_m": 1.282,
+   "through_axis_ned": [
+    0.999841,
+    0.017814,
+    0.0
+   ],
+   "through_axis_yaw_deg": 1.02,
+   "sigma_ned_m": [
+    0.119,
+    0.322,
+    0.125
+   ],
+   "sigma_yaw_deg": 1.72,
+   "sightings": 73
+  }
+ ],
+ "dropped": "none: 11 landmarks, 11 openings"
+}

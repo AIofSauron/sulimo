@@ -1,0 +1,19 @@
+# sysid_logger.py settings with every FC stream on, for system-identification runs that
+# want sticks and motor outputs in the Jetson log as well as the IMU:
+#
+#     ./sysid_logger.py --config all-streams.yaml --name sysid1
+#
+# Every key not listed here keeps the value from sysid_logger.yaml's defaults. The timed
+# streams below take 49 of the link's ~100 replies/s, so the IMU gets ~50 Hz instead of
+# the ~95 Hz of the IMU-first default.
+poll:
+  streams:
+    imu: true
+    attitude: true
+    rc: true
+    motor: true
+    status: true
+    esc: true
+    battery: true
+    altitude: true
+    gps: false

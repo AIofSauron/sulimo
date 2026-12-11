@@ -1,0 +1,261 @@
+diff --git a/src/main/drivers/dshot.c b/src/main/drivers/dshot.c
+index 1121f1e..008688e 100644
+--- a/src/main/drivers/dshot.c
++++ b/src/main/drivers/dshot.c
+@@ -30,7 +30,11 @@
+ #ifdef USE_DSHOT
+ 
+ #include "build/debug.h"
++#if defined(SIMULATOR_BUILD)   // AIGP dshot.patch: no interrupt priorities on a PC; the block runs as written
++#define ATOMIC_BLOCK(prio) for (int atomicOnce_ = 1; atomicOnce_; atomicOnce_ = 0)
++#else
+ #include "build/atomic.h"
++#endif
+ 
+ #include "common/maths.h"
+ 
+diff --git a/src/main/drivers/dshot_dpwm.c b/src/main/drivers/dshot_dpwm.c
+index a7ab462..23b7bc4 100644
+--- a/src/main/drivers/dshot_dpwm.c
++++ b/src/main/drivers/dshot_dpwm.c
+@@ -27,7 +27,7 @@
+ 
+ #include "platform.h"
+ 
+-#ifdef USE_DSHOT
++#if defined(USE_DSHOT) && !defined(SIMULATOR_BUILD)   // AIGP dshot.patch: target.c's DShot device
+ 
+ #include "drivers/pwm_output.h"
+ #include "drivers/dshot.h"
+diff --git a/src/main/flight/dyn_notch_filter.c b/src/main/flight/dyn_notch_filter.c
+index 8161257..ca5c891 100644
+--- a/src/main/flight/dyn_notch_filter.c
++++ b/src/main/flight/dyn_notch_filter.c
+@@ -224,7 +224,7 @@ FAST_CODE void dynNotchUpdate(void)
+         for (int axis = 0; axis < XYZ_AXIS_COUNT; axis++) {
+             sampleAvg[axis] = sampleAccumulator[axis] * sampleCountRcp;
+             sampleAccumulator[axis] = 0;
+-            if (axis == gyro.gyroDebugAxis) {
++            if (axis == (int)gyro.gyroDebugAxis) {   // AIGP dshot.patch: int against the enum, -Werror on x86
+                 DEBUG_SET(DEBUG_FFT, 2, lrintf(sampleAvg[axis]));
+             }
+         }
+@@ -374,7 +374,7 @@ static FAST_CODE_NOINLINE void dynNotchProcess(void)
+                 }
+             }
+ 
+-            if (state.axis == gyro.gyroDebugAxis) {
++            if (state.axis == (int)gyro.gyroDebugAxis) {   // AIGP dshot.patch
+                 for (int p = 0; p < dynNotch.count && p < 3; p++) {
+                     DEBUG_SET(DEBUG_FFT_FREQ, p, lrintf(dynNotch.centerFreq[state.axis][p]));
+                 }
+diff --git a/src/main/sensors/gyro_filter_impl.c b/src/main/sensors/gyro_filter_impl.c
+index f5992e0..094ccbe 100644
+--- a/src/main/sensors/gyro_filter_impl.c
++++ b/src/main/sensors/gyro_filter_impl.c
+@@ -66,7 +66,7 @@ static FAST_CODE void GYRO_FILTER_FUNCTION_NAME(void)
+ 
+ #ifdef USE_DYN_NOTCH_FILTER
+         if (isDynNotchActive()) {
+-            if (axis == gyro.gyroDebugAxis) {
++            if (axis == (int)gyro.gyroDebugAxis) {   // AIGP dshot.patch: as dyn_notch_filter.c
+                 GYRO_FILTER_DEBUG_SET(DEBUG_FFT, 0, lrintf(gyroADCf));
+                 GYRO_FILTER_DEBUG_SET(DEBUG_FFT_FREQ, 3, lrintf(gyroADCf));
+                 GYRO_FILTER_DEBUG_SET(DEBUG_DYN_LPF, 0, lrintf(gyroADCf));
+@@ -75,7 +75,7 @@ static FAST_CODE void GYRO_FILTER_FUNCTION_NAME(void)
+             dynNotchPush(axis, gyroADCf);
+             gyroADCf = dynNotchFilter(axis, gyroADCf);
+ 
+-            if (axis == gyro.gyroDebugAxis) {
++            if (axis == (int)gyro.gyroDebugAxis) {   // AIGP dshot.patch
+                 GYRO_FILTER_DEBUG_SET(DEBUG_FFT, 1, lrintf(gyroADCf));
+                 GYRO_FILTER_DEBUG_SET(DEBUG_DYN_LPF, 3, lrintf(gyroADCf));
+             }
+diff --git a/src/main/target/SITL/target.c b/src/main/target/SITL/target.c
+index 8d96bc0..e0cc17d 100644
+--- a/src/main/target/SITL/target.c
++++ b/src/main/target/SITL/target.c
+@@ -60,6 +60,7 @@ const timerHardware_t timerHardware[1]; // unused
+ uint32_t SystemCoreClock;
+ 
+ static fdm_packet fdmPkt;
++static double simMotorRpm[4];   // AIGP dshot.patch: the rotors' speeds, rpm, Betaflight's motors 1..4
+ static double simBatteryVoltage = 0.0;   // AIGP build_sitl.sh
+ static double simBatteryCurrent = 0.0;   // AIGP build_sitl.sh
+ int32_t simulatorBatteryCurrent(void)
+@@ -121,6 +122,9 @@ void updateState(const fdm_packet* pkt)
+ 
+     simBatteryVoltage = pkt->battery_voltage;   // AIGP build_sitl.sh
+     simBatteryCurrent = pkt->battery_current;   // AIGP build_sitl.sh
++    for (int i = 0; i < 4; i++) {
++        simMotorRpm[i] = pkt->motor_rpm[i];   // AIGP dshot.patch
++    }
+ 
+     int16_t x,y,z;
+     x = constrain(-pkt->imu_linear_acceleration_xyz[0] * ACC_SCALE, -32767, 32767);
+@@ -673,3 +677,114 @@ timeUs_t microsISR(void)
+ {
+     return micros();
+ }
++
++// AIGP dshot.patch: the SITL's DShot device. The mixer's outputs are DShot values (dshotInitEndpoints: 48 + the
++// idle .. 2047); the ESC's duty is (value - 48) / 1999, nothing below 48 (stop and the commands).
++// Each motor update decodes "telemetry" as the drone's bidirectional DShot gives it: the eRPM's
++// period in us, as its 12-bit GCR word (eeem mmmm mmmm), decoded by dshot.c as on the drone
++#include "drivers/dshot.h"
++#include "drivers/dshot_dpwm.h"
++
++static float dshotValues[MAX_SUPPORTED_MOTORS];
++static motorDmaOutput_t sitlDshotOutputs[MAX_SUPPORTED_MOTORS];   // dshot_command.c's per-motor protocol state
++
++motorDmaOutput_t *getMotorDmaOutput(uint8_t index)
++{
++    return &sitlDshotOutputs[index];
++}
++
++// what the drone's DShot output driver defines and the CLI reads
++#include "drivers/pwm_output_dshot_shared.h"
++bool useDshotTelemetry = false;
++dshotDMAHandlerCycleCounters_t dshotDMAHandlerCycleCounters;
++
++static void sitlDshotWrite(uint8_t index, float value)
++{
++    dshotValues[index] = value;
++}
++
++static void sitlDshotWriteInt(uint8_t index, uint16_t value)
++{
++    dshotValues[index] = value;
++}
++
++static void sitlDshotUpdateComplete(void)
++{
++    float duty[4];
++    for (int i = 0; i < 4; i++) {
++        const float v = dshotValues[i];
++        duty[i] = v < DSHOT_MIN_THROTTLE ? 0.0f : (v - DSHOT_MIN_THROTTLE) / (DSHOT_MAX_THROTTLE - DSHOT_MIN_THROTTLE);
++    }
++    // the gazebo ArduCopter plugin's order, as pwmCompleteMotorUpdate
++    pwmPkt.motor_speed[3] = duty[0];
++    pwmPkt.motor_speed[0] = duty[1];
++    pwmPkt.motor_speed[1] = duty[2];
++    pwmPkt.motor_speed[2] = duty[3];
++#if !defined(SIMULATOR_LOCKSTEP)   // the real-time build answers a state packet as pwmCompleteMotorUpdate does
++    if (pthread_mutex_trylock(&updateLock) != 0) return;
++    udpSend(&pwmLink, &pwmPkt, sizeof(servo_packet));
++#endif
++}
++
++static uint16_t erpmPeriodWord(double rpm)
++{
++    const double erpm = rpm * motorConfig()->motorPoleCount / 2.0;
++    if (erpm < 1000.0) {
++        return 0x0fff;   // stopped: the ESC's "no rotation"
++    }
++    uint32_t period = (uint32_t)lrint(60e6 / erpm);
++    uint16_t e = 0;
++    while (period > 0x1ff && e < 7) {
++        period >>= 1;
++        e++;
++    }
++    return (uint16_t)((e << 9) | (period & 0x1ff));
++}
++
++static bool sitlDshotDecodeTelemetry(void)
++{
++    for (int i = 0; i < 4; i++) {
++        dshotTelemetryState.motorState[i].rawValue = erpmPeriodWord(simMotorRpm[i]);
++        dshotTelemetryState.motorState[i].telemetryTypes = DSHOT_NORMAL_TELEMETRY_MASK;
++    }
++    dshotTelemetryState.rawValueState = DSHOT_RAW_VALUE_STATE_NOT_PROCESSED;
++    return true;
++}
++
++static bool sitlDshotTelemetryWait(void)
++{
++    return false;
++}
++
++static motorDevice_t motorDshotDevice = {
++    .vTable = {
++        .postInit = motorPostInitNull,
++        .convertExternalToMotor = dshotConvertFromExternal,
++        .convertMotorToExternal = dshotConvertToExternal,
++        .enable = pwmEnableMotors,
++        .disable = pwmDisableMotors,
++        .isMotorEnabled = pwmIsMotorEnabled,
++        .telemetryWait = sitlDshotTelemetryWait,
++        .decodeTelemetry = sitlDshotDecodeTelemetry,
++        .write = sitlDshotWrite,
++        .writeInt = sitlDshotWriteInt,
++        .updateComplete = sitlDshotUpdateComplete,
++        .shutdown = pwmShutdownPulsesForAllMotors,
++    }
++};
++
++motorDevice_t *dshotPwmDevInit(const motorDevConfig_t *motorConfig, uint16_t idlePulse, uint8_t motorCount, bool useUnsyncedPwm)
++{
++    UNUSED(idlePulse);
++    UNUSED(useUnsyncedPwm);
++    if (motorCount > 4) {
++        return NULL;
++    }
++    for (int motorIndex = 0; motorIndex < motorCount; motorIndex++) {
++        motors[motorIndex].enabled = true;
++    }
++    useDshotTelemetry = motorConfig->useDshotTelemetry;
++    dshotTelemetryState.useDshotTelemetry = motorConfig->useDshotTelemetry;
++    motorDshotDevice.count = motorCount;
++    return &motorDshotDevice;
++}
+diff --git a/src/main/target/SITL/target.h b/src/main/target/SITL/target.h
+index 4d43788..eb49cf0 100644
+--- a/src/main/target/SITL/target.h
++++ b/src/main/target/SITL/target.h
+@@ -30,6 +30,14 @@
+ #define TARGET_BOARD_IDENTIFIER "SITL"
+ 
+ #define SIMULATOR_MULTITHREAD
++// AIGP dshot.patch: DShot as the drone flies it (a SITL build leaves it out): its endpoints and idle, and its
++// bidirectional telemetry -- the plant's rotor speeds, in the state packet -- for the RPM filter and
++// dynamic idle; and the dynamic notch (4.4's is an SDFT, plain C)
++#define USE_DSHOT
++#define USE_DSHOT_TELEMETRY
++#define USE_RPM_FILTER
++#define USE_DYN_IDLE
++#define USE_DYN_NOTCH_FILTER
+ 
+ // use simulatior's attitude directly
+ // disable this if wants to test AHRS algorithm
+@@ -183,6 +191,10 @@ typedef struct
+     void* test;
+ } TIM_OCInitTypeDef;
+ 
++typedef struct {   // AIGP dshot.patch: drivers/dshot_dpwm.h's telemetry input names it
++    void* test;
++} TIM_ICInitTypeDef;
++
+ typedef struct {
+     void* test;
+ } DMA_TypeDef;
+@@ -246,6 +258,7 @@ typedef struct {
+     double position_xyz[3];             // meters, NED from origin
+     double battery_voltage;             // AIGP build_sitl.sh: V, the simulator's pack (the SITL has no ADC)
+     double battery_current;             // AIGP build_sitl.sh: A, the simulator's pack as the FC's meter reads it
++    double motor_rpm[4];                // AIGP dshot.patch: the rotors' speeds, Betaflight's motors 1..4 (its bidirectional DShot)
+ } fdm_packet;
+ uint16_t simulatorBatteryVoltage(void);   // AIGP build_sitl.sh: 0.01 V
+ int32_t simulatorBatteryCurrent(void);   // AIGP build_sitl.sh: 0.01 A
+diff --git a/src/main/target/common_post.h b/src/main/target/common_post.h
+index 12502b6..87c3f28 100644
+--- a/src/main/target/common_post.h
++++ b/src/main/target/common_post.h
+@@ -396,7 +396,7 @@
+ #define USE_WS2811_SINGLE_COLOUR
+ #endif
+ 
+-#if defined(SIMULATOR_BUILD) || defined(UNIT_TEST)
++#if defined(UNIT_TEST)   // AIGP dshot.patch: 4.4's dynamic notch is an SDFT in plain C; a SITL build has it
+ // This feature uses 'arm_math.h', which does not exist for x86.
+ #undef USE_DYN_NOTCH_FILTER
+ #endif

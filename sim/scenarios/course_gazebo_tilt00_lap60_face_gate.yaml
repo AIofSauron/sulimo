@@ -1,0 +1,31 @@
+# THE FACE-GATE HEADING: day one's first autonomous run in the simulator (course_gazebo_tilt00_lap60.yaml, the same run file,
+# arguments, plant and the stage's 2 ms exposure) with `course_se3_heading face_gate`: the paced tilt-0 table's face-gate twin
+# (courses/pq1/traj_loop21_yaw_tilt00_lap60_face.csv, the same positions and timing, the heading facing the gate flown through, as the
+# course law that flew 0185) instead of the table's planned look-ahead (yaw_se3.py --objective find). On the drone the same is one line
+# of the run file (`course_se3_heading: face_gate`, runs/planned/ml_gsc_course_tilt00_lap60.yaml). SIMULATOR ONLY. Domain 0 (the run
+# file's): run nothing else with ROS 2 on the machine while it flies.
+kind: sim
+description: FACE-GATE HEADING - day one's first autonomous run (tilt 0, ~1 min a lap, ml_gsc) on Gazebo, the face_gate twin table, 2 ms
+drone: gollum
+profile: course
+args: [--run-file, planned/ml_gsc_course_tilt00_lap60.yaml, --fake-camera-real, --camera-fps, "30", --camera-pitch, pad, --min-free-gb, "0",
+       --native-cuda, allow, --cam-dt-ms, "-11", --pad-max-reproj-px, "2.5",
+       --course-se3-heading, face_gate]
+sim:
+  world: gazebo
+  fc: betaflight
+  lockstep: true
+  sitl_config: gollum_lockstep_rate
+  rtf: 0.5
+  stage: true
+  look: venue
+  plant_file: tools/ros2/plant/gollum_plant.yaml
+  launch: {detector_mode: ml_gsc}      # stage_exposure_ms: the stage's default, 2 ms (the flown pin)
+score: [gates, track, freeze, seq_check, link, fixes, esterr, clocks, timing]
+timeout_s: 1200
+expect:
+  exit_code: 0
+  phases: [TAKEOFF, HOVER, COURSE, LAND]
+  land_reason: stop reached
+  checks: [seq_check]
+  max: {strikes: 0, gates_outside: 0}

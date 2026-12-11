@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Fast DDS: shared memory with a 128 MB segment and 8 MB messages. The tap image is 1.5 MB; the default SHM segment is smaller, the image goes over UDP loopback in
+     fragments and a third to three quarters of the frames never arrive at gsc_node (measured on the replay of frodo 0200: 25 to 62 % of the frames). With this profile
+     gsc_node saw 1964 of 1964. aigp_launch_common.gate_nodes starts the camera / detector process and gsc_node IN THIS DIRECTORY when GSC is on: Fast DDS loads DEFAULT_FASTRTPS_PROFILES.xml from the working directory (no environment variable). -->
+<!-- useBuiltinTransports stays true: only the two nodes carry this profile, and with the builtin transports off they could not receive /est/state from the estimator (default transports): gsc_node saw no attitude for any frame. -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>shm_big</transport_id>
+      <type>SHM</type>
+      <segment_size>134217728</segment_size>
+      <maxMessageSize>8388608</maxMessageSize>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="shm_big_participant" is_default_profile="true">
+    <rtps>
+      <useBuiltinTransports>true</useBuiltinTransports>
+      <userTransports><transport_id>shm_big</transport_id></userTransports>
+    </rtps>
+  </participant>
+</profiles>

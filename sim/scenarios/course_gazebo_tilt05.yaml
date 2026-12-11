@@ -1,0 +1,33 @@
+# THE DEFAULT PROFILE IN THE SIMULATOR (runs/course.yaml with only what the simulator must change: course_gazebo_tilt00_lap60.yaml's
+# notes list it) with the heading table planned for a camera tilted 5 deg up
+# (courses/pq1/traj_loop21_yaw_tilt05.csv, 2026-11-21; same positions and speeds as every tilt's table, only the heading differs) and
+# Gazebo's camera mounted at that tilt (DET_CAMERA_TILT_DEG: Gazebo's mount, the detector and the estimator all follow it).
+#   --camera-tilt-planned-deg 5   the run file's own key: the table must be the one planned for it (startup refuses otherwise), recorded
+#   --pad-max-reproj-px 2.5         the simulator's pad bar for a gate wholly in the picture (course_gazebo_se3_cam15.yaml; 2026-11-12)
+# SIMULATOR ONLY and PROVISIONAL: the simulator's dynamics are extrapolated at high speed and are refitted from real fast flights.
+kind: sim
+description: the default profile on Gazebo, heading table planned for a camera 5 deg up, the camera mounted 5 deg up
+drone: gollum
+profile: course
+args: [--fake-camera-real, --camera-fps, "30", --camera-pitch, file, --min-free-gb, "0", --native-cuda, allow, --cam-dt-ms, "-11",
+       --course-se3-table, courses/pq1/traj_loop21_yaw_tilt05.csv, --camera-tilt-planned-deg, "5", --pad-max-reproj-px, "2.5"]
+params:
+  DET_CALIB: 1
+  DET_CAMERA_TILT_DEG: 5.0
+sim:
+  world: gazebo
+  fc: betaflight
+  lockstep: true
+  sitl_config: gollum_lockstep_rate
+  rtf: 0.5
+  stage: false
+  look: venue
+  plant_file: tools/ros2/plant/gollum_plant.yaml
+score: [gates, track, freeze, seq_check, link, fixes, esterr, clocks, timing]
+timeout_s: 880
+expect:
+  exit_code: 0
+  phases: [TAKEOFF, HOVER, COURSE, LAND]
+  land_reason: stop reached
+  checks: [seq_check]
+  max: {strikes: 0, gates_outside: 0}

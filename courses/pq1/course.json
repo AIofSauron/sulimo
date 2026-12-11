@@ -1,0 +1,61 @@
+{
+ "_README": [
+  "The PQ1 course (Ohio, 2026-09; the survey map that flew since 2026-09-21): ONE COURSE PER RUN (onboard/seqlib/course.py). A run file's",
+  "`course:` (default pq1) names this file; the fusion's map, guidance's gates and spline and the se3 table must be this course's files,",
+  "each checked by sha256 against what is recorded here (bundle.py, preflight_day_one.py check 10, the drone launch). PQ1's map and",
+  "knots stay in flight_client/, where they always were; its se3 tables are in this folder (2026-12-08). A walked course (tools/course/walked_course.py) is a sibling folder with the same keys and its own files."
+ ],
+ "name": "pq1",
+ "based_on": null,
+ "what": "PQ1: 11 openings, gate 9 a vertical stack (9t raced southbound on top, then 9b northbound), two laps and gate 1 a third time",
+ "map": {
+  "file": "flight_client/course_map_pq1.json",
+  "sha256": "f5accec519f8a86f8021c5f8cfacce7fb966e4278a7c3fc70c1f535c97a457af"
+ },
+ "fusion_maps": {
+  "survey": {
+   "file": "flight_client/course_map_pq1.json",
+   "sha256": "f5accec519f8a86f8021c5f8cfacce7fb966e4278a7c3fc70c1f535c97a457af"
+  },
+  "cam": {
+   "file": "flight_client/course_map_pq1_cam.json",
+   "sha256": "8d26b73e0513520f183a78cfd5895166c79f0013c87ed1a55bd9dc29858fdeaf"
+  }
+ },
+ "knots": {
+  "nominal": {
+   "file": "flight_client/pq1_knots.json",
+   "sha256": "e3d5f3557f28193ab49ba49568e4fafd28f5e9a616f2f7ac2c5853838696c6d2"
+  },
+  "line50": {
+   "file": "flight_client/pq1_knots_line50.json",
+   "sha256": "8bd959076454bb97347120d19806accce663e26ee7376bada11d0a7ef41fa81d"
+  },
+  "line_gollum": {
+   "file": "flight_client/pq1_knots_line_gollum.json",
+   "sha256": "249c09fba54e86917e183c774b0bd818100886a8dcbdf64aa057256bc331595b"
+  }
+ },
+ "tables": "courses/pq1/traj_loop21_yaw_tilts.json",
+ "keyframes_args": "--approach-m 9t=3.5 --half-loop-m 4.0",
+ "openings": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9t",
+  "9b",
+  "10"
+ ],
+ "stacks": [
+  [
+   "9t",
+   "9b"
+  ]
+ ],
+ "init_gate": "1"
+}

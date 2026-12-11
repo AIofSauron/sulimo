@@ -1,0 +1,210 @@
+#!/usr/bin/env bash
+# ./walk-course -- from a walk of the course to its map and to the course the drone flies, all from one laptop window.
+# It does not record the walk (that step was removed on 2026-12-08). A walk is recorded with onboard/sysid_logger.py, props off,
+# and its gate sightings (csv/walk_sight.csv in the run's folder) are made offline, as walk 0212's were: this repository alone
+# does not go from a carried drone to a map (docs/runbooks/walk-the-course.md).
+#
+#   ./walk-course demo              rehearse with no drone: a synthetic walk, solved and displayed
+#   ./walk-course DRONE prep        check this laptop (the tables' g++ too) and the camera file, push the code
+#   ./walk-course DRONE map [RUN]   solve the run and open the map. The copy of RUN on this laptop that has its sightings is solved
+#                                   as it is; without one (or with no RUN: the newest NNNN_walk) the run is fetched from the board first
+#   ./walk-course DRONE course [RUN] [--name NAME]
+#                                   DAY ONE: the newest mapped walk (or NNNN_walk) -> the course the drone flies: each landmark named
+#                                   as PQ1's opening it is, each gate's shift reported, courses/NAME/, its heading tables and
+#                                   runs/planned/ml_gsc_NAME_tilt00_lap60.yaml (tools/course/walked_course.py; refuses an unclear walk)
+#
+# The map lands in the run's own folder under local.yaml's flightlogs: map.json, map.html and solve.txt, and everything
+# the solve did, for analysis, in its slam/ folder (tools/slam/slam_run.py).
+# Running `map` again re-solves from the same log, so a walk can be solved as often as you like.
+#
+# Options, after the step:
+#   --usb | --host A     the link (default: DRONE-wifi)
+#   --python PY          a Python with numpy, pandas, cv2 and PyYAML (default: local.yaml's, else the aigp env)
+#   --reference MAP      score the map against this course map; default none, since this may be a new course
+#   --camera JSON        solve through this camera file instead of the one the drone ran on
+#   --no-open            write the map page and leave the browser alone
+#   --name NAME          course: the course's name (default pq1_walked_NNNN)
+#   --drop-landmark K    course: leave out landmark K (something that is not a gate: look at map.html first)
+#
+# The procedure is docs/runbooks/walk-the-course.md.
+set -u
+
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+home_dir=~                                     # this user's home by tilde expansion: the shell's own notation, never $HOME (tools/test_no_environment.py)
+cd "$HERE" || exit 1
+if [ -t 1 ]; then grn=$'\e[32m'; yel=$'\e[33m'; red=$'\e[31m'; off=$'\e[0m'; else grn=""; yel=""; red=""; off=""; fi
+say() { echo "${grn}== $*${off}"; }
+warn() { echo "${yel}$*${off}"; }
+die() { echo "${red}$*${off}"; exit 1; }
+usage() { sed -n '2,/^set -u/p' "$0" | sed -e '$d' -e 's/^# \{0,1\}//'; exit "${1:-0}"; }
+
+local_cfg() {     # as sync-drone.sh reads it: `KEY_windows` first under Windows, flat `key: value` lines
+	local f="$HERE/local.yaml" k v
+	[ -f "$f" ] || return 0
+	for k in $(command -v cygpath >/dev/null 2>&1 && echo "$1_windows") "$1"; do
+		v=$(sed -n "s/^$k:[[:space:]]*//p" "$f" | head -1 | tr -d '\r' \
+			| sed -e 's/[[:space:]]\{1,\}#.*$//' -e 's/[[:space:]]*$//' -e "s/^[\"']//" -e "s/[\"']$//")
+		if [ -n "$v" ]; then echo "$v"; return 0; fi
+	done
+}
+
+DRONE=${1:-}
+[ $# -gt 0 ] && shift
+case "$DRONE" in -h|--help|help|'') usage ;; esac
+STEP=""; RUN_NAME=""
+if [ "$DRONE" != demo ]; then
+	[ -d "$HERE/jetson-mirror/target/$DRONE" ] || { echo "${yel}unknown drone '$DRONE'${off}"; usage 2; }
+	case "${1:-}" in prep|map|course) STEP=$1; shift ;; *) usage 2 ;; esac
+	if [ "$STEP" = map ] || [ "$STEP" = course ]; then
+		case "${1:-}" in -*|'') ;; *) RUN_NAME=$1; shift ;; esac
+	fi
+fi
+SYNC=(--wifi); HOST="$DRONE-wifi"; PY_ARG=""; REFERENCE=none; CAMERA=""; SHOW_OPTS=(); COURSE_OPTS=()
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--usb) SYNC=(); HOST="$DRONE" ;;
+		--host) shift; [ -n "${1:-}" ] || usage 2; SYNC=(--host "$1"); HOST=$1 ;;
+		--python) shift; [ -n "${1:-}" ] || usage 2; PY_ARG=$1 ;;
+		--reference) shift; [ -n "${1:-}" ] || usage 2; REFERENCE=$1 ;;
+		--camera) shift; [ -n "${1:-}" ] || usage 2; CAMERA=$1 ;;
+		--no-open) SHOW_OPTS=(--no-open) ;;
+		--name) shift; [ -n "${1:-}" ] || usage 2; COURSE_OPTS+=(--name "$1") ;;
+		--drop-landmark) shift; [ -n "${1:-}" ] || usage 2; COURSE_OPTS+=(--drop-landmark "$1") ;;
+		*) echo "${yel}unknown option '$1'${off}"; usage 2 ;;
+	esac
+	shift
+done
+
+# -- this laptop's Python ------------------------------------------------------
+# The solve needs numpy, pandas and cv2. A name on PATH proves nothing: on Windows `python3` can be the Store's stub, which runs and fails.
+find_python() {
+	local c
+	for c in "$PY_ARG" "$(local_cfg python)" python3 python \
+		"$home_dir/miniconda3/envs/aigp/python.exe" "$home_dir/anaconda3/envs/aigp/python.exe" "$home_dir/AppData/Local/anaconda3/envs/aigp/python.exe" \
+		"$home_dir/miniconda3/envs/aigp/bin/python" "$home_dir/anaconda3/envs/aigp/bin/python"; do
+		[ -n "$c" ] || continue
+		"$c" -c 'import numpy, pandas, cv2, yaml' >/dev/null 2>&1 && { echo "$c"; return 0; }
+	done
+	return 1
+}
+PY=$(find_python) || die "no Python on this laptop has numpy, pandas, cv2 and PyYAML. Create the aigp env (environment.yml), then set python_windows: or python: in local.yaml, or pass --python PY."
+PY=$(command -v "$PY")                         # a full path
+# A conda env on Windows finds its own DLLs (numpy's BLAS among them) only once activated: run as it is, a conda-forge
+# numpy dies in a large matrix product with 0xc06d007f and no message. tools/dll_launch.py adds the env's Library/bin to this Python's
+# DLL search path (SetDllDirectoryW), for this Python alone and with no environment variable; every Python this script runs goes
+# through it.
+ENV_DLLS=""
+env_dir=$(dirname "$PY")
+[ -d "$env_dir/Library/bin" ] && ENV_DLLS="$env_dir/Library/bin"
+command -v cygpath >/dev/null 2>&1 && [ -n "$ENV_DLLS" ] && ENV_DLLS=$(cygpath -w "$ENV_DLLS")
+SHIM=$(mktemp -d) || die "mktemp failed"
+DLL_LAUNCH=$HERE/tools/dll_launch.py
+command -v cygpath >/dev/null 2>&1 && DLL_LAUNCH=$(cygpath -w "$DLL_LAUNCH")
+{ echo '#!/bin/sh'; echo "exec \"$PY\" \"$DLL_LAUNCH\" \"$ENV_DLLS\" \"\$@\""; } > "$SHIM/py"
+chmod +x "$SHIM/py"
+PYX="$SHIM/py"                                 # every Python this script runs itself goes through it
+trap 'rm -rf "$SHIM"' EXIT
+
+LOGS_ROOT=$(local_cfg flightlogs)             # where sync-drone.sh puts the pulled runs
+[ -n "$LOGS_ROOT" ] || LOGS_ROOT="$home_dir/Documents/AI Grand Prix/flightlogs"
+case "$LOGS_ROOT" in "~/"*) LOGS_ROOT="$home_dir/${LOGS_ROOT#\~/}" ;; esac
+if command -v cygpath >/dev/null; then LOGS_ROOT=$(cygpath -u "$LOGS_ROOT"); fi
+
+newest_walk() { ssh -o ConnectTimeout=8 "$HOST" 'ls -1 ~/flightlogs 2>/dev/null | grep "_walk$" | tail -1' | tr -d '\r'; }
+newest_here() { ls -1 "$LOGS_ROOT/quick/$DRONE" "$LOGS_ROOT/$DRONE" 2>/dev/null | grep '_walk$' | sort | tail -1; }     # on this laptop, fetched or pulled
+
+# -- the steps -----------------------------------------------------------------
+step_prep() {
+	say "this laptop: $PY"
+	local cal="calibration/$DRONE/camera_intrinsics.json"
+	[ -f "$cal" ] || die "no $cal: every distance in the map comes from this drone's own calibration (docs/runbooks/calibrate-a-drone.md)"
+	"$PYX" -c '
+import math, sys
+sys.path.insert(0, "tools/slam")
+import camera_measure as cm
+try:
+    c = cm.Camera.from_file(sys.argv[1])
+except cm.CameraError as e:
+    sys.exit(str(e))
+print(f"camera file: {sys.argv[1]}  fx {c.K[0, 0]:.1f} at {c.width} px, mount tilt {math.degrees(c.tilt_rad):+.2f} deg, sha256 {c.sha256[:12]}")
+' "$cal" || die "$cal cannot measure anything: recalibrate this drone before walking"
+	say "can this laptop make the walked course's tables (./walk-course $DRONE course)?"
+	"$PYX" -c 'import sys; sys.path.insert(0, "tools/course"); import walked_course; walked_course.check_tables()' \
+		|| die "it cannot: the walk would map, but no table could be made from it"
+	say "pushing this checkout to $DRONE"
+	"$HERE/sync-drone.sh" "$DRONE" push "${SYNC[@]+"${SYNC[@]}"}" || die "the push failed"
+	say "$DRONE has this checkout. Record the walk with onboard/sysid_logger.py (docs/runbooks/walk-the-course.md, Recording a walk)"
+}
+
+solve() {     # solve DIR REFERENCE: the log in DIR to DIR/map.json, DIR/map.html and DIR/solve.txt, and open it;
+	             # everything the solve did in DIR/slam/ (tools/slam/slam_run.py: its README.txt lists the files)
+	local dir=$1 ref=$2
+	if [ ! -s "$dir/csv/walk_sight.csv" ]; then
+		[ -f "$dir/csv-export.err" ] && cat "$dir/csv-export.err"
+		die "$dir has no gate sightings (csv/walk_sight.csv is missing or empty): nothing to map. They are made on this laptop from the recording (docs/runbooks/walk-the-course.md, Recording a walk)"
+	fi
+	say "solving $dir"
+	local cam=(); [ -n "$CAMERA" ] && cam=(--camera "$CAMERA")
+	"$PYX" -u "$HERE/tools/slam/slam_run.py" walk "$dir" --out "$dir/slam" --reference "$ref" --no-map-page "${cam[@]+"${cam[@]}"}" 2>&1 | tee "$dir/solve.txt"
+	[ "${PIPESTATUS[0]}" = 0 ] || die "the solve failed; its output is in $dir/solve.txt"
+	cp "$dir/slam/map.json" "$dir/map.json" || die "the solve wrote no map ($dir/slam/map.json)"
+	"$PYX" "$HERE/tools/slam/show_map.py" "$dir/map.json" "${SHOW_OPTS[@]+"${SHOW_OPTS[@]}"}" || die "the map was solved ($dir/map.json) but could not be drawn"
+}
+
+copy_of() {     # copy_of RUN FILE: this laptop's copy of RUN that has FILE (the quick copy first), else the one that exists
+	local d
+	for d in "$LOGS_ROOT/quick/$DRONE/$1" "$LOGS_ROOT/$DRONE/$1"; do [ -s "$d/$2" ] && { echo "$d"; return; }; done
+	for d in "$LOGS_ROOT/quick/$DRONE/$1" "$LOGS_ROOT/$DRONE/$1"; do [ -d "$d" ] && { echo "$d"; return; }; done
+}
+
+step_map() {
+	local run=$RUN_NAME dir=""
+	# The sightings are made on this laptop: since 2026-12-08 the board's copy of a walk never has them. So a copy of the named
+	# run that already has them is the one to solve, and nothing is fetched over it or beside it.
+	[ -n "$run" ] && dir=$(copy_of "$run" csv/walk_sight.csv)
+	if [ -n "$dir" ] && [ -s "$dir/csv/walk_sight.csv" ]; then
+		say "$run is on this laptop with its sightings: nothing is fetched"
+	elif ssh -o ConnectTimeout=8 "$HOST" true 2>/dev/null; then
+		[ -n "$run" ] || run=$(newest_walk)
+		[ -n "$run" ] || die "no NNNN_walk on $DRONE: name the run, ./walk-course $DRONE map RUN"
+		"$HERE/sync-drone.sh" "$DRONE" quick "$run" "${SYNC[@]+"${SYNC[@]}"}" || die "could not fetch $run"
+	else
+		# no link: a copy already on this laptop can still be solved
+		[ -n "$run" ] || run=$(newest_here)
+		[ -n "$run" ] || die "no answer from $HOST and no walk on this laptop yet. Bring the drone back in Wi-Fi range and run this again."
+		warn "no answer from $HOST: solving the copy of $run already on this laptop."
+	fi
+	[ -s "$dir/csv/walk_sight.csv" ] || dir=$(copy_of "$run" csv/walk_sight.csv)     # chosen again after a fetch
+	[ -n "$dir" ] || die "no copy of $run on this laptop"
+	solve "$dir" "$REFERENCE"
+	say "$run is mapped: $dir/map.html"
+}
+
+step_course() {     # the mapped walk -> the named course, its table and its run file (tools/course/walked_course.py)
+	local run=$RUN_NAME dir=""
+	[ -n "$run" ] || run=$(newest_here)
+	[ -n "$run" ] || die "no walk of $DRONE on this laptop: ./walk-course $DRONE map first"
+	dir=$(copy_of "$run" map.json)
+	[ -n "$dir" ] && [ -f "$dir/map.json" ] || die "$run has no map.json on this laptop: ./walk-course $DRONE map $run first"
+	say "naming $dir/map.json against PQ1 and writing the course"
+	"$PYX" -u "$HERE/tools/course/walked_course.py" "$dir/map.json" --drone "$DRONE" "${COURSE_OPTS[@]+"${COURSE_OPTS[@]}"}" 		|| die "no course was made: read the refusal above (docs/runbooks/walk-the-course.md, From the map to the course)"
+	say "next: ./sync-drone.sh $DRONE push, the preflight with --run on the drone, a DRY run, then fly:=true (docs/runbooks/deploy-and-fly.md)"
+}
+
+step_demo() {
+	local dir="$home_dir/aigp_walk_demo"
+	rm -rf "$dir"
+	say "rehearsal: a synthetic walk of the PQ1 gates through gollum's lens file (no drone, about a minute)"
+	"$PYX" "$HERE/tools/slam/synthetic_walk.py" "$dir" || die "could not build the synthetic walk"
+	[ "$REFERENCE" = none ] && REFERENCE=flight_client/course_map_pq1.json
+	solve "$dir" "$REFERENCE"
+	echo
+	say "That is what a clean walk looks like. Rendered corners have no glare or blur, so a real walk will be worse than this table."
+}
+
+case "$DRONE:$STEP" in
+	demo:*)  step_demo ;;
+	*:prep)  step_prep ;;
+	*:map)   step_map ;;
+	*:course) step_course ;;
+esac

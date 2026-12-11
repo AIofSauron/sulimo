@@ -1,0 +1,44 @@
+# Gimli / Frodo / Aragorn / Gandalf 8" race platform first-principles plant (native/sim/plant.hpp).
+# Fitted directly to 500 Hz Betaflight Blackbox + Jetson ESKF from Frodo SysID Flight 3 (0249_auto & 0250_auto,
+# 342,248 frames, 0 bad bytes, 0.34-0.51 ms gyro-aligned, covering 0-20.2 m/s, 0.0-3.62 g, 0-175 A, 20k-100k eRPM).
+# Use this plant to validate race/hybrid runs against real 1.87 kg fleet thrust ceiling, battery sag, and drag.
+
+mass_kg: 1.870                # measured: fleet scale (Brian, 2026-12-09; Gimli/Frodo/Legolas identical)
+ixx: 0.0085                   # scaled from gollum_plant by (1.87/1.745)*(0.181/0.17)^2
+iyy: 0.0110                   # scaled from gollum_plant (fore-aft 222.3 mm, side-side 285.8 mm)
+izz: 0.0160                   # scaled from gollum_plant
+arm_m: 0.181                  # measured diagonal 362.0 mm / 2
+
+ct0: 0.1530                   # fitted: 0249 (0.1533) & 0250 (0.1525) against UIUC 8x4 C_T(J) + k_h=0.009, RMSE 0.091 g
+cp0: 0.0728                   # fitted: 0249 (0.0730) & 0250 (0.0726) at Kv=1104, current_meter_scale=1.08 (FM 0.65)
+kv_rpm_per_v: 1104            # measured: Bilbo 0007 props-off (BBL free-Kv fit 1133-1154 confirms within 3%)
+winding_r_ohm: 0.104          # fitted: 0249 (0.107) & 0250 (0.101) effective motor+ESC+phase-wire R under 40-170 A
+no_load_a: 1.0                # consistent with BBL low-current extrapolation
+rotor_inertia: 2.35e-5        # fitted: 500 Hz eRPM spin-up/down steps (0249: 2.37e-5, 0250: 2.33e-5, RMSE 844 eRPM)
+
+drag_dx: 0.220                # fitted: Faessler (omega/omega_h) + body drag across 10-20 m/s forward passes
+drag_dy: 0.230                # fitted: sideways passes (~10% higher than forward)
+k_h: 0.009                    # Faessler 2018; confirmed reduces BBL thrust fit RMSE
+body_cda_m2: 0.012            # fitted jointly with omega/omega_h rotor drag (0.22 m/s^2 RMS on 10-20 m/s passes)
+
+capacity_ah: 2.5              # matches 0.93 mV/mAh OCV slope over 311 s sysid flight with Bauersfeld cell_ocv(E)
+cell_v_rest: 4.16             # measured: 25.09 V (0249) / 24.91 V (0250) armed rest on fresh 6S pack
+pack_r0_ohm: 0.053            # fitted: 47.2-49.3 mOhm meter amps -> 52.8 mOhm true amps at current_meter_scale=1.08
+pack_r1_ohm: 0.028            # fitted: 22.8-23.5 mOhm meter amps -> 27.9 mOhm true amps (RMSE 0.30 V)
+pack_tau1_s: 4.0              # fitted: 3.0-4.3 s short-term polarization time constant on 0249/0250
+avionics_a: 1.0               # measured pad draw
+
+# Sensors (copied from gollum_plant.yaml with Frodo/Gimli flight gyro noise from 0180/0249/0250)
+imu_gyro_noise_dps: 0.0031, 0.0031, 0.0032
+imu_acc_noise_mss: 6.9e-4, 6.9e-4, 6.9e-4
+imu_vib_acc_1x_mss: 5.6, 4.7, 2.7
+current_meter_scale: 1.08
+imu_msp_gyro_flight_noise_dps: 0.032, 0.018, 0.014
+imu_msp_gyro_scale_err_max: 0.005, 0.005, 0.005
+imu_msp_gyro_bias0_sigma_dps: 0.03, 0.03, 0.03
+imu_msp_gyro_bias_walk_dps: 6.2e-4, 4.9e-4, 7.6e-4
+imu_msp_gyro_bias_walk_flight_dps: 0.0009, 0.0004, 0.0035
+imu_msp_pad_gyro_floor_dps: 0, 0.0095, 0.0285
+imu_msp_pad_gyro_slope_dps: 0.20, 0.208, 0.010
+imu_msp_pad_acc_floor_mss: 0, 0.0006, 0.0008
+imu_msp_pad_acc_slope_mss: 0.024, 0.017, 0.020

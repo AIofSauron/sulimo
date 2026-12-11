@@ -1,0 +1,48 @@
+# Settings for ./cal DRONE (tools/calibrate_drone.py), the calibration walk-through.
+# Procedure and what each step does: docs/COMMANDS.md "Recalibrate a drone (./cal)".
+
+# Step 4, the static IMU log. 180 s is enough for the noise figures and the at-rest bias;
+# it is NOT enough for the slow bias drift or the long-tau Allan terms that sigma_wb0 was
+# set from (that took 1200 s), so ./cal never proposes a new sigma_wb0.
+static_duration_s: 180
+# The FC's MSP serial task rate, passed as sysid_logger's --tick-hz. Both flying FCs tick at
+# 2000 since 2026-09-19 (IMU ~665 Hz on Frodo, runs 0037/0038); sysid_logger.yaml's own
+# default is still 100. Set to null to leave the logger's default alone.
+static_tick_hz: 2000
+
+# Step 3, the six-side accelerometer. lenient: 0.5 s of stillness before a side counts
+# instead of 1.3 s -- only if the stillness gate keeps rejecting.
+accel_lenient: false
+# Samples per side. accel_calibrate.py's 750 was ~8 s at the old 100 Hz tick; at ~665 Hz it is
+# 1.1 s, which let a still-settling drone through (Frodo 2026-09-21: 1.2 deg/s in the xdown hold).
+accel_samples: 5000
+# FC raw accelerometer units per MSP_RAW_IMU count, for turning the fitted offsets into
+# Betaflight's acc_calibration. Probed 4.0023 on Bilbo and 4.007 on Gollum (ICM42688P:
+# 2048 LSB/g against MSP's 512 counts/g, so 4 exactly). accel_calibrate.py's own probe is
+# not used: it needs the drone level and untouched across two more FC reboots, and it is
+# what failed on Frodo's first install (calibration/frodo/2026-09-16_accel_fc_install.json).
+fc_raw_units_per_msp_count: 4.0
+
+# Step 5, the live ChArUco capture (calibrate_camera.py --remote-host, capture_live()). Frames
+# are auto-captured and kept by focus score up to this many; the script's old fixed-count
+# default, taking whatever was in front of the camera first, put Gollum's focal length 2 % off.
+charuco_max_frames: 400
+
+# The laptop python for tools/imu_calibrate.py (numpy) and tools/survey/calibrate_camera.py
+# (OpenCV 4.7 or newer, for cv2.aruco.CharucoBoard). On the Windows laptop that is the aigp
+# conda env, which must be ACTIVATED -- hence conda run, not its python.exe by path.
+# When this command is missing or lacks the package, the Python ./cal itself runs under
+# (--python, then local.yaml's `python:`) is tried.
+laptop_python: [conda, run, --no-capture-output, -n, aigp, python]
+
+# The board's MSP port, for the one step that talks to fc_cli directly (the install).
+fc_port: /dev/ttyTHS1
+fc_baud: 460800
+
+# Warn (never refuse) when a fresh number lands outside these.
+expect:
+  accel_offset_max_mss: 0.10      # every drone so far is under 0.06 m/s^2
+  accel_scale_max_dev: 0.01       # every drone so far is within 0.3 % of 1
+  accel_norm_tol_g: 0.005         # |a| at rest after the install, against 1 g
+  focal_change_max_pct: 1.0       # new fx against the live file's
+  pad_camera_height_m: [0.03, 0.30]

@@ -1,0 +1,151 @@
+# The regression cases the C++ port is held to (docs/testing/replay.md).
+#
+#   replay: a recorded run, its FC inputs and camera frames fed through the unchanged sequence
+#   fake:   start_sequence.py --fake with a scripted pilot, the fake FC and the fake map source
+#
+# Every case runs on the virtual clock (tools/replay/vclock.py), so it computes the same thing
+# every time; regression/baseline/<case>/ holds what the flown stack computed: the reference.
+
+replay:
+  gollum_0185:
+    # gollum/0185_auto under the recorded runs' root (run.py --flightlogs DIR, else `flightlogs:`
+    # in local.yaml): flight.aigplog and camera.mkv
+    run: gollum/0185_auto
+    # What 0185 flew is runs/course_0185.yaml (the default profile from 2026-09-24 to 2026-11-11, when runs/course.yaml
+    # became se3 in RATE; docs/history/provenance.md): the drone and the profile are the whole command line. What differs:
+    #   --native-cuda allow   no CUDA toolkit on the regression machine; the CUDA dense stage is
+    #                         integer-exact against the CPU path (native/build.sh), so the CPU
+    #                         stub computes the same masks
+    # (--max-session-s runs on the virtual clock: run.py gives main() a Timer on it)
+    args: [--drone, gollum, --profile, course_0185, --native-cuda, allow]
+    # What the log does not carry about the FC, and where each value comes from:
+    fc:
+      # MSP_BOXIDS: 31 modes (PREFLIGHT's "mode names" line). Only four bit positions show in the
+      # logged flight_mode_flags: 0 ARM (the armed bit), 1 ANGLE, 22 USER1 (both active on the
+      # pad: "modes ['ANGLE', 'USER1']"), 27 MSP OVERRIDE (set from the engage on). The other
+      # 27 ids are Betaflight's in ascending order, a stand-in: no logged flag ever names them.
+      box_ids: [0, 1, 2, 4, 5, 6, 7, 8, 12, 13, 15, 17, 19, 20, 23, 24, 25, 26, 27, 28, 29, 30,
+                40, 41, 42, 43, 44, 50, 51, 52, 53]
+      # MSP_RC_TUNING: rateprofile 0 of the dump 0185 read (onboard/fc_config/gollum/
+      # 2026-09-22_1_acclpf10/dump_all.txt): BETAFLIGHT rates, rc_rate 55/55/57, srate 75/75/70,
+      # expo 0, thr_expo 68, rate limits 1998 -- the bytes seqlib.fakes.FakeLink answers
+      rc_tuning: [55, 0, 75, 75, 70, 0, 54, 68, 114, 6, 0, 57, 55, 0, 0, 100, 206, 7, 206, 7, 206, 7, 0]
+      sensor_flags: 35        # ACC | BARO | GYRO ("barometer: FC reports a baro")
+      pid_profile: 2          # "PID profile: 3 in the Configurator (CLI profile 2)"
+    video:
+      # File frame k is camera frame k + 30. The run's meta.json holds it too (written
+      # 2026-09-26 by rebuild_meta.py: the run never closed, so the board never wrote one);
+      # run.py refuses if the two disagree, and refuses if neither says. Snapping the file's PTS to the camera_frame stamps cannot tell whole-frame
+      # offsets apart. Measured instead on the pictures: gate 1's elevation from the replay's
+      # detector against the flight's own (mapgate), over camera frames 480-1400, agrees to
+      # 0.021 deg rms at an offset of 30 frames and to no better than 0.15 at any other
+      # (+-80 searched). 30 is also what 0092's file began at (camera_stamps.py), the file's
+      # 4965 frames end at camera frame 4994 (255.9 s), and frame 30 is a keyframe (every 30).
+      first_frame: 30
+    detector:
+      # The worker's time per frame, applied as a fixed delay from feeding a frame to its
+      # result: 23 ms is the median det_ms of 0185's assoc topic (830 records, p10 14, p90 41).
+      # The feeder takes the newest frame when the worker is free, so the flight's 4730
+      # frames in 166 s are close to every frame at ~28.5 fps.
+      latency_ms: 23.0
+      # The worker's start: 0185 made its gate source at 104.485 s (the `gate source` event) and
+      # the worker's first event came at 104.968 s: the pad's camera-pitch frames start after it.
+      startup_ms: 483.0
+
+# Fake flights: seqlib/fakes.py's pilot scenarios, the arguments of onboard/test_start_sequence.py
+# (FAST + the scenario), chosen for what 0185 never did: a handback, a disarm in the air, a
+# manual flight, a re-engage, the course with its yaw handoff, a lost track held and landed,
+# a tilted pad, a refused mask. --native eskf: the C++ filter that flew 0185 (since 2026-09-26;
+# they ran the Python ESKF before, and every number is the same -- the baseline moved by the
+# PREFLIGHT line "native modules" only). The fakes have no detector, so not `both`.
+# --drone bilbo: since 2026-11-17 (5378402d) no drone is guessed, and every fake case stopped at startup on
+# "no drone is named". The baseline was made on a laptop with no ~/.drone_name, where the calibration then
+# defaulted to Bilbo's (camera_model.DEFAULT_DRONE, removed that day), so Bilbo is what it flew.
+fake_common: [--drone, bilbo, --hover-alt, "0.6", --climb-mps, "0.3", --descent-mps, "0.3", --hover-s, "1",
+              --preflight-every-s, "0.2", --config, "", --mask-check, dump, --native, "eskf",
+              --native-cuda, allow, --cells, "4", --min-free-gb, "0.0", --console, all,
+              --max-session-s, "300"]
+fake:
+  normal: [--law, level, --gate-source, fake, --fake-pilot, normal, --camera, "off"]
+  handback: [--law, level, --gate-source, fake, --fake-pilot, handback, --camera, "off"]
+  disarm_mid: [--law, level, --gate-source, fake, --fake-pilot, disarm_mid, --camera, "off"]
+  manual: [--law, level, --gate-source, fake, --fake-pilot, manual, --camera, "off"]
+  tilt: [--law, level, --gate-source, fake, --fake-pilot, normal, --fake-tilt-s, "6", --camera, "off"]
+  bad_mask: [--law, level, --gate-source, fake, --fake-pilot, normal, --fake-mask, "20", --camera, "off",
+             --max-session-s, "12"]
+  course_gates12: [--fake-pilot, normal, --law, course, --fc-mode, angle, --hover-throttle, "0.38",
+                   --override-mask, "15", --camera, "off", --gate-source, fake, --gate-map,
+                   --gate-map-tau-c, "0", --max-flight-s, "120", --course-stop-after-gate, gate_1,
+                   --course-yaw, handoff, --course-timeout-s, "15", --hover-v-ref, "16.0"]
+  course_hold: [--fake-pilot, normal, --law, course, --fc-mode, angle, --hover-throttle, "0.38",
+                --override-mask, "15", --camera, "off", --gate-source, fake, --gate-map,
+                --gate-map-tau-c, "0", --max-flight-s, "120", --course-stop-after-gate, gate_2,
+                --course-yaw, handoff, --course-timeout-s, "60", --hover-v-ref, "16.0",
+                --course-lost, hold, --course-lost-yaw-span-deg, "30", --fake-vision-drop, "3:11",
+                --course-corridor-m, "6", --fence-margin-m, "3"]
+  course_lost_land: [--fake-pilot, normal, --law, course, --fc-mode, angle, --hover-throttle, "0.38",
+                     --override-mask, "15", --camera, "off", --gate-source, fake, --gate-map,
+                     --gate-map-tau-c, "0", --max-flight-s, "120", --course-yaw, handoff, --hover-v-ref, "16.0",
+                     --course-stop-after-gate, gate_2, --course-timeout-s, "60",
+                     --course-lost-land-s, "5", --fake-vision-drop, "3:90",
+                     --course-corridor-m, "60", --fence-margin-m, "30"]
+  handback_reengage_course: [--fake-pilot, handback_reengage, --law, course, --fc-mode, angle,
+                             --hover-throttle, "0.38", --override-mask, "15", --camera, "off",
+                             --gate-source, fake, --gate-map, --gate-map-tau-c, "0", --max-flight-s, "120",
+                             --course-yaw, handoff, --hover-v-ref, "16.0", --course-stop-after-gate, gate_1,
+                             --course-timeout-s, "15"]
+  # --- faults the fakes cannot make on their own (harness.install_faults), injected on the clock ---
+  # the link dies in the hover, for good. Since 2026-11-18 (owner: nothing stops a flight) no serial error
+  # and no stale telemetry lands or kills: the poller counts the errors and retries, the sequence raises
+  # a rate-limited ERROR and holds level at the hover throttle for as long as the telemetry is stale.
+  # (Until then: LAND at --stall-s, KILL at 4x it, and the run closed --stop-delay-s later.)
+  # end_s ends the case: nothing ends this flight by itself any more.
+  link_loss:
+    args: [--law, level, --gate-source, fake, --fake-pilot, normal, --camera, "off"]
+    faults: [{kind: link_loss, phase: HOVER, after_s: 0.3}]
+    end_s: 25
+  # the FC stops answering for 3 s in the hover: past --stall-s (0.5 s) the sequence holds level at the
+  # hover throttle with an ERROR, and flies on when the replies are back (it used to land, then kill at 4x)
+  link_silent:
+    args: [--law, level, --gate-source, fake, --fake-pilot, normal, --camera, "off"]
+    faults: [{kind: link_silent, phase: HOVER, after_s: 0.3, seconds: 3.0}]
+  # the transmitter's set_control raises for 2 s in the hover: counted and reported, never a kill (2026-11-18)
+  set_control_error:
+    args: [--law, level, --gate-source, fake, --fake-pilot, normal, --camera, "off"]
+    faults: [{kind: set_control_error, phase: HOVER, after_s: 0.3, seconds: 2.0}]
+  # the control loop blocks 1.5 s in the hover: the stall guard streams a level frame at the last throttle
+  stall_guard:
+    args: [--law, level, --gate-source, fake, --fake-pilot, normal, --camera, "off"]
+    faults: [{kind: stall, phase: HOVER, after_s: 0.3, seconds: 1.5}]
+  # the operator's kill key 2 s into the course
+  kill_course:
+    args: [--fake-pilot, normal, --law, course, --fc-mode, angle, --hover-throttle, "0.38",
+           --override-mask, "15", --camera, "off", --gate-source, fake, --gate-map,
+           --gate-map-tau-c, "0", --max-flight-s, "120", --course-stop-after-gate, gate_1,
+           --course-yaw, handoff, --course-timeout-s, "15", --hover-v-ref, "16.0"]
+    faults: [{kind: key, phase: COURSE, after_s: 2.0, key: k}]
+  # 2026-11-18: stale telemetry in COURSE, the course law's fake flight. A 1 s silence, then a 6 s link loss that
+  # reconnects: level hold at the hover throttle with an ERROR, the course resumes, no land and no kill
+  telemetry_stall_1s:
+    args: [--fake-pilot, normal, --law, course, --fc-mode, angle, --hover-throttle, "0.38",
+           --override-mask, "15", --camera, "off", --gate-source, fake, --gate-map,
+           --gate-map-tau-c, "0", --max-flight-s, "120", --course-stop-after-gate, gate_2,
+           --course-yaw, handoff, --course-timeout-s, "60", --hover-v-ref, "16.0",
+           --course-corridor-m, "60", --fence-margin-m, "30"]
+    faults: [{kind: link_silent, phase: COURSE, after_s: 2.0, seconds: 1.0}]
+  telemetry_gap_6s:
+    args: [--fake-pilot, normal, --law, course, --fc-mode, angle, --hover-throttle, "0.38",
+           --override-mask, "15", --camera, "off", --gate-source, fake, --gate-map,
+           --gate-map-tau-c, "0", --max-flight-s, "120", --course-stop-after-gate, gate_2,
+           --course-yaw, handoff, --course-timeout-s, "60", --hover-v-ref, "16.0",
+           --course-corridor-m, "60", --fence-margin-m, "30"]
+    faults: [{kind: link_loss, phase: COURSE, after_s: 2.0, seconds: 6.0}]
+  # 2026-12-07: only MSP_ATTITUDE silent, the IMU fresh. The same level hold, but the pose is not frozen, so the corridor
+  # still judges it: the drone coasts out of a 1 m corridor and lands while the attitude is still missing
+  attitude_gap_6s:
+    args: [--fake-pilot, normal, --law, course, --fc-mode, angle, --hover-throttle, "0.38",
+           --override-mask, "15", --camera, "off", --gate-source, fake, --gate-map,
+           --gate-map-tau-c, "0", --max-flight-s, "120", --course-stop-after-gate, gate_2,
+           --course-yaw, handoff, --course-timeout-s, "60", --hover-v-ref, "16.0",
+           --course-corridor-m, "1", --fence-margin-m, "30"]
+    faults: [{kind: link_silent, phase: COURSE, after_s: 6.0, seconds: 6.0, cmds: [108]}]

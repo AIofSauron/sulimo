@@ -1,0 +1,39 @@
+# local.yaml -- this machine's own settings. Copy this file to local.yaml (gitignored) and edit.
+#
+# SETTINGS GO HERE, in a run yaml (runs/, scenarios/) or on the command line -- NEVER in an environment variable (not allowed anywhere in
+# this repository: docs/contributing.md, tools/test_no_environment.py).
+#
+# The stack reads no environment variable: what belongs to the machine rather than to a run is
+# here, everything else is a command-line option. Flat `key: value` lines only (tools/localcfg.py
+# reads them in Python; sync-drone.sh, ./cal and ./walk-course read them with sed).
+#
+# One checkout is often used from both Linux (WSL) and Windows (Git Bash): on Windows
+# `<key>_windows` is read first, then `<key>`.
+
+# The recorded flights' root: DRONE/NNNN_auto/ under it. sync-drone.sh pulls into it (default
+# without this key: ~/Documents/AI Grand Prix/flightlogs); tools/replay/run.py, the detector's
+# frame test and the replay baseline's --all read 0185 from it (no default: --flightlogs DIR).
+flightlogs: /mnt/c/Users/me/Documents/flightlogs
+flightlogs_windows: C:/Users/me/Documents/flightlogs
+
+# This laptop's Python for sync-drone.sh (the transfer meter, the CSV export, the push's code stamp), ./cal (needs PyYAML) and
+# ./walk-course (needs numpy, pandas, cv2 and PyYAML). `--python PATH` of ./cal and ./walk-course wins over it; without either each looks for one itself.
+# python: /home/me/anaconda3/envs/aigp/bin/python
+# python_windows: C:/Users/me/anaconda3/envs/aigp/python.exe
+
+# tools/scenario.py (scenarios/*.yaml, sim/scenarios/*.yaml): where results go, and where the simulator's parts are on this machine. The
+# values shown are the defaults without the key. On WSL keep `results` on the Linux disk: a sim logs to it while it runs.
+# results: ~/aigp_results
+# results_windows: C:/Users/me/aigp_results
+# wsl_distro: Ubuntu-22.04                       # Windows: the WSL distribution with ROS (default: WSL's default one)
+# ros_setup: /opt/ros/humble/setup.bash
+# ros_ws: ~/aigp_ros2                            # ros2_ws/build.sh --base DIR
+# betaflight_lockstep: ~/betaflight-4.4.3-lockstep
+# betaflight: ~/betaflight-4.4.3                 # the real-time SITL
+# sitl_configs: ~/bf_sitl                        # tools/betaflight/sitl_setup.py --work DIR/<name>
+
+# The FC dump this machine's runs read (the override mask and aux table PREFLIGHT checks, the throttle path, the sim plant's gains): a
+# dump_all.txt, its folder, or a folder name under onboard/fc_config/<drone>/. Used when neither `-- --fc-dump`, the run yaml's / its
+# profile's `fc_dump:` nor `launch: fc_dump:` names one; with none of them the drone's ONLY dump is read, and two or more is an error
+# listing them (never "the newest by folder name").
+# fc_dump: 2026-09-22_1_acclpf10

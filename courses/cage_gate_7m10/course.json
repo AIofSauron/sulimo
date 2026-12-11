@@ -1,0 +1,30 @@
+{
+ "_README": [
+  "COURSE cage_gate_7m10: 3 m x 3 m practice cage facing a single competition gate 7.10 m ahead (center 1.403 m up). Flies Stage 1 (runs/planned/ml_gsc_cage_hover.yaml) and Stage 2 (runs/planned/ml_gsc_cage_se3_hover.yaml)."
+ ],
+ "name": "cage_gate_7m10",
+ "based_on": null,
+ "what": "Practice cage: 1 competition gate (106.5 in outer, 59 in inner) 7.10 m ahead of cage center, opening center 1.403 m up",
+ "map": {
+  "file": "courses/cage_gate_7m10/course_map.json",
+  "sha256": "701b8b4f1a47ddcb7472af6387b909e0569eb25ad9db58819885791c5361ffc3"
+ },
+ "fusion_maps": {
+  "measured": {
+   "file": "courses/cage_gate_7m10/course_map.json",
+   "sha256": "701b8b4f1a47ddcb7472af6387b909e0569eb25ad9db58819885791c5361ffc3"
+  }
+ },
+ "knots": {
+  "nominal": {
+   "file": "courses/cage_gate_7m10/knots.json",
+   "sha256": "7bc6938e854c872db91ac9b46207932219f4e5627a8b9b241cdc6d270860120b"
+  }
+ },
+ "tables": "courses/cage_gate_7m10/tilt_tables.json",
+ "openings": [
+  "1"
+ ],
+ "stacks": [],
+ "init_gate": "1"
+}

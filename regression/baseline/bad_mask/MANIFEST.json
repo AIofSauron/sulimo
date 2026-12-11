@@ -1,0 +1,112 @@
+{
+ "case": {
+  "argv": [
+   "--drone",
+   "bilbo",
+   "--hover-alt",
+   "0.6",
+   "--climb-mps",
+   "0.3",
+   "--descent-mps",
+   "0.3",
+   "--hover-s",
+   "1",
+   "--preflight-every-s",
+   "0.2",
+   "--config",
+   "",
+   "--mask-check",
+   "dump",
+   "--native",
+   "eskf",
+   "--native-cuda",
+   "allow",
+   "--cells",
+   "4",
+   "--min-free-gb",
+   "0.0",
+   "--console",
+   "all",
+   "--max-session-s",
+   "300",
+   "--law",
+   "level",
+   "--gate-source",
+   "fake",
+   "--fake-pilot",
+   "normal",
+   "--fake-mask",
+   "20",
+   "--camera",
+   "off",
+   "--max-session-s",
+   "12",
+   "--fake",
+   "--runs-dir",
+   "regression/baseline/bad_mask/runs"
+  ],
+  "env": {
+   "machine": "x86_64",
+   "numpy": "1.21.5",
+   "python": "3.10.12",
+   "release": "Ubuntu 22.04.5 LTS",
+   "system": "Linux"
+  },
+  "kind": "fake",
+  "name": "bad_mask"
+ },
+ "files": {
+  "est.csv.gz": {
+   "rows": 207,
+   "sha256": "2df15d0af7c3a8675e30125d556adfac7c30caa53c5e220876ebd6f0e53a5b25"
+  },
+  "event.csv.gz": {
+   "rows": 33,
+   "sha256": "a74bdf3b060acddc3589a032d2e50d12aa64fe5653370bd308e185ed39e17a8d"
+  },
+  "fc_altitude.csv.gz": {
+   "rows": 27,
+   "sha256": "c8cc5f810793aa90a13242a755478a29ab8883448d6189d0ffd0779e397c0f2d"
+  },
+  "fc_attitude.csv.gz": {
+   "rows": 639,
+   "sha256": "de0ed430a18a56672145270f04ce165987589c9ed216c9f21384d3b6f3a92c0b"
+  },
+  "fc_battery.csv.gz": {
+   "rows": 14,
+   "sha256": "61e52aa1a898ad92c62dd5f9904208135e071e89321ff63ecb59134dd484d2cc"
+  },
+  "fc_imu.csv.gz": {
+   "rows": 2551,
+   "sha256": "7826d42cced3fdcf5ab5b82a4242e33454dc49c40b11b623fd5a0067a3d8211b"
+  },
+  "fc_rc.csv.gz": {
+   "rows": 65,
+   "sha256": "86f6b2d79943651bcc52fc01eeb3824a65fa38a58d95185c42859b8fe387cee9"
+  },
+  "fc_status.csv.gz": {
+   "rows": 65,
+   "sha256": "7ec2aea0e49f4c1ece07e58b86386099979440aabfed9f17b57e011829a34c90"
+  },
+  "flights.json": {
+   "rows": 0,
+   "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  },
+  "step_fc_pick.csv.gz": {
+   "rows": 3361,
+   "sha256": "eef611aace584493c1952de9a31b71f242cea738bb4b2c28bec114da0f750c34"
+  },
+  "step_fc_reply.csv.gz": {
+   "rows": 3361,
+   "sha256": "9109f2c1d406ec2fdbb3621ffe6186d87da18937a48ce3284feb96148f0abd81"
+  },
+  "step_rc_frame.csv.gz": {
+   "rows": 1276,
+   "sha256": "410fab467a3388e24d38b6ecf147dc90a44beae9a9d5c07de7dacf3a00bcad24"
+  },
+  "step_rc_set.csv.gz": {
+   "rows": 2,
+   "sha256": "19ed3593fe91ac64162dab1f549698ec35ad346147e8e5ac57a1666077103c79"
+  }
+ }
+}

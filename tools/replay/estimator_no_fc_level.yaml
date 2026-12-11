@@ -1,0 +1,4 @@
+# replay experiment (tools/replay/run.py --extra-args "--run-config tools/replay/estimator_no_fc_level.yaml"): Betaflight's
+# roll/pitch not fused once the filter is armed (ESKF15_LEVEL_FC_IN_FLIGHT, C++ filter)
+params:
+  ESKF15_LEVEL_FC_IN_FLIGHT: 0.0

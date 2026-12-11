@@ -1,0 +1,205 @@
+{
+  "frame": "x forward, y left, z up (METHOD 3.4)",
+  "acc_1g": 512.0,
+  "gyro_counts_per_dps": 16.4,
+  "sides": {
+    "zup": {
+      "acc_mean_counts": [
+        -2.12,
+        -7.292,
+        509.925
+      ],
+      "gyro_mean_dps": [
+        -0.002,
+        -0.0013,
+        0.0009
+      ],
+      "samples": 750,
+      "duration_s": 7.5
+    },
+    "zdown": {
+      "acc_mean_counts": [
+        4.0,
+        -6.045,
+        -514.708
+      ],
+      "gyro_mean_dps": [
+        0.0001,
+        0.0277,
+        -0.0409
+      ],
+      "samples": 750,
+      "duration_s": 7.5
+    },
+    "ydown": {
+      "acc_mean_counts": [
+        7.111,
+        -513.265,
+        -15.021
+      ],
+      "gyro_mean_dps": [
+        -0.0098,
+        0.0111,
+        -0.0041
+      ],
+      "samples": 750,
+      "duration_s": 7.5
+    },
+    "yup": {
+      "acc_mean_counts": [
+        4.009,
+        510.217,
+        -15.924
+      ],
+      "gyro_mean_dps": [
+        0.0143,
+        0.03,
+        -0.0375
+      ],
+      "samples": 750,
+      "duration_s": 7.5
+    },
+    "xup": {
+      "acc_mean_counts": [
+        512.0,
+        -18.517,
+        -5.74
+      ],
+      "gyro_mean_dps": [
+        0.002,
+        0.0232,
+        -0.0013
+      ],
+      "samples": 750,
+      "duration_s": 7.5
+    },
+    "xdown": {
+      "acc_mean_counts": [
+        -508.845,
+        12.947,
+        -26.567
+      ],
+      "gyro_mean_dps": [
+        -0.003,
+        0.0312,
+        -0.0035
+      ],
+      "samples": 750,
+      "duration_s": 7.5
+    }
+  },
+  "fit": {
+    "offset_counts": [
+      1.577,
+      -1.524,
+      -2.391
+    ],
+    "offset_mss": [
+      0.0302,
+      -0.0292,
+      -0.0458
+    ],
+    "scale": [
+      0.99692,
+      0.99949,
+      1.00062
+    ],
+    "notes": [],
+    "T": [
+      [
+        1.002984,
+        -0.004577,
+        0.007186
+      ],
+      [
+        0.033389,
+        1.000652,
+        0.011507
+      ],
+      [
+        0.007438,
+        0.026403,
+        0.999734
+      ]
+    ],
+    "misalignment_deg": {
+      "xy": -0.261,
+      "xz": 0.411,
+      "yx": 1.911,
+      "yz": 0.659,
+      "zx": 0.426,
+      "zy": 1.513
+    },
+    "checks": {
+      "zup": {
+        "corrected_counts": [
+          0.0,
+          -0.0,
+          512.0
+        ],
+        "norm_g": 1.0
+      },
+      "zdown": {
+        "corrected_counts": [
+          -1.23,
+          -10.34,
+          -512.28
+        ],
+        "norm_g": 1.00076
+      },
+      "ydown": {
+        "corrected_counts": [
+          7.8,
+          -512.04,
+          -26.1
+        ],
+        "norm_g": 1.00148
+      },
+      "yup": {
+        "corrected_counts": [
+          0.0,
+          512.0,
+          0.0
+        ],
+        "norm_g": 1.0
+      },
+      "xup": {
+        "corrected_counts": [
+          512.0,
+          0.0,
+          0.0
+        ],
+        "norm_g": 1.0
+      },
+      "xdown": {
+        "corrected_counts": [
+          -512.19,
+          -2.84,
+          -27.58
+        ],
+        "norm_g": 1.00183
+      }
+    },
+    "fc_acc_calibration": {
+      "before": [
+        -72,
+        -37,
+        2,
+        1
+      ],
+      "during": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "after": null,
+      "note": "COULD NOT write the FC's acc_calibration (CliError: FC did not answer MSP within 15 s after the reboot: no reply to MSP command 2 after 3 attempts); it is probably still [0, 0, 0, 1]. Restore by hand in the CLI: set acc_calibration = -72,-37,2,1 then save"
+    },
+    "gyro_offset_dps": [
+      0.0003,
+      0.0203,
+      -0.0144
+    ]
+  }
+}

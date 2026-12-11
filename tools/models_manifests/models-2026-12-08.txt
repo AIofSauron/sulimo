@@ -1,0 +1,23 @@
+# CURRENT manifest (tag models-2026-12-08): models-2026-12-06 with GSC's weights replaced by g04 (the venue head edit: 24 values of net.head.weight, same file name, same graph; Neel 2026-12-08), in-repo ml_detector_models/gsc/. The previous GSC files are archived. A GSC engine built from the previous ONNX must be deleted and rebuilt (gsc_node does not re-check an existing engine).
+# (from models-2026-12-06): CURRENT manifest (tag models-2026-12-06): models-2026-11-23 unchanged (the same two models and support files) PLUS the timing clips of tools/time_detector.py (tools/replay/timing_clips.yaml): real 0185 and 0200 footage, TIMING ONLY (Neel 2026-12-06: "0185 and 200 footage can go onto the drone, absolutely"; never fit, tune or score on them), public release assets.
+# (from models-2026-11-23): in-repo ml_detector_models/ and public release assets -- exactly TWO models, the ML main net and GSC, plus support files.
+# sha256  size_bytes  asset  install_path (relative to the repo root).  The asset is a file name anywhere under the downloaded CURRENT_USE_THESE folder (ml_main_net/, gsc/, support_not_models/).
+# ML main net (recommended since 2026-11-23, Neel): sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu -- the deployed sim90_exposure_wide epoch 1 weights rewritten exactly (L0), top-64, the DCC on the CPU (decode rtmo_dcc_cpu, its .dcc beside it); the engine is built from the .onnx with --decode rtmo_dcc_cpu. GSC: E2 L qb INT8 (recommended since 2026-11-17), its weights g04 since 2026-12-08.
+# Only the recommended files are installed, at models/learned/ top level. The previous main net (sim90_exposure_wide_epoch_1_head_only.top64.onnx and its full graph sim90_exposure_wide_epoch_1_head_only.onnx) is OBSOLETE: locally models/learned/obsolete/.
+# older manifests in this folder are obsolete. Engines are NOT distributed: each machine builds its own.
+80f0ac0cf9182721be57a47cf2854752933f7f20c0e3393ff0969c1be821f35a  27212600  sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx  models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx
+bf3f86246a78c040204cee05fb595ba4e6dad2d30616e901f8f88647fbd41c41  1302  sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx.json  models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx.json
+66b84238c2dc066d89aadb6652b99d057f0b48a12064823f5a9cd5ffe44df8e3  1403565  sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx.dcc  models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx.dcc
+0768637d87a16a0ff74a1cc3192aba6c1266560fcadd533d86fcd82d40de92ad  4215866  gsc_e2l_640x384.qb_int8.onnx  models/learned/gsc_e2l_640x384.qb_int8.onnx
+2f71e391f525372fbe671a830d2ad0c623607ae91ca8141b0e80b40a74e1dd16  2723  gsc_e2l_640x384.qb_int8.onnx.json  models/learned/gsc_e2l_640x384.qb_int8.onnx.json
+0d952a0844c17886735348d9d17ee26c37482d531485d7eae7b7a4851ebe7869  17849124  probe_clip.mkv  models/probe/probe_clip.mkv
+85a3986b8244839f2f5bed7cc2a588ea734e4f7d81c2e053f6fe6c44f4158470  10974  probe_clip.mkv.pose.csv  models/probe/probe_clip.mkv.pose.csv
+a2b0dd26254d7e475391132f70ef380f2a2314725002b06c719ae64a3ec35da6  1436972  day_one_0200.flight.aigplog  models/probe/day_one_0200/flight.aigplog
+9e492e711400acb020a29873b1fea7298a2c9ddb7123a5b20ad06001db4b4ae9  31202517  day_one_0200.camera.mkv  models/probe/day_one_0200/camera.mkv
+13f94b34e63d358fe860cc24b8b24c840ed2cb09600d35c6a6e95d1244d8ca6d  22661  day_one_0200.meta.json  models/probe/day_one_0200/meta.json
+57b8ab265668fa7640f3fabbf0faf84b4e1406180b9578806909963a9c2e7c46  36871895  timing_0185_stack.mkv  models/probe/timing_0185_stack.mkv
+a8401578f111a07243a9d798e8292a77a87dd6a9b459f0f3c3b3d78161462bf1  27042  timing_0185_stack.mkv.pose.csv  models/probe/timing_0185_stack.mkv.pose.csv
+395a0bee550ef1c4a188471f1417e147539a4717fc31f590c066a5b17724d6de  35775870  timing_0185_dense.mkv  models/probe/timing_0185_dense.mkv
+a26f5b713bbe00da4fffcb686535ec19d6b18ae1bfba6d0e2b255dbe62191a85  26417  timing_0185_dense.mkv.pose.csv  models/probe/timing_0185_dense.mkv.pose.csv
+5ef2065443f8e65fbb9bfb675d501c59d1d6a1e059f6b1dfd6ab3887934b8fed  37948388  timing_0200_dense.mkv  models/probe/timing_0200_dense.mkv
+e8de26e2b4de51ffe88c886d85d4649ec8cb65b01346c29a9afe6346c60a0d9f  26450  timing_0200_dense.mkv.pose.csv  models/probe/timing_0200_dense.mkv.pose.csv

@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use Sulimo in your research or projects, please cite it using this metadata."
+title: "Sulimo: Open-Source Autonomous Drone Racing Stack"
+type: software
+authors:
+  - family-names: "Corbin"
+    given-names: "Johnathan (Jack)"
+    affiliation: "Team AI of Sauron"
+  - family-names: "Epstein"
+    given-names: "Brian"
+    affiliation: "Team AI of Sauron"
+  - family-names: "Gross"
+    given-names: "Alex"
+    affiliation: "Team AI of Sauron"
+  - family-names: "Shah"
+    given-names: "Neel"
+    affiliation: "Team AI of Sauron"
+  - family-names: "Wise"
+    given-names: "Sidney"
+    affiliation: "Team AI of Sauron"
+repository-code: "https://github.com/AIofSauron/sulimo"
+url: "https://aiofsauron.github.io/sulimo/"
+license: PolyForm-Noncommercial-1.0.0
+version: "1.0.0"
+date-released: "2026-12-11"
+abstract: >-
+  Sulimo is an open-source autonomous drone racing stack built on ROS 2 Humble,
+  C++17, TensorRT, and Betaflight 4.4.3. It combines monocular gate-corner
+  perception (RTMO + INT8 Gate Segment Classifier and classical V3), a 15-state
+  view-correlated ESKF, SE(3) + tilt-prioritized SO(3) geometric rate control,
+  hand-carried Gate SLAM, and closed-loop Gazebo Harmonic + Betaflight Lockstep
+  SITL simulation.
+keywords:
+  - autonomous drone racing
+  - quadcopter
+  - ROS 2
+  - SE(3) geometric control
+  - error-state Kalman filter
+  - TensorRT
+  - Betaflight SITL
+  - Gazebo Harmonic
+  - Gate SLAM
