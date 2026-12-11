@@ -1,11 +1,20 @@
 # Sulimo
 
-**Sulimo** is an open-source autonomous drone racing stack built on ROS 2 Humble, C++17, TensorRT, and Betaflight 4.4.3. It flies a 6S racing quadcopter autonomously from takeoff through a multi-gate race course and back to landing using only a monocular camera, an onboard IMU, and a gate map—with **zero external motion capture**.
+**Sulimo** is an open-source autonomous drone racing stack built on **ROS 2 Humble**, **C++17**, **TensorRT**, and **Betaflight 4.4.3**. It flies a 6S racing quadcopter autonomously from takeoff through a multi-gate race course and back to landing using only a monocular camera, an onboard IMU, and a gate map—with **zero external motion capture**.
 
-At the **2026 AI Grand Prix Finals**, Sulimo recorded a **23.92 s official two-lap race** (**11.90 s/lap**, **5th place overall**) using onboard SE(3) + tilt-prioritized SO(3) rate control and TensorRT perception on a Jetson Orin NX.
+At the **2026 AI Grand Prix Finals**, Sulimo recorded a **23.92 s official two-lap race** (**11.90 s/lap**, **5th place overall**) flying SE(3) + tilt-prioritized SO(3) rate control and onboard TensorRT perception on a Jetson Orin NX.
+
+---
+
+## How Sulimo Works in 30 Seconds
+
+1. **See the gates:** A monocular camera feeds either a GPU TensorRT detector (`ml_gsc`, default for real flights) or a zero-GPU classical C++ detector (`v3`, great for CPU-only simulation).
+2. **Know where the drone is:** A 15-state Error-State Kalman Filter (`estimator_node`) fuses 200+ Hz Betaflight IMU data with gate sightings against a known gate map—rewinding time to match exact frame capture timestamps.
+3. **Fly the racing line:** An SE(3) geometric controller (`guidance_node`) tracks a precomputed minimum-snap trajectory CSV and sends body-rate + throttle stick commands to Betaflight `RATE` mode over MSP.
+4. **Test everything in simulation first:** The exact same C++ flight graph runs against **Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL** (or a fast headless physics mode with no Gazebo) and scores every run automatically.
 
 !!! info "Zero environment variables"
-    No code, script, launch file, or tool in Sulimo reads or sets shell environment variables (`tools/test_no_environment.py`). Every run setting lives in a committed YAML file, CLI flag, ROS parameter, or gitignored `local.yaml`. See [Contributing](contributing.md).
+    No code, script, launch file, or tool in Sulimo reads or sets shell environment variables (`tools/test_no_environment.py`). Every setting lives in a committed YAML file, CLI flag, ROS parameter, or gitignored `local.yaml`.
 
 ---
 
@@ -18,43 +27,45 @@ At the **2026 AI Grand Prix Finals**, Sulimo recorded a **23.92 s official two-l
 
 ---
 
-## Start Here
+## Choose Your Path
 
-| Goal | Recommended Guide |
+### 1. Try Sulimo on Your Laptop (No Drone or GPU Required)
+
+| Step | Guide |
 |---|---|
-| Install dependencies (Ubuntu 22.04 native or WSL2) and build | [Setup](getting-started/setup.md) -> [First run](getting-started/first-run.md) |
-| Fly your first simulated race in Gazebo (CPU-only `v3` or GPU `ml_gsc`) | [Tutorial 1: Running Your First Simulated Race](tutorials/first-simulated-race.md) |
-| Onboard and tune a new airframe | [Tutorial 2: Adding and Tuning a New Drone](tutorials/add-and-tune-drone.md) |
-| Change controller, detector, or estimator settings safely | [Tutorial 3: Changing Parameters](tutorials/changing-parameters.md) |
-| Generate custom minimum-snap trajectories & heading tables | [Tutorial 4: Generating Custom Trajectories](tutorials/custom-trajectories.md) |
-| Calibrate IMU, camera intrinsics, mount tilt & hover throttle on real hardware | [Tutorial 5: Calibrating a Real Quadcopter](tutorials/calibrating-quadcopter.md) |
-| Inspect flight logs, plots, detection overlays & sim scorers | [Tutorial 6: Reading and Analyzing Flight Logs](tutorials/analyzing-flight-logs.md) |
-| Understand the flight stack architecture | [Architecture overview](architecture/overview.md), [Control](architecture/control.md), [Estimation](architecture/estimation.md), [Vision](architecture/vision.md) |
-| Look up every parameter, option, or ROS node | [params.yaml reference](configuration/params-reference.md), [autonomy.yaml reference](configuration/autonomy-reference.md), [Nodes](reference/nodes.md) |
-| Run unit tests, Gate SLAM, and CI checks | [Running the tests](testing/running-tests.md), [Test inventory](testing/test-inventory.md) |
+| Install Python, C++, ROS 2 Humble, and Gazebo Harmonic | [Setup](getting-started/setup.md) → [First Run](getting-started/first-run.md) |
+| Fly your first 2-lap simulated race (CPU-only `v3` or GPU `ml_gsc`) | [Tutorial 1: Running Your First Simulated Race](tutorials/first-simulated-race.md) |
+| Plot 3D flight paths, inspect `summary.json`, and debug logs | [Tutorial 7: Reading and Analyzing Flight Logs](tutorials/analyzing-flight-logs.md) |
+
+### 2. Build Your Own Drones, Tracks, Trajectories & Experiments
+
+| Goal | Guide |
+|---|---|
+| Design a brand-new race track from scratch, fly custom CSV planners, record datasets, or plug in your own ROS 2 node | [Tutorial 5: Custom Tracks, Worlds & Sim Experiments](tutorials/custom-tracks-and-sim.md) |
+| Model a new custom quadcopter (5", 7", 10", custom lens/inertia) in Gazebo—or onboard a physical quad | [Tutorial 2: Adding and Tuning a New Drone](tutorials/add-and-tune-drone.md) |
+| Generate custom minimum-snap trajectories and camera-tilt heading plans | [Tutorial 4: Generating Custom Trajectories](tutorials/custom-trajectories.md) |
+| Safely edit controller, estimator, detector, and node parameters | [Tutorial 3: Changing Parameters](tutorials/changing-parameters.md) |
+
+### 3. Deploy to Real Hardware (Jetson Orin NX + Betaflight 4.4.3)
+
+| Goal | Guide |
+|---|---|
+| Calibrate 6-side accelerometer, static gyro drift, ChArUco camera intrinsics, mount tilt & hover throttle | [Tutorial 6: Calibrating a Real Quadcopter](tutorials/calibrating-quadcopter.md) |
+| Map a new physical course by walking it with the drone (Gate SLAM) | [Walk the course](runbooks/walk-the-course.md) |
+| Run preflight checks and fly safely props-off → props-on | [Deploy and fly](runbooks/deploy-and-fly.md), [Flight test procedure](runbooks/flight-test.md) |
 
 ---
 
-## Key Subsystems
-
-- **Perception (`ml_gsc` & `v3`):** Combined TensorRT FP16 main gate-corner detector + INT8 QAT out-of-frame Gate Segment Classifier (`ml_gsc_node`), alongside a CPU-friendly classical C++ detector (`v3` via `vision_node`) that needs no GPU or model weights. See [The detectors](detectors.md) and [Get the models](runbooks/get-the-models.md).
-- **State Estimation:** 15-state Error-State Kalman Filter (`native/eskf/`) fusing 200+ Hz Betaflight IMU data with view-correlated gate-map updates and close-range GSC partial measurements. See [Estimation](architecture/estimation.md).
-- **Control & Trajectory Planning:** Minimum-snap trajectory generation with tilt-aware camera heading (`tools/traj/make_tilt_tables.py`) tracked by an SE(3) + tilt-prioritized SO(3) geometric controller driving Betaflight `RATE` mode over 460.8 kbaud MSP. See [Control](architecture/control.md) and [SE(3) limits](configuration/se3-limits.md).
-- **Course Mapping (Gate SLAM):** Hand-carried walk-through mapping (`./walk-course`) that solves 3D gate poses and builds a SHA-256-locked `courses/<name>/` package. See [Walk the course](runbooks/walk-the-course.md).
-- **Closed-Loop Simulation:** Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL with a first-principles quadcopter plant and automated gate, tracking, estimator, and latency scorers. See [The full stack in the simulator](runbooks/sim-full-stack.md).
-
----
-
-## Reference Airframes
+## Reference Fleet
 
 Sanitized calibration records and reference Betaflight configurations for the competition fleet live under `calibration/` and `onboard/fc_config/`:
 
 | Drone | Role & Reference Notes | Page |
 |---|---|---|
-| `gollum` | Default Gazebo SITL airframe & PQ1 benchmark reference (run `0185`) | [gollum](drones/gollum.md) |
-| `gimli` | 25° RATE competition airframe (1000 deg/s rates, `acc_lpf_hz` 25, AIRMODE off) | [gimli](drones/gimli.md) |
-| `legolas` | 15° RATE venue reference airframe (two-lap `pq1_walked_frodo_0212` flights) | [legolas](drones/legolas.md) |
-| `gandalf` | 25° RATE Finals airframe (two-lap `race16_25` & `hybrid15_25` flights) | [gandalf](drones/gandalf.md) |
+| `gollum` | Default Gazebo SITL airframe & benchmark reference | [gollum](drones/gollum.md) |
+| `gimli` | 25° RATE competition airframe (`1000 deg/s` rates, `acc_lpf_hz` 25, AIRMODE off) | [gimli](drones/gimli.md) |
+| `legolas` | 15° RATE venue reference airframe | [legolas](drones/legolas.md) |
+| `gandalf` | 25° RATE Finals airframe (`23.92 s` official two-lap race) | [gandalf](drones/gandalf.md) |
 | `frodo` | High-rate RATE reference & venue course-walk airframe | [frodo](drones/frodo.md) |
 | `bilbo` | Early IMU & camera calibration reference | [bilbo](drones/bilbo.md) |
 
@@ -68,8 +79,8 @@ Sanitized calibration records and reference Betaflight configurations for the co
 
 ---
 
-## Documentation Conventions
+## Documentation Notes
 
-- Pages marked **Generated** are produced by `tools/gen_docs.py` from source files (`flight_client/params.yaml`, `onboard/autonomy.yaml`, `test_*.py`) and must not be hand-edited.
-- Paths are relative to the repository root (`onboard/` maps to `~/target` on a Jetson board).
-- See [Contributing](contributing.md) for how to build, preview, and test documentation changes.
+- Pages marked **Generated** (`params-reference.md`, `autonomy-reference.md`, `test-inventory.md`) are produced by `tools/gen_docs.py` and checked in CI.
+- Paths are relative to the repository root (`onboard/` syncs to `~/target` on a Jetson board).
+- See [Contributing](contributing.md) to preview or edit these docs locally (`mkdocs serve`).

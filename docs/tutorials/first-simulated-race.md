@@ -93,10 +93,10 @@ python3 tools/scenario.py sim/scenarios/course_gazebo_tilt25_race16.yaml
 
 ## Step 4: Inspect the Results & Scorers
 
-When the run finishes, `tools/scenario.py` prints a pass/fail table and writes all artifacts to a timestamped folder under `scenario_runs/<timestamp>_<scenario>/`:
+When the run finishes, `tools/scenario.py` prints a pass/fail table and writes all artifacts to a timestamped folder under `~/aigp_results/<scenario>/<YYYYmmdd_HHMMSS>/` (overrideable with `--out DIR` or `results:` in `local.yaml`):
 
 ```text
-scenario_runs/<timestamp>_course_gazebo_v3_cpu/
+~/aigp_results/course_gazebo_v3_cpu/20261211_180000/
 ├── summary.json                 # Aggregated metrics, pass/fail verdicts across attempts
 └── attempt_01/
     ├── launch.log               # Full ROS 2 + Gazebo console output
@@ -113,7 +113,7 @@ scenario_runs/<timestamp>_course_gazebo_v3_cpu/
 Inspect `summary.json` directly:
 
 ```bash
-python3 -m json.tool scenario_runs/*/summary.json | head -n 60
+python3 -m json.tool ~/aigp_results/course_gazebo_v3_cpu/*/summary.json | head -n 60
 ```
 
 A clean pass satisfies:
@@ -156,6 +156,8 @@ ros2 launch aigp_nodes gazebo.launch.py \
 
 ## Next Steps
 
-- Learn how to visualize your simulated run's 3D path and gate detections in [Tutorial 6: Reading and Analyzing Flight Logs](analyzing-flight-logs.md).
+- Build your own custom race track, world, or open-ended simulation experiment in [Tutorial 5: Building Custom Tracks, Worlds, and Simulation Experiments](custom-tracks-and-sim.md).
+- Model a custom quadcopter airframe in [Tutorial 2: Adding and Tuning a New Drone](add-and-tune-drone.md).
 - Tune controller gains or detector thresholds in [Tutorial 3: Changing Parameters](changing-parameters.md).
 - Generate your own faster or slower trajectory tables in [Tutorial 4: Generating Custom Trajectories](custom-trajectories.md).
+- Visualize your simulated run's 3D path and gate detections in [Tutorial 7: Reading and Analyzing Flight Logs](analyzing-flight-logs.md).

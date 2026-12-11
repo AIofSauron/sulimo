@@ -2,6 +2,9 @@
 
 Sulimo's SE(3) geometric controller tracks precomputed, SHA-256-verified minimum-snap trajectory CSV tables paired with a camera-tilt-aware heading plan. Because the repository ships a compact curated set of reference tables (`courses/`), you can regenerate any camera tilt (`0°–45°`), lap speed, or heading style on demand using `tools/traj/make_tilt_tables.py`.
 
+!!! tip "Building a brand-new track or using your own planner?"
+    To design a completely new custom gate layout from scratch (`courses/<my_track>/`) or fly trajectories from an external optimizer (custom CSV), see [Tutorial 5: Building Custom Tracks, Worlds, and Simulation Experiments](custom-tracks-and-sim.md).
+
 ---
 
 ## How the Trajectory Pipeline Works

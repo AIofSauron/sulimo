@@ -168,7 +168,7 @@ All hashes and byte sizes are pinned in [`tools/models_manifests/models-2026-12-
 | `sim/` & `scenarios/` | Gazebo Harmonic worlds, Betaflight SITL scenarios, automated flight scorers (`sim/tools/`), and test/setup scenarios |
 | `tools/` | `scenario.py`, `check_fast.py`, `gen_docs.py`, Gate SLAM (`tools/slam/`), trajectory planner (`tools/traj/`), flight analysis (`tools/plot_flight.py`, `tools/flight_run.py`) |
 | `ml_detector_models/` | In-repo ONNX weights, sidecars, and probe pose metadata |
-| `docs/` | Full MkDocs Material documentation site including 6 step-by-step tutorials, architecture deep dives, and field runbooks |
+| `docs/` | Full MkDocs Material documentation site ([aiofsauron.github.io/sulimo](https://aiofsauron.github.io/sulimo/)) with 7 step-by-step tutorials, custom track/drone guides, architecture docs, and field runbooks |
 
 > **Legacy Python Reference Twin:** `onboard/start_sequence.py`, `flight_client/{eskf15,map_fusion,geo_tracker,gate_detector}.py`, and `regression/baseline/` are quarantined in-repo as deterministic test-reference implementations for verifying C++ parity and generating launch bundles. Live flights and Gazebo simulations run exclusively on the ROS 2 C++ graph in `ros2_ws/`.
 
@@ -176,7 +176,7 @@ All hashes and byte sizes are pinned in [`tools/models_manifests/models-2026-12-
 
 ## Documentation & Tutorials
 
-Browse or preview the full **Sulimo** documentation site locally with MkDocs Material:
+Browse the hosted **Sulimo** documentation site at **[aiofsauron.github.io/sulimo](https://aiofsauron.github.io/sulimo/)**, or preview it locally with MkDocs Material:
 
 ```bash
 pip install mkdocs mkdocs-material
@@ -187,11 +187,12 @@ mkdocs build     # strict static build into site/
 **Step-by-step tutorials:**
 
 1. [Running Your First Simulated Race](docs/tutorials/first-simulated-race.md) (CPU-only `v3` & GPU TensorRT `ml_gsc`)
-2. [Adding and Tuning a New Drone](docs/tutorials/add-and-tune-drone.md)
+2. [Adding a New Drone (Simulation & Hardware)](docs/tutorials/add-and-tune-drone.md)
 3. [Changing Drone, Controller, and Trajectory Parameters](docs/tutorials/changing-parameters.md)
 4. [Generating Custom Trajectories](docs/tutorials/custom-trajectories.md)
-5. [Calibrating a Real Quadcopter](docs/tutorials/calibrating-quadcopter.md)
-6. [Reading and Analyzing Flight Logs](docs/tutorials/analyzing-flight-logs.md)
+5. [Building Custom Tracks, Worlds, and Simulation Experiments](docs/tutorials/custom-tracks-and-sim.md)
+6. [Calibrating a Real Quadcopter](docs/tutorials/calibrating-quadcopter.md)
+7. [Reading and Analyzing Flight Logs](docs/tutorials/analyzing-flight-logs.md)
 
 ---
 

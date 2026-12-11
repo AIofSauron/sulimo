@@ -1,4 +1,4 @@
-# Tutorial 6: Reading and Analyzing Flight Logs
+# Tutorial 7: Reading and Analyzing Flight Logs
 
 Every real flight and Gazebo simulation writes a self-contained, binary-logged run folder. This tutorial shows how to pull and export logs, generate instant post-flight reports, plot planned vs. estimated 3D trajectories, render annotated detection overlay videos, and debug estimator/controller issues from raw CSV topics.
 
@@ -6,7 +6,7 @@ Every real flight and Gazebo simulation writes a self-contained, binary-logged r
 
 ## Anatomy of a Flight Run Folder
 
-Whether pulled from a Jetson (`~/flightlogs/NNNN_auto/`) or produced by Gazebo (`scenario_runs/.../attempt_01/runs/NNNN_auto/`), every run has the same layout:
+Whether pulled from a Jetson (`~/flightlogs/NNNN_auto/`) or produced by Gazebo (`~/aigp_results/<scenario>/<timestamp>/attempt_01/runs/NNNN_auto/`), every run has the same layout:
 
 ```text
 0015_auto/
@@ -103,20 +103,21 @@ Color key on the rendered 640×360 MP4 and keyframe stills:
 
 ## Step 5: Running Simulation Scorers by Hand
 
-On any Gazebo run directory (under `scenario_runs/<run>/attempt_01/`), you can re-run individual scorers from `sim/tools/`:
+On any Gazebo run directory (under `~/aigp_results/<scenario>/<timestamp>/attempt_01/`), you can re-run individual scorers from `sim/tools/`:
 
 ```bash
 # Gate clearance margins (every crossing, inside/outside, least margin in meters)
-python3 sim/tools/gates.py scenario_runs/.../attempt_01/truth_0001_auto.csv --root scenario_runs/.../attempt_01
+python3 sim/tools/gates.py ~/aigp_results/<scenario>/<timestamp>/attempt_01/truth_0001_auto.csv \
+    --root ~/aigp_results/<scenario>/<timestamp>/attempt_01
 
 # Near-gate estimation error against Gazebo ground truth
-python3 sim/tools/esterr.py 0001_auto --root scenario_runs/.../attempt_01
+python3 sim/tools/esterr.py 0001_auto --root ~/aigp_results/<scenario>/<timestamp>/attempt_01
 
 # Longest blind gap between valid gate updates
-python3 sim/tools/valid_gaps.py 0001_auto --root scenario_runs/.../attempt_01
+python3 sim/tools/valid_gaps.py 0001_auto --root ~/aigp_results/<scenario>/<timestamp>/attempt_01
 
 # End-to-end latency breakdown (camera -> detector -> estimator -> guidance -> FC)
-python3 sim/tools/timing.py 0001_auto --root scenario_runs/.../attempt_01
+python3 sim/tools/timing.py 0001_auto --root ~/aigp_results/<scenario>/<timestamp>/attempt_01
 ```
 
 ---
