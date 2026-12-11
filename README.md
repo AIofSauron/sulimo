@@ -130,7 +130,7 @@ Exactly two ONNX models are used—one per perception role. Both ONNX weights an
 bash tools/fetch_models.sh
 
 # Optionally download probe/timing *.mkv clips from public GitHub Releases
-bash tools/fetch_models.sh --url https://github.com/<org>/sulimo/releases/download/assets-v1
+bash tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/assets-v1
 
 # Verify installed files against the manifest
 bash tools/fetch_models.sh --verify-only
@@ -187,4 +187,4 @@ mkdocs build     # strict static build into site/
 - **Citation:** See [CITATION.cff](CITATION.cff).
 - **License:** Sulimo is released under the **PolyForm Noncommercial License 1.0.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)). Third-party vendored libraries (`Eigen 3.4.0`, `pybind11 2.13.6`) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Required Notice: Copyright (c) 2026 The Sulimo Authors (https://github.com/<org>/sulimo)
+Required Notice: Copyright (c) 2026 The Sulimo Authors (https://github.com/AIofSauron/sulimo)

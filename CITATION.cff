@@ -4,6 +4,8 @@ title: "Sulimo: Open-Source Autonomous Drone Racing Stack"
 type: software
 authors:
   - name: "The Sulimo Authors"
+repository-code: "https://github.com/AIofSauron/sulimo"
+url: "https://aiofsauron.github.io/sulimo/"
 license: PolyForm-Noncommercial-1.0.0
 version: "1.0.0"
 date-released: "2026-12-11"

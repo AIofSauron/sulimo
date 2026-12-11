@@ -71,7 +71,7 @@ GSC_ONNX = "models/learned/gsc_e2l_640x384.qb_int8.onnx"
 GSC_ENGINE = "models/learned/gsc_e2l_640x384.qb_int8.int8.engine"
 EXCERPT = "models/probe/day_one_0200"
 PROBE_CLIP = "models/probe/probe_clip.mkv"
-VIDEO_FIX = "tools/fetch_models.sh --url https://github.com/<org>/sulimo/releases/download/assets-v1   (the probe/timing *.mkv videos are release assets), then ./sync-drone.sh DRONE push"
+VIDEO_FIX = "tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/assets-v1   (the probe/timing *.mkv videos are release assets), then ./sync-drone.sh DRONE push"
 COMMON_NODES = ("log_replay_node", "logger_node", "estimator_node", "guidance_node", "sequencer_node")
 DEFAULT_DETECTOR_MODE = "ml_gsc"        # the drone's default detector (Neel 2026-11-23: "ML GSC not v3"); v3_gsc stays selectable
 # ml (the main net alone) and v1pv2_gsc (V1pV2 + GSC), 2026-12-06 (Neel): v1pv2_gsc loads GSC's engine only, ml the main net's only
@@ -1100,7 +1100,7 @@ def check_all_modes(rep, args):
     elif not os.access(probe_exe(args) or "", os.X_OK):
         why = f"no mode_probe at {probe_exe(args)} (the workspace was built without TensorRT / nvcc?)"
     elif not os.path.isfile(os.path.join(REPO, PROBE_CLIP)):
-        why = f"no {PROBE_CLIP} (release-asset video): tools/fetch_models.sh --url https://github.com/<org>/sulimo/releases/download/assets-v1"
+        why = f"no {PROBE_CLIP} (release-asset video): tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/assets-v1"
     base = os.path.join(args.out_dir, "mode_table")
     for mode in ALL_MODES:
         name = f"mode timing: {mode}"

@@ -3,6 +3,9 @@
 #   mkdocs build --strict    writes site/ (gitignored) for local viewing or GitHub Pages
 # Pages marked Generated come from tools/gen_docs.py and are committed.
 site_name: Sulimo
+site_url: https://aiofsauron.github.io/sulimo/
+repo_url: https://github.com/AIofSauron/sulimo
+repo_name: AIofSauron/sulimo
 site_description: Open-source autonomous drone racing stack (ROS 2 Humble, SE(3) control, TensorRT perception, Gate SLAM, and Gazebo + Betaflight Lockstep SITL).
 docs_dir: docs
 site_dir: site
