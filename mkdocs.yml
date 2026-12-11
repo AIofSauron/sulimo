@@ -71,73 +71,81 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Getting Started:
-      - getting-started/setup.md
-      - getting-started/first-run.md
-      - Where it stands: status.md
-      - The detectors: detectors.md
+      - Setup: getting-started/setup.md
+      - First Run: getting-started/first-run.md
+      - Choosing a Detector: detectors.md
+      - Project Status: status.md
   - Tutorials:
-      - Running Your First Simulated Race: tutorials/first-simulated-race.md
-      - Adding and Tuning a New Drone: tutorials/add-and-tune-drone.md
-      - Changing Parameters: tutorials/changing-parameters.md
-      - Generating Custom Trajectories: tutorials/custom-trajectories.md
-      - Calibrating a Real Quadcopter: tutorials/calibrating-quadcopter.md
-      - Reading and Analyzing Flight Logs: tutorials/analyzing-flight-logs.md
+      - 1. Running Your First Simulated Race: tutorials/first-simulated-race.md
+      - 2. Adding a New Drone (Sim & Hardware): tutorials/add-and-tune-drone.md
+      - 3. Changing Parameters: tutorials/changing-parameters.md
+      - 4. Generating Custom Trajectories: tutorials/custom-trajectories.md
+      - 5. Custom Tracks, Worlds & Sim Experiments: tutorials/custom-tracks-and-sim.md
+      - 6. Calibrating a Real Quadcopter: tutorials/calibrating-quadcopter.md
+      - 7. Reading and Analyzing Flight Logs: tutorials/analyzing-flight-logs.md
   - Architecture:
-      - architecture/overview.md
-      - architecture/flight-sequence.md
-      - architecture/estimation.md
-      - architecture/vision.md
-      - V3_CANDIDATE.md
-      - V3_XRAY.md
-      - V3_EXPOSURE.md
-      - architecture/mlnet-realtime.md
-      - architecture/gsc-realtime.md
-      - architecture/perception-60fps-25w.md
-      - architecture/main-net-architecture-probe.md
-      - architecture/light-mainnet-design.md
-      - architecture/visibility-uncertainty-head.md
-      - architecture/mapping-guidance.md
-      - architecture/course-mapping.md
-      - architecture/control.md
-      - architecture/fc-link.md
-      - architecture/logging.md
-      - architecture/cpp-port-and-ros2.md
-      - architecture/ros2.md
-      - architecture/quad-model.md
-      - architecture/simulator.md
-      - architecture/timing.md
+      - Core Flight Stack:
+          - architecture/overview.md
+          - architecture/ros2.md
+          - architecture/flight-sequence.md
+          - architecture/estimation.md
+          - architecture/control.md
+          - architecture/mapping-guidance.md
+          - architecture/course-mapping.md
+          - architecture/fc-link.md
+          - architecture/logging.md
+          - architecture/timing.md
+          - architecture/cpp-port-and-ros2.md
+      - Perception & Detectors:
+          - architecture/vision.md
+          - architecture/mlnet-realtime.md
+          - architecture/gsc-realtime.md
+          - architecture/perception-60fps-25w.md
+          - architecture/main-net-architecture-probe.md
+          - architecture/light-mainnet-design.md
+          - architecture/visibility-uncertainty-head.md
+          - V3_CANDIDATE.md
+          - V3_XRAY.md
+          - V3_EXPOSURE.md
+      - Simulation & Vehicle Physics:
+          - architecture/simulator.md
+          - architecture/quad-model.md
   - Configuration:
       - configuration/layers.md
       - configuration/params.md
-      - configuration/params-reference.md
-      - configuration/autonomy-reference.md
       - configuration/tuning.md
       - configuration/se3-limits.md
+      - configuration/params-reference.md
+      - configuration/autonomy-reference.md
   - Runbooks:
-      - runbooks/sim-full-stack.md
-      - runbooks/get-the-models.md
-      - runbooks/run-file.md
-      - runbooks/scenarios.md
-      - runbooks/add-a-drone.md
-      - runbooks/calibrate-a-drone.md
-      - runbooks/walk-the-course.md
-      - runbooks/slam-how-to-run.md
-      - runbooks/deploy-and-fly.md
-      - runbooks/flight-test.md
-      - runbooks/flight-test-commands.md
-      - runbooks/trajectories-and-speed-tuning.md
-      - runbooks/day-one-preflight.md
-      - runbooks/day-one-test-matrix.md
-      - runbooks/mode-probe.md
-      - runbooks/use-gsc.md
-      - runbooks/fly-v3.md
-      - runbooks/dla-engines.md
-      - runbooks/after-each-fast-flight.md
-      - runbooks/piloted-plant-flight.md
-      - runbooks/tune-a-param.md
-      - runbooks/fake-flight.md
-      - runbooks/troubleshooting.md
-      - learned/RUNTIME.md
+      - Simulation & Scenarios:
+          - runbooks/sim-full-stack.md
+          - runbooks/scenarios.md
+          - runbooks/run-file.md
+          - runbooks/get-the-models.md
+          - runbooks/fake-flight.md
+      - Course Mapping & Trajectories:
+          - runbooks/walk-the-course.md
+          - runbooks/slam-how-to-run.md
+          - runbooks/trajectories-and-speed-tuning.md
+      - Hardware & Flight Operations:
+          - runbooks/add-a-drone.md
+          - runbooks/calibrate-a-drone.md
+          - runbooks/deploy-and-fly.md
+          - runbooks/day-one-preflight.md
+          - runbooks/day-one-test-matrix.md
+          - runbooks/flight-test.md
+          - runbooks/flight-test-commands.md
+          - runbooks/after-each-fast-flight.md
+          - runbooks/piloted-plant-flight.md
+      - Detectors, Tuning & Diagnostics:
+          - runbooks/use-gsc.md
+          - runbooks/fly-v3.md
+          - runbooks/mode-probe.md
+          - runbooks/dla-engines.md
+          - runbooks/tune-a-param.md
+          - runbooks/troubleshooting.md
+          - learned/RUNTIME.md
   - Drones:
       - drones/gollum.md
       - drones/gimli.md

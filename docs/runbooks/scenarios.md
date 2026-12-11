@@ -36,8 +36,7 @@ Those that need a simulator are in `sim/scenarios/`, with what they start and sc
 | `unit_tests.yaml` | tests | the quick suites (SLAM, the runner, the no-environment check, ...) | Python 3.10 with pytest |
 | `setup_sim.yaml` | setup | builds Betaflight's SITL both ways, Gollum's configurations, the ROS workspace and native modules | Linux + ROS 2 |
 
-The scenarios cut on 2026-12-08 (the flights in ANGLE, the course law in ACRO, V3 and V3_LEVEL, se3 on the 15 deg table, the
-map from a Gazebo flight) are at the tag `archive/pq2-full-research`.
+Additional legacy scenarios (ANGLE-mode flights, ACRO course law, and V3/V3_LEVEL ablations) were retired when the stack standardized on SE(3) in RATE mode.
 
 On Windows, a `sim` or `setup` scenario runs in WSL by itself: the same script, started inside the distribution named by
 `local.yaml`'s `wsl_distro`.
