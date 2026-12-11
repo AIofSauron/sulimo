@@ -3,7 +3,7 @@ message: "If you use Sulimo in your research or projects, please cite it using t
 title: "Sulimo: Open-Source Autonomous Drone Racing Stack"
 type: software
 authors:
-  - name: "Sulimo Contributors"
+  - name: "The Sulimo Authors"
 license: PolyForm-Noncommercial-1.0.0
 version: "1.0.0"
 date-released: "2026-12-11"

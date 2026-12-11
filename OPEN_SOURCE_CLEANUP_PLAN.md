@@ -42,7 +42,7 @@ This checklist tracks everything required to transform the competition repositor
 
 ### 5. Legal & Licensing
 - [x] Finalize license choice and add root **`LICENSE`** (**`PolyForm-Noncommercial-1.0.0`** added verbatim + [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for vendored `pybind11 2.13.6` and `Eigen 3.4.0`; rationale & nuances recorded in [LICENSE_OPTIONS.md](LICENSE_OPTIONS.md)).
-- [ ] Confirm final `Required Notice:` copyright holder line (and contributor consent / university IP check if applicable) before making the repository public.
+- [x] Set `Required Notice: Copyright (c) 2026 The Sulimo Authors` in `NOTICE`, `README.md`, and `CITATION.cff` (no external sponsors/grants; confirm team contributor sign-off before flipping visibility to public).
 
 ---
 

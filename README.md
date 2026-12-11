@@ -185,4 +185,6 @@ mkdocs build     # strict static build into site/
 - **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **Safety & Security:** See [SECURITY.md](SECURITY.md).
 - **Citation:** See [CITATION.cff](CITATION.cff).
-- **License:** Sulimo is released under the **PolyForm Noncommercial License 1.0.0** ([LICENSE](LICENSE)). Third-party vendored libraries (`Eigen 3.4.0`, `pybind11 2.13.6`) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **License:** Sulimo is released under the **PolyForm Noncommercial License 1.0.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)). Third-party vendored libraries (`Eigen 3.4.0`, `pybind11 2.13.6`) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Required Notice: Copyright (c) 2026 The Sulimo Authors (https://github.com/<org>/sulimo)

@@ -1,7 +1,7 @@
 # License Decision for Public Release (`cleanup/open-source`)
 
 > **Status:** **DECIDED — `PolyForm-Noncommercial-1.0.0`** added at root [LICENSE](LICENSE) (with vendored attributions in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).  
-> **Remaining before public flip:** Confirm the final `Required Notice:` copyright holder line (and whether ONNX weights/datasets stay under the same `LICENSE` or add `CC BY-NC-SA 4.0`).  
+> **Copyright notice set:** `Required Notice: Copyright (c) 2026 The Sulimo Authors` added in [NOTICE](NOTICE) and [README.md](README.md) (no external sponsors or grants).  
 > *(Disclaimer: Engineering reference only — not formal legal advice. Check university/lab IP policies if applicable.)*
 
 ---
@@ -58,7 +58,7 @@ Verified against `final-2026-12-10` (`424d2844`):
 ## 5. Sign-Off Checklist Before Adding `LICENSE`
 
 - [ ] **Contributor consent:** Confirm all code/weight contributors agree to the final license choice (`PolyForm-Noncommercial-1.0.0` + optional `CC BY-NC-SA 4.0` for weights/datasets).
-- [ ] **Copyright holder line:** Decide the exact copyright notice (e.g., team name, lab/institution name, or named contributors).
-- [ ] **University / lab IP check:** Verify whether any funded/academic work requires institutional sign-off or specific notice wording.
+- [x] **Copyright holder line:** `Required Notice: Copyright (c) 2026 The Sulimo Authors` added in [NOTICE](NOTICE) and [README.md](README.md) (author metadata in [CITATION.cff](CITATION.cff)).
+- [x] **University / lab IP check:** N/A (self-funded team; no sponsors or grants).
 - [ ] **Model weights & datasets:** Confirm whether ONNX weights (`ml_detector_models/`) and probe clips use the same `PolyForm-Noncommercial-1.0.0` license or a separate `CC BY-NC-SA 4.0` notice.
 - [x] **Add `LICENSE` file** (verbatim SPDX `PolyForm-Noncommercial-1.0.0`) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) summarizing vendored `pybind11 2.13.6` and `Eigen 3.4.0`.
