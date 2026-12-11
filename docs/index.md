@@ -9,6 +9,15 @@ At the **2026 AI Grand Prix Finals**, Sulimo recorded a **23.92 s official two-l
 
 ---
 
+## Sim-to-Real Parity
+
+[![Sim-to-Real FPV comparison with West Balcony whole-course overview](assets/sim_vs_real_balcony_preview.gif)](https://github.com/AIofSauron/sulimo/releases/download/media-v1/race15_sim_vs_real_balcony_1x_audio.mp4)
+
+*Top-left: Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL (25° calibrated) | Top-right: Real onboard FPV (`gimli`, `race15_25`) | Bottom: West Balcony whole-course overview.*
+**[Watch the full 1920×1216 30 fps video with audio (.mp4)](https://github.com/AIofSauron/sulimo/releases/download/media-v1/race15_sim_vs_real_balcony_1x_audio.mp4)**
+
+---
+
 ## Start Here
 
 | Goal | Recommended Guide |
@@ -48,6 +57,14 @@ Sanitized calibration records and reference Betaflight configurations for the co
 | `gandalf` | 25° RATE Finals airframe (two-lap `race16_25` & `hybrid15_25` flights) | [gandalf](drones/gandalf.md) |
 | `frodo` | High-rate RATE reference & venue course-walk airframe | [frodo](drones/frodo.md) |
 | `bilbo` | Early IMU & camera calibration reference | [bilbo](drones/bilbo.md) |
+
+---
+
+## Team — AI of Sauron
+
+<p align="center">
+  <img src="assets/team_roster_4x5.png" alt="Team AI of Sauron — 5th Place (23.92 s) at the 2026 AI Grand Prix Finals: Brian Epstein, Jack Corbin, Alex Gross, Sidney Wise, Neel Shah" width="540">
+</p>
 
 ---
 

@@ -8,6 +8,21 @@ At the **2026 AI Grand Prix Finals**, Sulimo recorded a **23.92 s official two-l
 
 ---
 
+## Sim-to-Real Parity (Gazebo Lockstep vs. Real Flight)
+
+<p align="center">
+  <a href="https://github.com/AIofSauron/sulimo/releases/download/media-v1/race15_sim_vs_real_balcony_1x_audio.mp4">
+    <img src="docs/assets/sim_vs_real_balcony_preview.gif" alt="Sim-to-Real FPV comparison (Gazebo Venue 25 deg calibrated vs. Gimli real flight) with West Balcony whole-course overview" width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <em>Top-left: Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL (25° calibrated) &nbsp;|&nbsp; Top-right: Real onboard FPV (<code>gimli</code>, <code>race15_25</code>) &nbsp;|&nbsp; Bottom: West Balcony whole-course overview.</em><br>
+  <strong><a href="https://github.com/AIofSauron/sulimo/releases/download/media-v1/race15_sim_vs_real_balcony_1x_audio.mp4">Watch the full 1920×1216 30 fps video with audio (.mp4)</a></strong>
+</p>
+
+---
+
 ## System Architecture
 
 ```mermaid
@@ -177,6 +192,14 @@ mkdocs build     # strict static build into site/
 4. [Generating Custom Trajectories](docs/tutorials/custom-trajectories.md)
 5. [Calibrating a Real Quadcopter](docs/tutorials/calibrating-quadcopter.md)
 6. [Reading and Analyzing Flight Logs](docs/tutorials/analyzing-flight-logs.md)
+
+---
+
+## Team — AI of Sauron
+
+<p align="center">
+  <img src="docs/assets/team_roster_4x5.png" alt="Team AI of Sauron — 5th Place (23.92 s) at the 2026 AI Grand Prix Finals: Brian Epstein, Jack Corbin, Alex Gross, Sidney Wise, Neel Shah" width="540">
+</p>
 
 ---
 
