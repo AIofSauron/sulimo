@@ -1,3 +1,7 @@
+---
+description: Fly your first 2-lap autonomous quadcopter race in Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL on CPU (no GPU required) or NVIDIA TensorRT, and score every gate.
+---
+
 # Tutorial 1: Running Your First Simulated Race
 
 In this tutorial you will build Sulimo's simulation stack, fly a complete 2-lap autonomous race in **Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL**, inspect the automated pass/fail scores in `summary.json`, and launch a run with the live Gazebo 3D GUI.

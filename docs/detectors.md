@@ -1,3 +1,7 @@
+---
+description: Compare Sulimo's autonomous drone gate detectors: GPU TensorRT ml_gsc and ml modes vs. CPU-only classical C++ v3 detection for Gazebo simulation and Jetson flight.
+---
+
 # Choosing a Gate Detector
 
 Sulimo supports five detector modes selected by a single switch (`detector_mode:=<mode>`). Every mode outputs the same `/vision/sightings` message into the 15-state ESKF (`estimator_node`), so you can switch detectors without changing control or estimation code.

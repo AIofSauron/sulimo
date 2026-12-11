@@ -1,3 +1,7 @@
+---
+description: Open-source autonomous drone racing stack built with ROS 2 Humble, C++17, 15-state ESKF, SE(3) control, Gate SLAM, TensorRT/CPU vision, and Gazebo + Betaflight SITL.
+---
+
 # Sulimo
 
 **Sulimo** is an open-source autonomous drone racing stack built on **ROS 2 Humble**, **C++17**, **TensorRT**, and **Betaflight 4.4.3**. It flies a 6S racing quadcopter autonomously from takeoff through a multi-gate race course and back to landing using only a monocular camera, an onboard IMU, and a gate map—with **zero external motion capture**.

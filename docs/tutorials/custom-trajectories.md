@@ -1,3 +1,7 @@
+---
+description: Generate custom minimum-snap quadcopter racing trajectories and camera-tilt-aware heading plans with blind-gap analysis using Sulimo's C++ trajectory planner.
+---
+
 # Tutorial 4: Generating Custom Trajectories
 
 Sulimo's SE(3) geometric controller tracks precomputed, SHA-256-verified minimum-snap trajectory CSV tables paired with a camera-tilt-aware heading plan. Because the repository ships a compact curated set of reference tables (`courses/`), you can regenerate any camera tilt (`0°–45°`), lap speed, or heading style on demand using `tools/traj/make_tilt_tables.py`.

@@ -1,3 +1,7 @@
+---
+description: Install Sulimo on Ubuntu 22.04 (native or WSL2): Python environment, C++ native extensions, ROS 2 Humble, Gazebo Harmonic, Betaflight 4.4.3 SITL, and Jetson setup.
+---
+
 # Setup
 
 How to set up a development machine (**Ubuntu 22.04** native or **WSL2**) for unit testing, Gate SLAM, Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL simulation, and physical Jetson deployment.

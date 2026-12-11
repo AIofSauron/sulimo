@@ -1,3 +1,7 @@
+---
+description: System architecture of Sulimo's ROS 2 Humble C++17 autonomous drone racing stack: 6-node flight graph, 15-state ESKF, SE(3) control, Betaflight MSP, and NED/FRD frames.
+---
+
 # Architecture Overview
 
 Sulimo runs as a deterministic **ROS 2 Humble C++17 flight graph** (`ros2_ws/`), backed by shared header/library code in `native/`. Every live flight and Gazebo simulation runs 100% C++ on the real-time loop—there is no Python on the live control or estimation path.
