@@ -264,7 +264,9 @@ def standins_for(path, look_dir):
     pin = yaml.safe_load(open(path, encoding="utf-8"))
     meta = json.load(open(os.path.join(look_dir, "meta.json"), encoding="utf-8"))
     drone = (meta.get("args") or {}).get("drone")
-    tilt = float(json.load(open(os.path.join(REPO, "calibration", drone, "camera_intrinsics.json"), encoding="utf-8"))["camera_tilt_deg"])
+    recorded_tilt = (meta.get("camera_pitch") or {}).get("file_deg")
+    tilt = float(recorded_tilt if recorded_tilt is not None else
+                 json.load(open(os.path.join(REPO, "calibration", drone, "camera_intrinsics.json"), encoding="utf-8"))["camera_tilt_deg"])
     if (drone, tilt) != (pin["excerpt_drone"], float(pin["excerpt_camera_tilt_deg"])):
         raise SystemExit(f"look_eval: {path} pins {pin['excerpt_drone']} at {pin['excerpt_camera_tilt_deg']} deg; the recording is {drone} "
                          f"at {tilt} deg: these stand-ins are not for it")

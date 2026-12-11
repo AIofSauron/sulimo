@@ -226,7 +226,7 @@ def test_a_look_is_judged_at_the_tilt_it_was_recorded_with():
 
 def test_standins_are_checked_not_derived():
     with tempfile.TemporaryDirectory() as d:
-        json.dump({"args": {"drone": "frodo"}}, open(os.path.join(d, "meta.json"), "w"))
+        json.dump({"args": {"drone": "frodo"}, "camera_pitch": {"file_deg": 0.0}}, open(os.path.join(d, "meta.json"), "w"))
         sub = L.standins_for(os.path.join(REPO, "tools", "replay", "preflight_standins.yaml"), d)
         assert (sub["drone"], sub["tilt"], sub["planned"]) == ("frodo", 0.0, 0.0)
         json.dump({"args": {"drone": "gollum"}}, open(os.path.join(d, "meta.json"), "w"))
