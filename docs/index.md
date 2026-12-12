@@ -24,10 +24,10 @@ At the **2026 AI Grand Prix Finals**, Sulimo recorded a **23.92 s official two-l
 
 ## Sim-to-Real Parity
 
-[![Sim-to-Real FPV comparison with West Balcony whole-course overview](assets/sim_vs_real_balcony_preview.gif)](https://github.com/AIofSauron/sulimo/releases/download/media-v1/race15_sim_vs_real_balcony_1x_audio.mp4)
+[![Sim-to-Real FPV comparison with West Balcony whole-course overview](assets/sim_vs_real_balcony_preview.gif)](https://github.com/AIofSauron/sulimo/releases/download/v1.0.0/race15_sim_vs_real_balcony_1x_audio.mp4)
 
 *Top-left: Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL (25° calibrated) | Top-right: Real onboard FPV (`gimli`, `race15_25`) | Bottom: West Balcony whole-course overview.*
-**[Watch the full 1920×1216 30 fps video with audio (.mp4)](https://github.com/AIofSauron/sulimo/releases/download/media-v1/race15_sim_vs_real_balcony_1x_audio.mp4)**
+**[Watch the full 1920×1216 30 fps video with audio (.mp4)](https://github.com/AIofSauron/sulimo/releases/download/v1.0.0/race15_sim_vs_real_balcony_1x_audio.mp4)**
 
 ---
 

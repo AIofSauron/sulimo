@@ -3,7 +3,7 @@
 #   tools/fetch_models.sh                                     the default: install from the in-repo folder ml_detector_models/ (after a git pull;
 #                                                             no network needed). Large probe/timing videos (*.mkv) are release assets: use --url for them
 #   tools/fetch_models.sh --from DIR [VERSION]
-#   tools/fetch_models.sh --url BASE_URL [VERSION]            e.g. --url https://github.com/AIofSauron/sulimo/releases/download/assets-v1
+#   tools/fetch_models.sh --url BASE_URL [VERSION]            e.g. --url https://github.com/AIofSauron/sulimo/releases/download/v1.0.0
 #   tools/fetch_models.sh --verify-only [VERSION]             check what is installed in models/ against the manifest; changes nothing
 #     --from DIR     a local folder containing the downloaded model / probe assets (docs/runbooks/get-the-models.md)
 #     --url URL      download manifest assets over HTTPS with curl from BASE_URL/<asset> into a temp dir first (files already installed with matching sha256 are skipped)
@@ -33,7 +33,7 @@ TMP=$(mktemp -d /tmp/sulimo_models.XXXXXX); trap 'rm -rf "$TMP"' EXIT
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 INREPO=0   # the default source is the in-repo folder; the large *.mkv probe/timing videos are release assets, not in git
 if [ "$VERIFY" = 0 ] && [ -z "$FROM" ] && [ -z "$URL" ]; then
-  [ -d "$ROOT/ml_detector_models" ] || { echo "no $ROOT/ml_detector_models: use --from DIR or --url https://github.com/AIofSauron/sulimo/releases/download/assets-v1" >&2; exit 1; }
+  [ -d "$ROOT/ml_detector_models" ] || { echo "no $ROOT/ml_detector_models: use --from DIR or --url https://github.com/AIofSauron/sulimo/releases/download/v1.0.0" >&2; exit 1; }
   FROM=$ROOT/ml_detector_models; INREPO=1
 fi
 
@@ -52,7 +52,7 @@ if [ "$VERIFY" = 1 ]; then
     out="$ROOT/$dest"
     if [ ! -f "$out" ]; then
       if [ "${opt:-}" = optional ]; then echo "WARN     $dest: absent (optional: obsolete, kept for comparison)"
-      elif [ "${file##*.}" = mkv ]; then echo "WARN     $dest: absent (video, release asset only: tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/assets-v1)"; else echo "MISSING  $dest" >&2; bad=1; fi
+      elif [ "${file##*.}" = mkv ]; then echo "WARN     $dest: absent (video, release asset only: tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/v1.0.0)"; else echo "MISSING  $dest" >&2; bad=1; fi
       continue
     fi
     if [ "$(sha "$out")" != "$want" ]; then echo "SHA256   $dest: does not match the manifest" >&2; bad=1; continue; fi
@@ -124,5 +124,5 @@ while read -r want size file dest opt; do   # pass 2: install
   if [ -f "$out" ] && [ ! -L "$out" ] && [ "$(sha "$out")" = "$want" ]; then echo "present  $dest"; continue; fi
   rm -f "$out"; cp "$src" "$out"; echo "installed $dest"
 done < "$MAN"
-[ "$novid" = 0 ] || echo "NOTE: the probe/timing videos (*.mkv) are release assets, not in git: for the startup self-check clip and tools/time_detector.py run tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/assets-v1"
+[ "$novid" = 0 ] || echo "NOTE: the probe/timing videos (*.mkv) are release assets, not in git: for the startup self-check clip and tools/time_detector.py run tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/v1.0.0"
 echo "done: models are in $ROOT/models. Next: build, then the main net's engine (docs/runbooks/get-the-models.md)."

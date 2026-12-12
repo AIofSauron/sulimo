@@ -47,5 +47,5 @@ End-to-end perception, estimation, and control timing budgets are verified again
 ## Open Engineering Areas {#open-and-whose-call}
 
 - **Legacy Python Reference Twin:** `onboard/start_sequence.py` and `flight_client/{eskf15,map_fusion,geo_tracker,gate_detector}.py` remain quarantined in-repo as deterministic parity references and bundle helpers; all live flights and Gazebo runs use the C++ ROS 2 graph.
-- **External Video Assets:** The 5 large probe/timing `.mkv` clips (~160 MB) are distributed via GitHub Releases (`assets-v1`) via `tools/fetch_models.sh --url ...` rather than tracked in git.
+- **External Video Assets:** The 5 large probe/timing `.mkv` clips (~160 MB) are distributed via GitHub Releases (`v1.0.0`) via `tools/fetch_models.sh --url ...` rather than tracked in git.
 - **Historical Context:** Architectural rationale and design milestones from development are recorded in [Decision Log](history/decisions.md) and [Provenance](history/provenance.md).

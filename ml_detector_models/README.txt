@@ -35,7 +35,7 @@ How to get them (from the repo root):
   tools/fetch_models.sh                 # copies this folder and checks every sha256 (manifest models-2026-12-08)
   tools/fetch_models.sh --verify-only   # re-check what is installed
 The copy of this folder IN THE GIT REPOSITORY (ml_detector_models/) has no *.mkv, so that command skips the five clips of
-support_not_models/. Fetch those from the release assets: tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/assets-v1
+support_not_models/. Fetch those from the release assets: tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/v1.0.0
 They install at models/learned/<file>. Runbook: docs/runbooks/get-the-models.md
 
 TensorRT engines are NOT here and are never copied between machines: an engine only loads on the TensorRT build and
