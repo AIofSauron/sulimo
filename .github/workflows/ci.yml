@@ -86,9 +86,9 @@ jobs:
           colcon test-result --test-result-base /tmp/aigp_ros2/build --verbose
           /tmp/aigp_ros2/build/aigp_core/test_v3_cuda --gtest_filter=-V3CudaStartup.ThisBuildHasTheGpuStages
           source /tmp/aigp_ros2/install/setup.bash
-          ros2 pkg list | grep -qx aigp_msgs
-          ros2 pkg list | grep -qx aigp_core
-          ros2 pkg list | grep -qx aigp_nodes
+          for pkg in aigp_msgs aigp_core aigp_nodes; do
+            ros2 pkg prefix "$pkg" >/dev/null
+          done
           for bin in estimator_node guidance_node sequencer_node fc_link_node vision_node logger_node sim_node; do
             test -x "/tmp/aigp_ros2/install/aigp_nodes/lib/aigp_nodes/$bin"
           done
