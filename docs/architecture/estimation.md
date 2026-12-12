@@ -359,7 +359,7 @@ From the console of Gollum run 0185, 2026-09-22 ([provenance](../history/provena
 For the drone's calibration inputs (`--accel-scale`, `--sigma-wb0`), see
 [Gollum](../drones/gollum.md).
 
-!!! note "TODO: deepen"
+!!! note "Documentation roadmap"
     - The predict step in detail: midpoint integration, `transition_matrix`, the gyro-bias
       and accel-bias blocks, and how `ESKF15_SIGMA_PRW` (coast-gated position walk) is meant
       to be used.

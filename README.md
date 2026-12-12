@@ -67,6 +67,9 @@ Choose the track that matches your hardware:
 Verify core estimation, control, course integrity, and synthetic Gate SLAM on any Linux, WSL2, or macOS/Windows Python 3.10+ environment:
 
 ```bash
+# 0. Install Python dependencies (or: conda env create -f environment.yml && conda activate aigp)
+python3 -m pip install -r requirements.txt
+
 # 1. Install in-repo model files into models/ and run fast integrity checks
 bash tools/fetch_models.sh
 python3 tools/check_fast.py
@@ -176,6 +179,9 @@ All hashes and byte sizes are pinned in [`tools/models_manifests/models-2026-12-
 | `tools/` | `scenario.py`, `check_fast.py`, `gen_docs.py`, Gate SLAM (`tools/slam/`), trajectory planner (`tools/traj/`), flight analysis (`tools/plot_flight.py`, `tools/flight_run.py`) |
 | `ml_detector_models/` | In-repo ONNX weights, sidecars, and probe pose metadata |
 | `docs/` | Full MkDocs Material documentation site ([aiofsauron.github.io/sulimo](https://aiofsauron.github.io/sulimo/)) with 7 step-by-step tutorials, custom track/drone guides, architecture docs, and field runbooks |
+| `flight_client/` & `regression/` | Quarantined Python parity reference twin (`params.yaml`, ESKF/control/detector references) and golden regression baselines |
+| `measured_maps/` & `jetson-mirror/` | Recorded Gate SLAM venue map outputs (`measured_maps/`) and local staging mirrors for Jetson board syncs (`jetson-mirror/`) |
+| Root helpers | `sync-drone.sh` (board code/log sync), `cal` (calibration CLI), `walk-course` (course walk CLI), `requirements.txt` / `environment.yml` |
 
 > **Legacy Python Reference Twin:** `onboard/start_sequence.py`, `flight_client/{eskf15,map_fusion,geo_tracker,gate_detector}.py`, and `regression/baseline/` are quarantined in-repo as deterministic test-reference implementations for verifying C++ parity and generating launch bundles. Live flights and Gazebo simulations run exclusively on the ROS 2 C++ graph in `ros2_ws/`.
 
@@ -186,7 +192,7 @@ All hashes and byte sizes are pinned in [`tools/models_manifests/models-2026-12-
 Browse the hosted **Sulimo** documentation site at **[aiofsauron.github.io/sulimo](https://aiofsauron.github.io/sulimo/)**, or preview it locally with MkDocs Material:
 
 ```bash
-pip install mkdocs mkdocs-material
+pip install -r requirements-docs.txt
 mkdocs serve     # live preview at http://127.0.0.1:8000
 mkdocs build     # strict static build into site/
 ```
@@ -242,5 +248,6 @@ If you use Sulimo in your research, coursework, or autonomous drone racing proje
 - **Safety & Security:** See [SECURITY.md](SECURITY.md).
 - **Citation:** See [CITATION.cff](CITATION.cff).
 - **License:** Sulimo is released under the **PolyForm Noncommercial License 1.0.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)). Third-party vendored libraries (`Eigen 3.4.0`, `pybind11 2.13.6`) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Changelog:** See [CHANGELOG.md](CHANGELOG.md).
 
 Required Notice: Copyright (c) 2026 The Sulimo Authors (https://github.com/AIofSauron/sulimo)

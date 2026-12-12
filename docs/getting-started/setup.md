@@ -18,7 +18,8 @@ On Ubuntu 22.04 / WSL2:
 # Option A: virtual environment (recommended on Ubuntu 22.04)
 python3 -m venv .venv
 source .venv/bin/activate
-pip install --upgrade pip numpy scipy pandas matplotlib pyyaml pyserial pytest opencv-python rich mkdocs mkdocs-material
+pip install --upgrade pip
+pip install -r requirements.txt -r requirements-docs.txt
 
 # Option B: conda environment from environment.yml
 conda env create -f environment.yml

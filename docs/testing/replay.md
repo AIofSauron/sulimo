@@ -285,7 +285,7 @@ the 2026-11-18 changes (`13d37266`), and both showed only under `--native-fc`, i
 The frames sent (`step_rc_frame`) and every flight record matched throughout: the C++ flew the same; only the record was
 wrong.
 
-!!! note "TODO"
+!!! note "Known limitations & future work"
     - Per-step files for the later modules (the estimator's IMU and sightings in, its state out;
       the laws' state in, their command out), each with its stage.
     - The CUDA dense stage is not held by the check: built with the kernels (nvcc 13.0 in WSL, 2026-10-09) every numeric file matched, but PREFLIGHT names the GPU, so the check is made on the `--cuda 0` build.
