@@ -50,7 +50,7 @@ ros2 launch aigp_nodes drone.launch.py run:=runs/planned/ml_gsc_pq1_walked_frodo
 |---|---|---|
 | Clone & machine config | `git clone` the repo, copy `local.example.yaml` to `local.yaml`, and set your Python and flight-logs paths | [Setup](../getting-started/setup.md) |
 | SSH aliases | Add `<drone>` (`192.168.55.1` over USB) and `<drone>-wifi` to `~/.ssh/config`. On Windows, if USB tether loads a broken RNDIS driver, switch to Microsoft `UsbNcm Host Device` with static `192.168.55.100/24` | [Setup](../getting-started/setup.md#reaching-a-board), [Gimli](../drones/gimli.md) |
-| Model weights | Run `bash tools/fetch_models.sh` (installs the main net + GSC `g04` weights from in-repo `ml_detector_models/`; pass `--url https://github.com/AIofSauron/sulimo/releases/download/assets-v1` once if you also need the optional probe/timing `*.mkv` clips), then `bash tools/fetch_models.sh --verify-only` | [Get the models](get-the-models.md) |
+| Model weights | Run `bash tools/fetch_models.sh` (installs the main net + GSC `g04` weights from in-repo `ml_detector_models/`; pass `--url https://github.com/AIofSauron/sulimo/releases/download/v1.0.0` once if you also need the optional probe/timing `*.mkv` clips), then `bash tools/fetch_models.sh --verify-only` | [Get the models](get-the-models.md) |
 | Drone identity & calibration | Register the airframe, configure the FC in RATE, and calibrate camera + IMU + hover throttle | [Add a drone](add-a-drone.md), [Calibrate a drone](calibrate-a-drone.md) |
 
 !!! warning "Required FC baseline (Betaflight)"

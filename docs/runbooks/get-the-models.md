@@ -8,7 +8,7 @@
 `models/` is not in git, but the repo carries the ONNX weights and sidecars in `ml_detector_models/` (without the large `*.mkv` videos).
 **The usual path: `bash tools/fetch_models.sh`** (no argument: it installs from `ml_detector_models/` offline), then
 rebuild the engines in the pre-flight step (section 4; engines do not rebuild by themselves: launch only warns when an engine was built from a
-different ONNX). For the optional probe and timing videos (`*.mkv`), pass `--url https://github.com/AIofSauron/sulimo/releases/download/assets-v1` (or `--from DIR` on a folder you downloaded); the in-repo install skips `*.mkv` clips with a note. The script checks every file's size and sha256 against `tools/models_manifests/models-2026-12-08.txt` (in git) and installs them under `models/`. The push sends the laptop's `models/`; without it no model reaches the board.
+different ONNX). For the optional probe and timing videos (`*.mkv`), pass `--url https://github.com/AIofSauron/sulimo/releases/download/v1.0.0` (or `--from DIR` on a folder you downloaded); the in-repo install skips `*.mkv` clips with a note. The script checks every file's size and sha256 against `tools/models_manifests/models-2026-12-08.txt` (in git) and installs them under `models/`. The push sends the laptop's `models/`; without it no model reaches the board.
 
 ## What is in CURRENT_USE_THESE
 
@@ -36,7 +36,7 @@ machine builds its own (step 4).
 bash tools/fetch_models.sh
 
 # Or fetch everything (including optional probe/timing *.mkv videos from GitHub Releases):
-bash tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/assets-v1
+bash tools/fetch_models.sh --url https://github.com/AIofSauron/sulimo/releases/download/v1.0.0
 # Or from a local folder downloaded in a browser:
 bash tools/fetch_models.sh --from ~/Downloads/sulimo-assets
 
