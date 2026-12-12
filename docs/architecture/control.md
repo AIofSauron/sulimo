@@ -262,7 +262,7 @@ loaded. Course law kx 4 / 1.6, kv 2.5 / 2.5, ki 0.15 / 0.25 (xy / z); tilt 10 de
 25 were typed after `--` on that run and are in no committed file of that day; they are the
 defaults since 2026-09-24. FC mode ANGLE (`runs/course.yaml`), override mask 15.
 
-!!! note "TODO: deepen"
+!!! note "Documentation roadmap"
     - The level law (`FlightLaw`): its integrator band, liftoff latch and barometer filter.
     - `RateCurve`: Betaflight's rate formula and the stick inversion, with Gollum's
       `MSP_RC_TUNING` values.

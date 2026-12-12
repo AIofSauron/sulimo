@@ -663,7 +663,7 @@ From the interview of 2026-09-25 (branch `ros2-port`):
 | Camera | an image-source interface: mkv playback, Gazebo, Jetson Argus (kept, untested); recording moves to logging |
 | Environment (2026-10-02) | no environment variable of ours anywhere: the stack, the tests, the tools and the builds take options, and what is per machine (the flight logs' root, the laptop's Python) is in the repository's gitignored `local.yaml` (`tools/localcfg.py`). The interpreter's own (`PYTHONNOUSERSITE`) and ROS's setup stay |
 
-!!! note "TODO: open questions"
+!!! note "Open engineering notes"
     - Whether the estimator node's single callback group can hold the 200 Hz IMU and the
       sightings' rewind within a control period on the laptop; measured in stage 2.
     - ~~How the stall guard's timeout is chosen once it lives in `fc_link`~~ Stage 1 kept what

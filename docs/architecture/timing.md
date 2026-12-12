@@ -218,7 +218,7 @@ again with the same `graph_timing.py` as the baseline. Method and per-run number
 - The morning's first session-start finding recurred in one live run (`l2_off`: "no RATE flight on default rate curves").
   It was fixed later that day (see "Found at session start").
 - **Not measured:** the sticks -> FC channel delay at 200 Hz, and whether Betaflight applies an override on each MSP frame
-  ([The FC link](fc-link.md)'s TODO). The simulator profiles (`runs/gazebo*.yaml`) and `course_0185` still run 50 / 100, and se3's
+  ([The FC link](fc-link.md)'s open engineering notes). The simulator profiles (`runs/gazebo*.yaml`) and `course_0185` still run 50 / 100, and se3's
   `predict_s` 0.03 was tuned in the simulator at 50 Hz. Three Gazebo flights of `course` at 100 / 200 tracked as at 50 / 100
   (2026-12-08, [status](../status.md#2026-12-08-the-audits-tier-3)).
 

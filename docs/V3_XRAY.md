@@ -207,7 +207,7 @@ no admitted opening (predicted from the bbox, passes), a 2 px eroded strip (expl
 0.98, passes). Broken on purpose (red behind the near frame counted unexplained): 4 of the then 6
 fail.
 
-### Gates 3-6: TODO, with their hook points
+### Gates 3-6 (Planned Hook Points)
 
 | gate | what | hook |
 |---|---|---|

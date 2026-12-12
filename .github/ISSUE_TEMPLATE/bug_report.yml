@@ -1,0 +1,86 @@
+name: Bug Report
+description: Report a defect in the flight stack, simulator, perception, estimation, control, or tooling.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Note:** Sulimo is released by Team AI of Sauron as a reference stack and is maintained on a best-effort basis. Please check the [documentation](https://aiofsauron.github.io/sulimo/) first.
+        For security vulnerabilities or critical flight-safety defects (e.g., dry-run guard, MSP override safety, or localhost DDS isolation), **do not open a public issue** — report them privately via [GitHub Private Vulnerability Reporting](https://github.com/AIofSauron/sulimo/security/advisories/new).
+
+  - type: dropdown
+    id: subsystem
+    attributes:
+      label: Affected Subsystem
+      description: Select the primary area where the bug occurs.
+      options:
+        - ROS 2 C++ Nodes (ros2_ws/src/aigp_nodes)
+        - Core C++ Library (native/ / aigp_core)
+        - Perception (ml_gsc / v3 / GSC)
+        - State Estimation (15-state ESKF / MapFusion)
+        - Guidance, Control & Trajectories (SE(3) / min-snap)
+        - Gate SLAM & Course Mapping
+        - Simulation (Gazebo Harmonic / Betaflight SITL)
+        - Hardware, Calibration & Jetson Deployment
+        - Documentation, Packaging & CI
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Clear description of the observed defect and why it matters.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      description: Exact commands, run/scenario YAML file, and CLI flags used.
+      placeholder: |
+        1. Commit SHA: `git rev-parse --short HEAD`
+        2. Command: `python3 tools/scenario.py ...`
+        3. Observed failure:
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What you expected to happen and what actually happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: system
+    attributes:
+      label: System Configuration
+      description: Relevant host/target details.
+      placeholder: |
+        - Platform: Ubuntu 22.04 native / WSL2 / Jetson Orin NX (JetPack 6.2) / Docker
+        - Build mode: CPU-only (`--cuda 0`, `AIGP_GPU_NODES=OFF`) or GPU (CUDA / TensorRT version)
+        - ROS 2 & Gazebo versions:
+        - Commit SHA / release tag:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, Scorer Output, or Diagnostics
+      description: Paste relevant terminal output, `summary.json`, or backtraces.
+      render: text
+
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Safety & Redaction Check
+      options:
+        - label: I have confirmed this report contains no ExpressLRS bind phrases, SSH keys/fingerprints, Wi-Fi PSKs, or hardware serial numbers (`mcu_id`).
+          required: true
+        - label: I have confirmed this is not an undisclosed flight-safety or security vulnerability (those belong in Private Vulnerability Reporting).
+          required: true

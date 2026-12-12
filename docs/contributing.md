@@ -23,7 +23,7 @@ mkdocs build --strict
 
 ## Build and Preview Locally
 
-Install MkDocs Material (`pip install mkdocs mkdocs-material`), then run:
+Install MkDocs Material (`pip install -r requirements-docs.txt`, which pins `"mkdocs>=1.6,<2"` for Material compatibility), then run:
 
 ```bash
 mkdocs serve                 # live preview at http://127.0.0.1:8000 while writing

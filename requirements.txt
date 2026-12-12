@@ -1,0 +1,13 @@
+# Core Python dependencies for Sulimo (Python 3.10+):
+# unit tests, Gate SLAM, trajectory planning, simulation orchestration, and log analysis.
+# Kept aligned with environment.yml and .github/workflows/ci.yml.
+# For interactive OpenCV GUI windows on desktop, install opencv-python>=4.7 instead of opencv-python-headless.
+numpy
+scipy
+pandas
+matplotlib
+opencv-python-headless>=4.7
+rich
+pyserial
+pyyaml
+pytest
