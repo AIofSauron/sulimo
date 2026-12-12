@@ -1,0 +1,30 @@
+/* Clean 3-pane visual hierarchy inspired by PX4 / ROS 2 documentation */
+
+/* Slightly wider reading container so 3-pane (sidebar + content + TOC) breathes comfortably */
+.md-grid {
+  max-width: 76rem;
+}
+
+/* Clear top-level sidebar separation */
+.md-nav--primary > .md-nav__list > .md-nav__item {
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  padding: 0.15rem 0;
+}
+
+.md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link,
+.md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__container > .md-nav__link {
+  font-weight: 600;
+}
+
+/* Compact, crisp card grids for landing and section index pages */
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid.cards > ol > li {
+  border-radius: 0.4rem;
+  border-color: var(--md-default-fg-color--lightest);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.md-typeset .grid.cards > ul > li:hover,
+.md-typeset .grid.cards > ol > li:hover {
+  border-color: var(--md-accent-fg-color);
+}

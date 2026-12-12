@@ -22,27 +22,33 @@ theme:
   name: material
   custom_dir: overrides
   features:
-    - navigation.tabs
-    - navigation.sections
-    - navigation.top
     - navigation.indexes
+    - navigation.path
+    - navigation.footer
+    - navigation.top
     - search.highlight
     - search.suggest
     - content.code.copy
+    - content.tabs.link
     - toc.follow
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
       primary: indigo
+      accent: indigo
       toggle:
         icon: material/weather-night
         name: Dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: indigo
+      accent: indigo
       toggle:
         icon: material/weather-sunny
         name: Light mode
+
+extra_css:
+  - stylesheets/extra.css
 
 plugins:
   - search
@@ -59,6 +65,8 @@ markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -73,53 +81,25 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Getting Started:
+      - getting-started/index.md
       - Setup: getting-started/setup.md
       - First Run: getting-started/first-run.md
       - Choosing a Detector: detectors.md
       - Project Status: status.md
   - Tutorials:
-      - 1. Running Your First Simulated Race: tutorials/first-simulated-race.md
-      - 2. Adding a New Drone (Sim & Hardware): tutorials/add-and-tune-drone.md
-      - 3. Changing Parameters: tutorials/changing-parameters.md
-      - 4. Generating Custom Trajectories: tutorials/custom-trajectories.md
-      - 5. Custom Tracks, Worlds & Sim Experiments: tutorials/custom-tracks-and-sim.md
-      - 6. Calibrating a Real Quadcopter: tutorials/calibrating-quadcopter.md
-      - 7. Reading and Analyzing Flight Logs: tutorials/analyzing-flight-logs.md
-  - Architecture:
-      - Core Flight Stack:
-          - architecture/overview.md
-          - architecture/ros2.md
-          - architecture/flight-sequence.md
-          - architecture/estimation.md
-          - architecture/control.md
-          - architecture/mapping-guidance.md
-          - architecture/course-mapping.md
-          - architecture/fc-link.md
-          - architecture/logging.md
-          - architecture/timing.md
-          - architecture/cpp-port-and-ros2.md
-      - Perception & Detectors:
-          - architecture/vision.md
-          - architecture/mlnet-realtime.md
-          - architecture/gsc-realtime.md
-          - architecture/perception-60fps-25w.md
-          - architecture/main-net-architecture-probe.md
-          - architecture/light-mainnet-design.md
-          - architecture/visibility-uncertainty-head.md
-          - V3_CANDIDATE.md
-          - V3_XRAY.md
-          - V3_EXPOSURE.md
-      - Simulation & Vehicle Physics:
-          - architecture/simulator.md
-          - architecture/quad-model.md
-  - Configuration:
-      - configuration/layers.md
-      - configuration/params.md
-      - configuration/tuning.md
-      - configuration/se3-limits.md
-      - configuration/params-reference.md
-      - configuration/autonomy-reference.md
-  - Runbooks:
+      - tutorials/index.md
+      - Beginner:
+          - 1. Running Your First Simulated Race: tutorials/first-simulated-race.md
+          - 7. Reading and Analyzing Flight Logs: tutorials/analyzing-flight-logs.md
+      - Intermediate (Sim & Customization):
+          - 2. Adding a New Drone (Sim & Hardware): tutorials/add-and-tune-drone.md
+          - 3. Changing Parameters: tutorials/changing-parameters.md
+          - 4. Generating Custom Trajectories: tutorials/custom-trajectories.md
+          - 5. Custom Tracks, Worlds & Sim Experiments: tutorials/custom-tracks-and-sim.md
+      - Hardware Bring-Up:
+          - 6. Calibrating a Real Quadcopter: tutorials/calibrating-quadcopter.md
+  - How-to Guides & Operations:
+      - runbooks/index.md
       - Simulation & Scenarios:
           - runbooks/sim-full-stack.md
           - runbooks/scenarios.md
@@ -130,38 +110,84 @@ nav:
           - runbooks/walk-the-course.md
           - runbooks/slam-how-to-run.md
           - runbooks/trajectories-and-speed-tuning.md
-      - Hardware & Flight Operations:
+      - Hardware Setup & Preflight:
           - runbooks/add-a-drone.md
           - runbooks/calibrate-a-drone.md
           - runbooks/deploy-and-fly.md
           - runbooks/day-one-preflight.md
-          - runbooks/day-one-test-matrix.md
+      - Flight Operations & Troubleshooting:
           - runbooks/flight-test.md
           - runbooks/flight-test-commands.md
           - runbooks/after-each-fast-flight.md
           - runbooks/piloted-plant-flight.md
-      - Detectors, Tuning & Diagnostics:
+          - runbooks/troubleshooting.md
+      - Detectors & Diagnostics:
           - runbooks/use-gsc.md
           - runbooks/fly-v3.md
           - runbooks/mode-probe.md
           - runbooks/dla-engines.md
           - runbooks/tune-a-param.md
-          - runbooks/troubleshooting.md
           - learned/RUNTIME.md
-  - Drones:
-      - drones/gollum.md
-      - drones/gimli.md
-      - drones/legolas.md
-      - drones/gandalf.md
-      - drones/frodo.md
-      - drones/bilbo.md
-  - Testing:
-      - testing/running-tests.md
-      - testing/regression.md
-      - testing/replay.md
-      - testing/test-inventory.md
-  - Reference:
-      - reference/nodes.md
-      - history/decisions.md
-      - history/provenance.md
-      - contributing.md
+  - Architecture & Concepts:
+      - architecture/index.md
+      - System Overview:
+          - architecture/overview.md
+          - architecture/ros2.md
+          - architecture/flight-sequence.md
+          - architecture/timing.md
+      - Estimation, Control & Mapping:
+          - architecture/estimation.md
+          - architecture/control.md
+          - architecture/mapping-guidance.md
+          - architecture/course-mapping.md
+          - architecture/fc-link.md
+          - architecture/logging.md
+      - Perception:
+          - architecture/vision.md
+          - architecture/mlnet-realtime.md
+          - architecture/gsc-realtime.md
+      - Simulation & Vehicle Plant:
+          - architecture/simulator.md
+          - architecture/quad-model.md
+  - Configuration & Tuning:
+      - configuration/index.md
+      - Standard Configuration:
+          - configuration/layers.md
+          - configuration/params.md
+          - configuration/tuning.md
+      - Advanced Limits & Generated Reference:
+          - configuration/se3-limits.md
+          - configuration/params-reference.md
+          - configuration/autonomy-reference.md
+  - Reference & Testing:
+      - reference/index.md
+      - Glossary & Notation: glossary.md
+      - ROS 2 Nodes & Topics: reference/nodes.md
+      - Testing & Replay:
+          - testing/running-tests.md
+          - testing/regression.md
+          - testing/replay.md
+          - testing/test-inventory.md
+      - Contributing to Docs: contributing.md
+  - Competition Fleet & Research Notes:
+      - history/index.md
+      - 2026 Finals Reference Fleet:
+          - drones/gollum.md
+          - drones/gimli.md
+          - drones/legolas.md
+          - drones/gandalf.md
+          - drones/frodo.md
+          - drones/bilbo.md
+      - Perception & Architecture Notes:
+          - architecture/perception-60fps-25w.md
+          - architecture/main-net-architecture-probe.md
+          - architecture/light-mainnet-design.md
+          - architecture/visibility-uncertainty-head.md
+          - V3_CANDIDATE.md
+          - V3_XRAY.md
+          - V3_EXPOSURE.md
+          - architecture/cpp-port-and-ros2.md
+          - runbooks/day-one-test-matrix.md
+      - Project History:
+          - history/decisions.md
+          - history/provenance.md

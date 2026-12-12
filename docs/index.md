@@ -8,6 +8,30 @@ description: Open-source autonomous drone racing stack built with ROS 2 Humble, 
 
 At the **2026 AI Grand Prix Finals**, Sulimo recorded a **23.92 s official two-lap race** (**11.90 s/lap**, **5th place overall**) flying SE(3) + tilt-prioritized SO(3) rate control and onboard TensorRT perception on a Jetson Orin NX.
 
+<div class="grid cards" markdown>
+
+-   **New to Sulimo? Start in Simulation**
+
+    ---
+
+    Fly a full 2-lap autonomous race on your laptop in Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL — no physical drone or NVIDIA GPU required.
+
+    - [Setup & Installation](getting-started/setup.md)
+    - [Tutorial 1: Running Your First Simulated Race](tutorials/first-simulated-race.md)
+    - [All Tutorials (Beginner → Hardware)](tutorials/index.md)
+
+-   **Engineers & Researchers: Jump to Depth**
+
+    ---
+
+    Go straight to the ROS 2 C++ flight graph, 15-state ESKF, SE(3) control limits, generated parameter references, and 2026 Finals empirical logs.
+
+    - [Architecture & Concepts](architecture/index.md) · [ROS 2 Nodes](reference/nodes.md)
+    - [Configuration, Tuning & Generated Reference](configuration/index.md)
+    - [Glossary & Notation](glossary.md) · [Competition Fleet & Research Notes](history/index.md)
+
+</div>
+
 ---
 
 ## How Sulimo Works in 30 Seconds
@@ -28,6 +52,33 @@ At the **2026 AI Grand Prix Finals**, Sulimo recorded a **23.92 s official two-l
 
 *Top-left: Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL (25° calibrated) | Top-right: Real onboard FPV (`gimli`, `race15_25`) | Bottom: West Balcony whole-course overview.*
 **[Watch the full 1920×1216 30 fps video with audio (.mp4)](https://github.com/AIofSauron/sulimo/releases/download/v1.0.0/race15_sim_vs_real_balcony_1x_audio.mp4)**
+
+---
+
+## Quick Simulation Launch
+
+=== "CPU-Only (No GPU / CUDA)"
+
+    ```bash
+    # One-time setup (Ubuntu 22.04 / WSL2, after ros2_ws/install_deps.sh)
+    python3 tools/scenario.py scenarios/setup_sim_cpu.yaml
+
+    # Fly a complete 2-lap race with the classical V3 detector
+    python3 tools/scenario.py sim/scenarios/course_gazebo_v3_cpu.yaml
+    ```
+
+=== "GPU TensorRT (`ml_gsc`)"
+
+    ```bash
+    # Install ONNX weights, build TensorRT engines, and build GPU workspace
+    bash tools/fetch_models.sh
+    python3 onboard/net_engine.py build models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx --decode rtmo_dcc_cpu
+    python3 onboard/net_engine.py build models/learned/gsc_e2l_640x384.qb_int8.onnx --precision int8 --decode none
+    python3 tools/scenario.py scenarios/setup_sim.yaml
+
+    # Fly the day-one competition profile in Gazebo
+    python3 tools/scenario.py sim/scenarios/course_gazebo_tilt00_lap60.yaml
+    ```
 
 ---
 
