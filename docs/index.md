@@ -78,7 +78,15 @@ Sanitized calibration records and reference Betaflight configurations for the co
 ## Team — AI of Sauron
 
 <p align="center">
-  <img src="assets/team_roster_4x5.png" alt="Team AI of Sauron — 5th Place (23.92 s) at the 2026 AI Grand Prix Finals: Brian Epstein, Jack Corbin, Alex Gross, Sidney Wise, Neel Shah" width="540">
+  <img src="assets/team_roster_4x5.png" alt="Team AI of Sauron — 5th Place (23.92 s) at the 2026 AI Grand Prix Finals: Brian Epstein, Johnathan (Jack) Corbin, Alex Gross, Sidney Wise, Neel Shah" width="540">
+</p>
+
+<p align="center">
+  <a href="https://www.linkedin.com/in/br-epstein/">Brian Epstein</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/johnathan-corbin-058077147/">Johnathan (Jack) Corbin</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/alexander-gross-8237a6185/">Alex Gross</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/sidney-wise-0a939099/">Sidney Wise</a> &nbsp;·&nbsp;
+  <a href="https://www.linkedin.com/in/neelshah8/">Neel Shah</a>
 </p>
 
 ---
