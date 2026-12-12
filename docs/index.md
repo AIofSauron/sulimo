@@ -91,6 +91,23 @@ Sanitized calibration records and reference Betaflight configurations for the co
 
 ---
 
+## How to Cite
+
+If you use Sulimo in your research, coursework, or autonomous drone racing projects, please cite it using the BibTeX below (matching [`CITATION.cff`](https://github.com/AIofSauron/sulimo/blob/main/CITATION.cff)):
+
+```bibtex
+@software{sulimo2026,
+  author  = {Corbin, Johnathan (Jack) and Epstein, Brian and Gross, Alex and Shah, Neel and Wise, Sidney},
+  title   = {{Sulimo: Open-Source Autonomous Drone Racing Stack}},
+  version = {1.0.0},
+  year    = {2026},
+  month   = dec,
+  url     = {https://github.com/AIofSauron/sulimo}
+}
+```
+
+---
+
 ## Documentation Notes
 
 - Pages marked **Generated** (`params-reference.md`, `autonomy-reference.md`, `test-inventory.md`) are produced by `tools/gen_docs.py` and checked in CI.

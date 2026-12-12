@@ -219,6 +219,23 @@ mkdocs build     # strict static build into site/
 
 ---
 
+## How to Cite
+
+If you use Sulimo in your research, coursework, or autonomous drone racing projects, please cite it using the BibTeX below (or GitHub's **"Cite this repository"** button via [CITATION.cff](CITATION.cff)):
+
+```bibtex
+@software{sulimo2026,
+  author  = {Corbin, Johnathan (Jack) and Epstein, Brian and Gross, Alex and Shah, Neel and Wise, Sidney},
+  title   = {{Sulimo: Open-Source Autonomous Drone Racing Stack}},
+  version = {1.0.0},
+  year    = {2026},
+  month   = dec,
+  url     = {https://github.com/AIofSauron/sulimo}
+}
+```
+
+---
+
 ## Contributing, Safety & License
 
 - **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
