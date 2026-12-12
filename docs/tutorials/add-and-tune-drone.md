@@ -78,7 +78,7 @@ Key fields in `calibration/racer5/camera_intrinsics.json`:
 
    ```bash
    mkdir -p onboard/fc_config/racer5/2026-01-01_1_sim
-   cp onboard/fc_config/gimli/2026-12-09_1_rate_1000dps/* onboard/fc_config/racer5/2026-01-01_1_sim/
+   cp onboard/fc_config/gimli/2026-12-10_1_race_am_off/* onboard/fc_config/racer5/2026-01-01_1_sim/
    ```
 
    You can edit PIDs, filters, or rates directly inside `dump_all.txt`, then compile a Betaflight Lockstep SITL EEPROM for `racer5`:
@@ -202,6 +202,24 @@ After each flight, inspect tracking error and sighting gaps ([Tutorial 7: Readin
 1. **Paced checkout (`~57 s/lap`, 0° mount):** `runs/planned/ml_gsc_pq1_walked_frodo_0212_tilt00_lap60.yaml`
 2. **Moderate 25° race (`~15–16 s/lap`):** `runs/planned/race16_25.yaml` → `runs/planned/race15_25.yaml`
 3. **Aggressive race (`~12–15 s/lap`):** `runs/planned/hybrid15_25.yaml` → `runs/planned/hybrid12_25.yaml`
+
+### Adapting Track B to a Different Airframe Class (e.g., 5" Quad) {#adapting-track-b-to-another-airframe}
+
+The committed hardware defaults in `onboard/autonomy.yaml`, `courses/`, and `runs/planned/` were tuned for the competition fleet's **8" 6S** airframes (`gollum`, `gimli`, `gandalf`, `frodo`, `legolas`). When bringing up a noticeably different physical class—such as a lighter 5" racer or a 4S pack—revisit these five items before your first autonomous flight:
+
+1. **Tune Betaflight PIDs manually first:** `onboard/msp/fc_race_setup.py` configures MSP override (`msp_override_channels_mask = 15`), `1000 deg/s` linear rates, `acc_lpf_hz = 25`, `serial_update_rate_hz = 2000`, and `runaway_takeoff_prevention = OFF`, but does **not** touch Betaflight PIDs. Verify clean, oscillation-free manual `RATE`-mode flight in Betaflight before enabling autonomy.
+2. **Override takeoff throttle & battery pack defaults (`onboard/autonomy.yaml`):**
+   - `defaults.liftoff_throttle: 0.18` is sized for 8" 6S airframes hovering around `0.21–0.23`. On a high-TWR 5" quad (for example `hover_throttle` around `0.14–0.18`), set `liftoff_throttle` under `drones.<drone>:` safely below hover (roughly `0.85–0.90 × hover_throttle`) so `RAMP` does not jump off the pad.
+   - `defaults.hover_v_ref: 23.2` and `--cells` (default `6`) assume a 6S LiPo. If flying a different cell count (e.g., 4S), set `cells: 4` and a matching loaded `hover_v_ref` (e.g., `15.4`) under `drones.<drone>:` so `min_cell_v: 3.4` preflight checks and voltage-compensated throttle scaling remain accurate.
+3. **Revisit SE(3) drag, feedforward lead & state prediction:**
+   - The SE(3) tracker's `--course-se3-drag` (`0.243, 0.243, 0.0 /s`), `--course-se3-ff-lead-s` (`0.05 s`), `--course-se3-predict-s` (`0.03 s`), and `kp`/`kv`/`kr` gains were tuned to the 8" plant (see [What to turn](../configuration/tuning.md) and [SE(3) limits](../configuration/se3-limits.md)).
+   - Start with paced checkout tables and conservative gains; before pushing a lighter, snappier airframe to full race speed, record a [Piloted plant flight](../runbooks/piloted-plant-flight.md) (`onboard/manual_flight.py`) to check drag and attitude-response lag.
+4. **Regenerate trajectories for your prop clearance & drag:**
+   - Committed course tables assume 8" prop clearance (`--radius 0.27`) and `--drag 0.243 0.243 0` in `native/control/traj/gen_traj`.
+   - Use `tools/traj/make_tilt_tables.py` with `--plant tools/ros2/plant/<drone>_plant.yaml` (or `--drag DX DY DZ`) and `--gen-args "--radius 0.19 ..."` to regenerate clearance-checked tables for a 5" frame (see [Tutorial 4: Generating Custom Trajectories](custom-trajectories.md)).
+5. **Different camera or companion computer:**
+   - `defaults.cam_dt_ms: -22.0` was measured on the Jetson Orin NX + IMX477 capture pipeline. If you use a different camera or driver, re-measure capture-to-timestamp offset against gyro rotation / ESKF innovation consistency (NIS) and override `cam_dt_ms` under `drones.<drone>:`.
+   - The shipped `ml_gsc` ONNX models expect a similar wide-FOV monocular framing and aspect ratio; when starting with a markedly different sensor or lens, validate closed-loop flight with the classical detector (`detector_mode:=v3`) first before switching to `ml_gsc`.
 
 ---
 

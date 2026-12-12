@@ -2,6 +2,9 @@
 
 Checklist for bringing up a brand-new airframe `<drone>` (Jetson Orin NX + Betaflight 4.4.3 FC + IMX477 camera) from bare hardware to autonomous flight. For a full narrative walkthrough including simulation plant setup and speed progression, see [Tutorial 2: Adding and Tuning a New Drone](../tutorials/add-and-tune-drone.md).
 
+!!! tip "Non-8-inch 6S airframes (e.g., 5-inch racers or 4S packs)"
+    Committed defaults (`liftoff_throttle: 0.18`, `hover_v_ref: 23.2`, `--cells 6`, SE(3) drag/leads, `--radius 0.27`, and `cam_dt_ms: -22.0`) target the 8" 6S fleet. Before flying another class, review [Adapting Track B to a Different Airframe Class](../tutorials/add-and-tune-drone.md#adapting-track-b-to-another-airframe).
+
 ---
 
 ## 1. Register `<drone>` in the Repository
@@ -63,7 +66,7 @@ python3 onboard/msp/fc_race_setup.py --check-fleet
 
 ## 4. Calibrate Sensors and Populate `onboard/autonomy.yaml`
 
-Run the guided calibration suite ([Calibrate a drone](calibrate-a-drone.md) / [Tutorial 5: Calibrating a Real Quadcopter](../tutorials/calibrating-quadcopter.md)):
+Run the guided calibration suite ([Calibrate a drone](calibrate-a-drone.md) / [Tutorial 6: Calibrating a Real Quadcopter](../tutorials/calibrating-quadcopter.md)):
 
 ```bash
 ./cal <drone> --wifi
