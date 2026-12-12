@@ -1,3 +1,7 @@
+---
+description: Verified autonomous flight capabilities, 2026 AI Grand Prix Finals results (5th place, 23.92 s), ROS 2 C++ flight stack status, and simulator benchmarks for Sulimo.
+---
+
 # Project Status & Capabilities
 
 Sulimo is the cleaned public release of Team **AIofSauron**'s autonomous drone racing stack, frozen from the software that placed **5th overall at the 2026 AI Grand Prix Finals** (`23.92 s` official two-lap time, `11.90 s/lap` on `gandalf`).

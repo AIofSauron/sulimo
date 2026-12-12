@@ -1,3 +1,7 @@
+---
+description: Build brand-new custom drone racing tracks in Gazebo, fly external CSV trajectory planners, record synthetic vision datasets, and plug custom ROS 2 nodes into Sulimo.
+---
+
 # Tutorial 5: Building Custom Tracks, Worlds, and Simulation Experiments
 
 You do **not** need our competition track, our quadcopters, or even an NVIDIA GPU to use Sulimo as a simulation testbed. This guide shows how to:

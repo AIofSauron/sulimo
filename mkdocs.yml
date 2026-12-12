@@ -4,9 +4,10 @@
 # Pages marked Generated come from tools/gen_docs.py and are committed.
 site_name: Sulimo
 site_url: https://aiofsauron.github.io/sulimo/
+site_author: Team AI of Sauron
 repo_url: https://github.com/AIofSauron/sulimo
 repo_name: AIofSauron/sulimo
-site_description: Open-source autonomous drone racing stack (ROS 2 Humble, SE(3) control, TensorRT perception, Gate SLAM, and Gazebo + Betaflight Lockstep SITL).
+site_description: Sulimo is an open-source autonomous drone racing stack (ROS 2 Humble, C++17, SE(3) control, 15-state ESKF, TensorRT/CPU vision, Gate SLAM, and Gazebo Harmonic + Betaflight 4.4.3 SITL).
 docs_dir: docs
 site_dir: site
 use_directory_urls: false
@@ -19,6 +20,7 @@ validation:
 
 theme:
   name: material
+  custom_dir: overrides
   features:
     - navigation.tabs
     - navigation.sections

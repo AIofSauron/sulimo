@@ -1,6 +1,13 @@
 # Sulimo
 
-**Sulimo** is an open-source autonomous drone racing stack built on ROS 2 Humble, C++17, TensorRT, and Betaflight 4.4.3. It takes a 6S racing quadcopter from takeoff through a multi-gate race course and back to landing using only a monocular camera, an onboard IMU, and a gate map—with **zero external motion capture**.
+[![Sulimo CI](https://github.com/AIofSauron/sulimo/actions/workflows/ci.yml/badge.svg)](https://github.com/AIofSauron/sulimo/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-aiofsauron.github.io%2Fsulimo-indigo)](https://aiofsauron.github.io/sulimo/)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-blue.svg)](LICENSE)
+[![ROS 2 Humble](https://img.shields.io/badge/ROS%202-Humble-22314E)](https://docs.ros.org/en/humble/)
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C)](native/)
+[![Gazebo Harmonic](https://img.shields.io/badge/Sim-Gazebo%20Harmonic%20%2B%20Betaflight%20SITL-orange)](docs/tutorials/first-simulated-race.md)
+
+**Sulimo** is an open-source autonomous drone racing stack built on ROS 2 Humble, C++17, TensorRT, and Betaflight 4.4.3. It flies a 6S racing quadcopter autonomously from takeoff through a multi-gate race course and back to landing using only a monocular camera, an onboard IMU, and a gate map—with **zero external motion capture**.
 
 At the **2026 AI Grand Prix Finals**, Sulimo recorded a **23.92 s official two-lap race** (**11.90 s/lap**, **5th place overall**), flying full-rate SE(3) geometric tracking and onboard TensorRT perception on a Jetson Orin NX.
 

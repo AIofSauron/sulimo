@@ -1,3 +1,7 @@
+---
+description: Add a custom quadcopter (5-inch to 10-inch) to Sulimo in Gazebo Harmonic + Betaflight SITL (no hardware needed) or onboard a real Jetson Orin NX racing drone.
+---
+
 # Tutorial 2: Adding and Tuning a New Drone
 
 You can add a new quadcopter to Sulimo in two ways:

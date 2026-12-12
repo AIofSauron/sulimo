@@ -1,3 +1,7 @@
+---
+description: Learn Sulimo's 4-layer zero-environment-variable configuration system to safely tune SE(3) controller limits, ESKF parameters, gate detectors, and ROS 2 node settings.
+---
+
 # Tutorial 3: Changing Drone, Controller, and Trajectory Parameters
 
 Sulimo uses a strict, deterministic configuration system with **zero environment variables**. Every value that flies is traceable to an exact file or CLI flag in `resolved_run.json`. This tutorial explains the four configuration layers and walks through concrete examples of changing airframe, controller, detector, estimator, and trajectory settings.

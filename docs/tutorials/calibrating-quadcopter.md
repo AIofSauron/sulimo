@@ -1,3 +1,7 @@
+---
+description: Step-by-step hardware calibration for autonomous racing quadcopters: Betaflight 4.4.3 RATE setup, 6-side accelerometer, static IMU Allan variance, ChArUco camera, and hover throttle.
+---
+
 # Tutorial 6: Calibrating a Real Quadcopter
 
 Accurate monocular autonomous racing depends on five per-airframe calibrations: **FC baseline & rates**, **6-side accelerometer**, **static gyro bias drift (Allan variance)**, **ChArUco camera intrinsics + mount geometry**, and **voltage-normalized hover throttle**. This tutorial walks through each step safely using Sulimo's guided `./cal` tool.

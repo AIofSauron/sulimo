@@ -1,3 +1,7 @@
+---
+description: Run Sulimo step by step: CPU unit tests and Gate SLAM, closed-loop Gazebo Harmonic + Betaflight SITL autonomous races, and props-off Jetson dry runs.
+---
+
 # First Run
 
 Walk through Sulimo in three progressive steps—from offline bundle resolution and unit tests, to a closed-loop Gazebo simulated race, to a props-off dry run on physical hardware.

@@ -1,3 +1,7 @@
+---
+description: Export and analyze autonomous drone flight logs (flight.aigplog): plot 3D tracking error, render gate detection overlay videos, run Gazebo scorers, and debug ESKF/control CSVs.
+---
+
 # Tutorial 7: Reading and Analyzing Flight Logs
 
 Every real flight and Gazebo simulation writes a self-contained, binary-logged run folder. This tutorial shows how to pull and export logs, generate instant post-flight reports, plot planned vs. estimated 3D trajectories, render annotated detection overlay videos, and debug estimator/controller issues from raw CSV topics.

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block htmltitle %}
+  {% if page and page.is_homepage %}
+    <title>Sulimo — Open-Source Autonomous Drone Racing Stack (ROS 2, Gazebo, Betaflight)</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
+{% block extrahead %}
+  {% set seo_title = "Sulimo — Open-Source Autonomous Drone Racing Stack (ROS 2, Gazebo, Betaflight)" if (page and page.is_homepage) else (page.meta.title if (page and page.meta and page.meta.title) else (page.title ~ " — " ~ config.site_name if page else config.site_name)) %}
+  {% set seo_desc = page.meta.description if (page and page.meta and page.meta.description) else config.site_description %}
+  {% set seo_url = page.canonical_url if (page and page.canonical_url) else config.site_url %}
+  {% set seo_image = config.site_url ~ "assets/social-preview.png" %}
+
+  <meta name="google-site-verification" content="Wendu1nnTli768IEonj2msWmNtcqEX7sDHETo5sjdx8">
+  <meta name="robots" content="index, follow">
+  <meta name="keywords" content="autonomous drone racing, open-source drone racing stack, ROS 2 Humble, Gazebo Harmonic, Betaflight SITL, SE(3) geometric control, 15-state ESKF, monocular vision navigation, Gate SLAM, TensorRT Jetson Orin NX, quadcopter simulator, AI Grand Prix, Sulimo">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="{{ 'website' if (page and page.is_homepage) else 'article' }}">
+  <meta property="og:site_name" content="{{ config.site_name | e }}">
+  <meta property="og:title" content="{{ seo_title | e }}">
+  <meta property="og:description" content="{{ seo_desc | e }}">
+  <meta property="og:url" content="{{ seo_url | e }}">
+  <meta property="og:image" content="{{ seo_image | e }}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Sulimo open-source autonomous drone racing stack: Gazebo Lockstep SITL vs real onboard FPV">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ seo_title | e }}">
+  <meta name="twitter:description" content="{{ seo_desc | e }}">
+  <meta name="twitter:image" content="{{ seo_image | e }}">
+  <meta name="twitter:image:alt" content="Sulimo open-source autonomous drone racing stack: Gazebo Lockstep SITL vs real onboard FPV">
+
+  <!-- Structured Data (Schema.org JSON-LD) -->
+  {% if page and page.is_homepage %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Sulimo",
+    "alternateName": "Sulimo Autonomous Drone Racing Stack",
+    "description": {{ seo_desc | tojson }},
+    "url": {{ config.site_url | tojson }},
+    "codeRepository": "https://github.com/AIofSauron/sulimo",
+    "license": "https://polyformproject.org/licenses/noncommercial/1.0.0/",
+    "programmingLanguage": ["C++", "Python"],
+    "runtimePlatform": "ROS 2 Humble, Ubuntu 22.04, Gazebo Harmonic, Betaflight 4.4.3, NVIDIA Jetson Orin NX",
+    "image": {{ seo_image | tojson }},
+    "keywords": "autonomous drone racing, ROS 2, Gazebo Harmonic, Betaflight SITL, ESKF, SE(3) control, TensorRT, Gate SLAM, quadcopter, UAV",
+    "author": {
+      "@type": "Organization",
+      "name": "Team AI of Sauron",
+      "url": "https://github.com/AIofSauron"
+    }
+  }
+  </script>
+  {% else %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": {{ seo_title | tojson }},
+    "description": {{ seo_desc | tojson }},
+    "url": {{ seo_url | tojson }},
+    "image": {{ seo_image | tojson }},
+    "author": {
+      "@type": "Organization",
+      "name": "Team AI of Sauron",
+      "url": "https://github.com/AIofSauron"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Sulimo Documentation",
+      "url": {{ config.site_url | tojson }}
+    }
+  }
+  </script>
+  {% endif %}
+{% endblock %}
