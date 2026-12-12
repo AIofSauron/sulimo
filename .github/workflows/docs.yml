@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.10"
       - name: Install MkDocs Material
-        run: python3 -m pip install "mkdocs>=1.6,<2" mkdocs-material
+        run: python3 -m pip install -r requirements-docs.txt
       - name: Build site (strict)
         run: mkdocs build --strict
       - uses: actions/configure-pages@v5

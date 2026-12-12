@@ -251,7 +251,7 @@ track `fly_on`, land after 10 s without a fix. The nose handed past all ten gate
 gates 1 to 7 of lap 2 (17 by the board's estimate, 195.6 m of path in 137.5 s) before the
 pilot's disarm.
 
-!!! note "TODO: deepen"
+!!! note "Documentation roadmap"
     - The association thresholds (`assoc_conf`, `assoc_margin`, `bearing_margin`,
       `normal_tilt_max_deg`) and what each status in `MapFusion.STATUSES` means in a log.
     - `Reloc` in detail: the hypothesis prune, `window_s`, `drift_mps`, and why `n_snap` and

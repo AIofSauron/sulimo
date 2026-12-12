@@ -59,8 +59,11 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement via the project's
-maintainer contact channel (`<maintainer-contact-email>`).
+reported confidentially to the community leaders responsible for enforcement via
+GitHub Private Vulnerability Reporting on the repository
+(<https://github.com/AIofSauron/sulimo/security/advisories/new>) or by
+contacting a project maintainer directly via the team profiles listed in
+[README.md](README.md#team--ai-of-sauron).
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the

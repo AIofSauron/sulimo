@@ -312,7 +312,7 @@ The acc_lpf change is commit `562edd3` in the old repository ("the FC at `acc_lp
 its dump"). This repository keeps only that one Gollum dump (Provenance, "Other drones"). Settled (2026-12-06): 10 is deliberate,
 what 0185 flew; 0122-0135 flew 100 before it ([The simulator](simulator.md)). `calibration/README.md` said 100 until 2026-12-06.
 
-!!! note "TODO: deepen"
+!!! note "Open engineering notes"
     - The staleness question: whether Betaflight lapses a silent MSP override back to the radio
       is still to be verified on the bench (`start_sequence.py` docstring, TODO 3).
     - Measured poll rates achieved on 0185-class runs (the `poller` block of a `meta.json`), and

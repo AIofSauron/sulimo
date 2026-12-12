@@ -1,0 +1,46 @@
+name: Feature or Enhancement Request
+description: Propose a new capability, simulator scenario, hardware support, or documentation improvement.
+title: "[Enhancement]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Note:** Sulimo is released by Team AI of Sauron as a reference stack and is maintained on a best-effort basis. Community pull requests are welcome where aligned with the repository's invariants (`CONTRIBUTING.md`).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - ROS 2 Flight Graph & Nodes
+        - Perception & Models
+        - Estimation & Gate SLAM
+        - Control & Trajectory Generation
+        - Simulation & Scorers
+        - Hardware & Deployment Tooling
+        - Documentation & Tutorials
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement / Motivation
+      description: What problem does this solve or what use case does it enable?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+      description: Outline the proposed interface, configuration keys (CLI flags / YAML — no shell env vars), and verification plan.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Other approaches you considered and any trade-offs.

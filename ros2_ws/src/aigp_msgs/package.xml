@@ -1,10 +1,12 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>aigp_msgs</name>
-  <version>0.1.0</version>
-  <description>The messages of the AIGP autonomy stack: one per struct of the C++ library's module seams (docs/architecture/cpp-port-and-ros2.md).</description>
-  <maintainer email="noreply@example.com">AIGP</maintainer>
-  <license>Proprietary</license>
+  <version>1.0.0</version>
+  <description>Sulimo ROS 2 message definitions mirroring the C++ core library's module interfaces (docs/architecture/cpp-port-and-ros2.md).</description>
+  <maintainer email="AIofSauron@users.noreply.github.com">Team AI of Sauron</maintainer>
+  <license>PolyForm-Noncommercial-1.0.0</license>
+  <url type="repository">https://github.com/AIofSauron/sulimo</url>
+  <url type="website">https://aiofsauron.github.io/sulimo/</url>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <buildtool_depend>rosidl_default_generators</buildtool_depend>
   <depend>std_msgs</depend>

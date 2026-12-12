@@ -350,7 +350,7 @@ From the console of Gollum run 0185, 2026-09-22 ([provenance](../history/provena
 - The Python classical body did not execute (the C++ did), but `gate_detector.py` was
   imported and partly executed, because `gate_native` subclasses it.
 
-!!! note "TODO: deepen"
+!!! note "Documentation roadmap"
     - The v1 cascade regimes one by one (quad, clipped, near-field, inner opening, partial,
       bearing), and the flags that are on by default.
     - The v1/v2 overlap rule inside `_merge_v2_into`, including `_stacked_pair_demote`.

@@ -241,7 +241,7 @@ reconstructed from the console `run_console_20260922_122851.log`
 tree is not a git checkout, so `provenance()` could name the native modules' hashes but not the
 Python. Pre-roll was 10 s (`autonomy.yaml` `preroll_s`).
 
-!!! note "TODO: deepen"
+!!! note "Documentation roadmap"
     - The field list of each topic (`est`, `cmd`, `course`, `gate`, `assoc`, `mapgate`, ...), from
       a real run's `meta.json` `log.topics`.
     - A worked reading of one `pad_run_report.py` output.

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation & Tutorials
+    url: https://aiofsauron.github.io/sulimo/
+    about: Setup guides, tutorials, architecture documentation, and hardware runbooks.
+  - name: Questions & Community Discussions
+    url: https://github.com/AIofSauron/sulimo/discussions
+    about: Ask setup, simulation, or custom-hardware questions in GitHub Discussions.
+  - name: Report a Security or Flight-Safety Vulnerability
+    url: https://github.com/AIofSauron/sulimo/security/advisories/new
+    about: Confidentially report security or critical flight-safety defects (see SECURITY.md).

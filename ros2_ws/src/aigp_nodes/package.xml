@@ -1,10 +1,12 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>aigp_nodes</name>
-  <version>0.1.0</version>
-  <description>The AIGP autonomy stack as ROS 2 nodes: one rclcpp node per module of the C++ library (docs/architecture/cpp-port-and-ros2.md, stages R1-R4).</description>
-  <maintainer email="noreply@example.com">AIGP</maintainer>
-  <license>Proprietary</license>
+  <version>1.0.0</version>
+  <description>Sulimo ROS 2 C++ flight graph nodes wrapping aigp_core (docs/architecture/cpp-port-and-ros2.md).</description>
+  <maintainer email="AIofSauron@users.noreply.github.com">Team AI of Sauron</maintainer>
+  <license>PolyForm-Noncommercial-1.0.0</license>
+  <url type="repository">https://github.com/AIofSauron/sulimo</url>
+  <url type="website">https://aiofsauron.github.io/sulimo/</url>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>rclcpp</depend>
   <depend>std_msgs</depend>
