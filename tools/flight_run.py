@@ -132,9 +132,10 @@ def load(run):
 
 
 def course_map(course):
-    """The course's map as the repository holds it (courses/NAME/course_map.json): {label: (centre NED, through axis)} per
-    opening, the first lap's."""
-    p = os.path.join(REPO, "courses", course, "course_map.json")
+    """The course's map as the repository holds it (the file courses/NAME/course.json names: PQ1's stays in flight_client/):
+    {label: (centre NED, through axis)} per opening, the first lap's."""
+    with open(os.path.join(REPO, "courses", course, "course.json"), encoding="utf-8") as f:
+        p = os.path.join(REPO, json.load(f)["map"]["file"])
     with open(p, encoding="utf-8") as f:
         cmap = json.load(f)
     out = {}
