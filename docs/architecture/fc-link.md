@@ -1,5 +1,11 @@
 # The FC link
 
+!!! abstract "At a Glance (Live ROS 2 Stack)"
+    - **Role:** Bidirectional MSP bridge to Betaflight 4.4.3 over 460.8 kbaud UART (or TCP in Lockstep SITL): polls 200+ Hz IMU/battery/status and streams clamped `MSP_SET_RAW_RC` commands with stale-command leveling.
+    - **Live ROS 2 node & C++ library:** `fc_link_node` (`ros2_ws/src/aigp_nodes/`) wrapping `native/fc_link/` (`aigp_core`).
+    - **Safety boundary:** The code never arms motors; a human pilot always retains hardware RC **ARM/DISARM** (AUX1) and **MSP OVERRIDE** (AUX5) switches.
+    - **Key references:** [Architecture Overview](overview.md), [Timing & Latency](timing.md), [Glossary & Notation](../glossary.md). *(The sections below document MSP framing, polling cadence, override verification, and stall-guard behavior.)*
+
 The Jetson talks to the Betaflight flight controller over one UART, in MSP. Everything the
 sequence knows about the FC (IMU, attitude, barometer, status, the sticks it sees, the battery)
 comes back through one sequential poller, and everything it asks of the FC goes out as a

@@ -1,5 +1,11 @@
 # Estimation
 
+!!! abstract "At a Glance (Live ROS 2 Stack)"
+    - **Role:** 15-state Error-State Kalman Filter (`eskf15`) fusing high-rate IMU telemetry with monocular gate sightings and out-of-sequence measurement (OOSM) rewind (`0.22 s` buffer).
+    - **Live ROS 2 node & C++ library:** `estimator_node` (`ros2_ws/src/aigp_nodes/`) wrapping `native/eskf/` (`aigp_core`).
+    - **Inputs / outputs:** 200+ Hz IMU & FC attitude from `fc_link_node` + gate sightings from `ml_gsc_node`/`vision_node` → NED/FRD state estimate to `guidance_node` and `sequencer_node`.
+    - **Key references:** [Architecture Overview](overview.md), [Glossary & Notation](../glossary.md), [ROS 2 Nodes](../reference/nodes.md), [`params.yaml` reference](../configuration/params-reference.md). *(The sections below detail the filter equations, reference Python parity twin, and run-0185 empirical baseline.)*
+
 The estimator is `eskf15`: a 15-state error-state Kalman filter (Solà 2017, arXiv:1711.02508;
 the known-gate-map racing form of Foehn et al., AlphaPilot, 2022). It propagates on the FC's
 IMU and is corrected by the pad (at-rest, ZUPT), the FC's own roll/pitch in flight, and the

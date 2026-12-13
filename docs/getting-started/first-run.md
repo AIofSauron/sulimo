@@ -34,13 +34,19 @@ python3 -s tools/ros2/bundle.py --run runs/planned/ml_gsc_course_tilt00_lap60.ya
 
 Once you have built the simulator dependencies ([Setup](setup.md#3-ros-2-humble-gazebo-harmonic-simulation)), fly a complete 2-lap autonomous race against Betaflight 4.4.3 Lockstep SITL:
 
-```bash
-# Zero-GPU / CPU-only (classical V3 detector, no CUDA or TensorRT needed)
-python3 tools/scenario.py sim/scenarios/course_gazebo_v3_cpu.yaml
+=== "CPU-Only (No GPU / CUDA)"
 
-# Or GPU TensorRT (ml_gsc learned detector + camera realism stage)
-python3 tools/scenario.py sim/scenarios/course_gazebo_tilt00_lap60.yaml
-```
+    ```bash
+    # Zero-GPU / CPU-only (classical V3 detector, no CUDA or TensorRT needed)
+    python3 tools/scenario.py sim/scenarios/course_gazebo_v3_cpu.yaml
+    ```
+
+=== "GPU TensorRT (`ml_gsc`)"
+
+    ```bash
+    # Learned ml_gsc detector + camera realism stage
+    python3 tools/scenario.py sim/scenarios/course_gazebo_tilt00_lap60.yaml
+    ```
 
 The runner automatically launches Gazebo, Betaflight Lockstep SITL, and the ROS 2 C++ flight graph, flies `TAKEOFF -> HOVER -> COURSE -> LAND`, runs 9 automated scorers (`gates`, `track`, `freeze`, `seq_check`, `link`, `fixes`, `esterr`, `clocks`, `timing`), and writes `summary.json` under `scenario_runs/`.
 

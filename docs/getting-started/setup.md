@@ -14,17 +14,21 @@ Sulimo requires **Python 3.10+** with standard scientific packages (`numpy`, `sc
 
 On Ubuntu 22.04 / WSL2:
 
-```bash
-# Option A: virtual environment (recommended on Ubuntu 22.04)
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt -r requirements-docs.txt
+=== "venv (Recommended on Ubuntu 22.04)"
 
-# Option B: conda environment from environment.yml
-conda env create -f environment.yml
-conda activate aigp
-```
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install --upgrade pip
+    pip install -r requirements.txt -r requirements-docs.txt
+    ```
+
+=== "Conda (`environment.yml`)"
+
+    ```bash
+    conda env create -f environment.yml
+    conda activate aigp
+    ```
 
 Install the in-repo ONNX weights and verify repository integrity right away:
 
@@ -75,35 +79,35 @@ sudo apt-get install -y libgl1-mesa-dri libegl1-mesa
 
 ### Choose Your Build Path
 
-#### CPU-Only Simulator Build (No GPU / CUDA / TensorRT)
+=== "CPU-Only (No GPU / CUDA)"
 
-Builds Betaflight 4.4.3 Lockstep SITL, CPU native modules, and the ROS 2 workspace with `-DAIGP_CORE_CUDA=OFF -DAIGP_GPU_NODES=OFF`:
+    Builds Betaflight 4.4.3 Lockstep SITL, CPU native modules, and the ROS 2 workspace with `-DAIGP_CORE_CUDA=OFF -DAIGP_GPU_NODES=OFF`:
 
-```bash
-python3 tools/scenario.py scenarios/setup_sim_cpu.yaml
-```
+    ```bash
+    python3 tools/scenario.py scenarios/setup_sim_cpu.yaml
+    ```
 
-Or build the ROS 2 workspace directly:
+    Or build the ROS 2 workspace directly:
 
-```bash
-bash ros2_ws/build.sh --base ~/aigp_ros2 -DAIGP_CORE_CUDA=OFF -DAIGP_GPU_NODES=OFF --parallel-workers 4
-```
+    ```bash
+    bash ros2_ws/build.sh --base ~/aigp_ros2 -DAIGP_CORE_CUDA=OFF -DAIGP_GPU_NODES=OFF --parallel-workers 4
+    ```
 
-#### GPU / TensorRT Build (`ml_gsc` + Camera Stage)
+=== "GPU TensorRT (`ml_gsc`)"
 
-Requires CUDA 12.x (`nvcc`) and TensorRT 10.3:
+    Requires CUDA 12.x (`nvcc`) and TensorRT 10.3:
 
-```bash
-# Build local TensorRT engines from the in-repo ONNX weights
-bash tools/fetch_models.sh
-python3 onboard/net_engine.py build models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx --decode rtmo_dcc_cpu
-python3 onboard/net_engine.py build models/learned/gsc_e2l_640x384.qb_int8.onnx --precision int8 --decode none
+    ```bash
+    # Build local TensorRT engines from the in-repo ONNX weights
+    bash tools/fetch_models.sh
+    python3 onboard/net_engine.py build models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx --decode rtmo_dcc_cpu
+    python3 onboard/net_engine.py build models/learned/gsc_e2l_640x384.qb_int8.onnx --precision int8 --decode none
 
-# Build Betaflight SITL, CUDA native modules, and full GPU ROS 2 workspace
-python3 tools/scenario.py scenarios/setup_sim.yaml
-```
+    # Build Betaflight SITL, CUDA native modules, and full GPU ROS 2 workspace
+    python3 tools/scenario.py scenarios/setup_sim.yaml
+    ```
 
-If TensorRT is installed in a non-system folder (for example `/opt/trt103`), pass `-DAIGP_TRT_ROOT=/opt/trt103` to `ros2_ws/build.sh` and `--trt-root /opt/trt103` to `onboard/net_engine.py`.
+    If TensorRT is installed in a non-system folder (for example `/opt/trt103`), pass `-DAIGP_TRT_ROOT=/opt/trt103` to `ros2_ws/build.sh` and `--trt-root /opt/trt103` to `onboard/net_engine.py`.
 
 ---
 

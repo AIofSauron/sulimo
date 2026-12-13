@@ -4,6 +4,11 @@ description: Step-by-step hardware calibration for autonomous racing quadcopters
 
 # Tutorial 6: Calibrating a Real Quadcopter
 
+!!! abstract "Tutorial Overview"
+    - **Goal:** Run the complete per-airframe hardware calibration sequence (Betaflight baseline, 6-side accelerometer, static IMU Allan variance, ChArUco camera intrinsics/mount, and cage hover throttle).
+    - **Tutorial level:** Hardware Bring-Up
+    - **Estimated time:** ~45 minutes (including 20-minute static IMU log)
+
 Accurate monocular autonomous racing depends on five per-airframe calibrations: **FC baseline & rates**, **6-side accelerometer**, **static gyro bias drift (Allan variance)**, **ChArUco camera intrinsics + mount geometry**, and **voltage-normalized hover throttle**. This tutorial walks through each step safely using Sulimo's guided `./cal` tool.
 
 !!! danger "Mandatory Safety Rules"
@@ -150,3 +155,8 @@ python3 tools/check_fast.py
 ```
 
 See [Calibrate a drone](../runbooks/calibrate-a-drone.md) for the complete 13-item calibration table and tolerances.
+
+## Next Steps
+
+- Run preflight and a props-off dry run, then follow [How to Fly a Flight Test](../runbooks/flight-test.md) and [Deploy and Fly](../runbooks/deploy-and-fly.md).
+- Inspect your calibration hover log and tracking metrics in [Tutorial 7: Reading and Analyzing Flight Logs](analyzing-flight-logs.md).

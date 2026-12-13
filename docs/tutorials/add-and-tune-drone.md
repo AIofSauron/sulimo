@@ -4,6 +4,11 @@ description: Add a custom quadcopter (5-inch to 10-inch) to Sulimo in Gazebo Har
 
 # Tutorial 2: Adding and Tuning a New Drone
 
+!!! abstract "Tutorial Overview"
+    - **Goal:** Define a custom quadcopter airframe (5" to 10") in Gazebo + Betaflight SITL or onboard a physical Jetson Orin NX + Betaflight 4.4.3 aircraft.
+    - **Tutorial level:** Intermediate
+    - **Estimated time:** ~15 minutes (Track A: Simulation) · ~60 minutes (Track B: Hardware)
+
 You can add a new quadcopter to Sulimo in two ways:
 
 - **Track A — Simulation Only (No Hardware Needed):** Model any custom quadcopter (5" racer, 7" freestyle, 10" heavy lift, custom camera lens or tilt) and fly it in Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL in ~10 minutes.
@@ -232,3 +237,9 @@ python3 tools/gen_docs.py
 python3 tools/check_fast.py
 mkdocs build --strict
 ```
+
+## Next Steps
+
+- Adjust controller, estimator, and detector settings safely in [Tutorial 3: Changing Parameters](changing-parameters.md).
+- Generate custom trajectories matched to your new airframe's prop radius and drag in [Tutorial 4: Generating Custom Trajectories](custom-trajectories.md).
+- For hardware sensor calibration steps, see [Tutorial 6: Calibrating a Real Quadcopter](calibrating-quadcopter.md).

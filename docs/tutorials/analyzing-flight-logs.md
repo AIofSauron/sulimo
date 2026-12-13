@@ -4,6 +4,11 @@ description: Export and analyze autonomous drone flight logs (flight.aigplog): p
 
 # Tutorial 7: Reading and Analyzing Flight Logs
 
+!!! abstract "Tutorial Overview"
+    - **Goal:** Pull and export `flight.aigplog` runs, plot 3D tracking error, render gate-detection overlays, and diagnose estimation or control anomalies from CSV topics.
+    - **Tutorial level:** Beginner
+    - **Estimated time:** ~10 minutes
+
 Every real flight and Gazebo simulation writes a self-contained, binary-logged run folder. This tutorial shows how to pull and export logs, generate instant post-flight reports, plot planned vs. estimated 3D trajectories, render annotated detection overlay videos, and debug estimator/controller issues from raw CSV topics.
 
 ---
@@ -138,3 +143,8 @@ When diagnosing an anomaly in Python (`pandas`), start with these four tables:
 | Frame drops or delayed sightings | `camera_frame.csv`, `mapgate.csv`, `event.csv` | `deadline` warnings or capture-to-fusion age spikes (`> 60 ms`); time detectors with `tools/time_detector.py` |
 
 See [Logging and reading a run](../architecture/logging.md) and [After each fast flight](../runbooks/after-each-fast-flight.md) for deeper analysis workflows.
+
+## Next Steps
+
+- Adjust controller or estimator parameters based on your log findings in [Tutorial 3: Changing Parameters](changing-parameters.md).
+- Review common failure modes and fixes in [Troubleshooting](../runbooks/troubleshooting.md).

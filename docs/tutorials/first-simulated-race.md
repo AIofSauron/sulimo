@@ -4,6 +4,11 @@ description: Fly your first 2-lap autonomous quadcopter race in Gazebo Harmonic 
 
 # Tutorial 1: Running Your First Simulated Race
 
+!!! abstract "Tutorial Overview"
+    - **Goal:** Build Sulimo's Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL stack, fly a complete 2-lap autonomous race, and inspect automated scorer results.
+    - **Tutorial level:** Beginner
+    - **Estimated time:** ~15 minutes (after one-time dependencies)
+
 In this tutorial you will build Sulimo's simulation stack, fly a complete 2-lap autonomous race in **Gazebo Harmonic + Betaflight 4.4.3 Lockstep SITL**, inspect the automated pass/fail scores in `summary.json`, and launch a run with the live Gazebo 3D GUI.
 
 Both **CPU-only** (no NVIDIA GPU, CUDA, or TensorRT needed) and **GPU TensorRT** paths are covered.
@@ -44,54 +49,55 @@ On WSL2, keep `ros_ws` and `betaflight_lockstep` on the Linux home filesystem (`
 
 Choose the setup scenario matching your hardware:
 
-### Option A: CPU-Only Setup (No GPU / CUDA / TensorRT)
+=== "CPU-Only (No GPU / CUDA)"
 
-This builds Betaflight 4.4.3 Lockstep SITL, creates Gollum's RATE EEPROM (`gollum_lockstep_rate`), compiles the native C++ Python modules with `--cuda 0`, and builds the ROS 2 Humble workspace with `-DAIGP_CORE_CUDA=OFF -DAIGP_GPU_NODES=OFF`:
+    This builds Betaflight 4.4.3 Lockstep SITL, creates Gollum's RATE EEPROM (`gollum_lockstep_rate`), compiles the native C++ Python modules with `--cuda 0`, and builds the ROS 2 Humble workspace with `-DAIGP_CORE_CUDA=OFF -DAIGP_GPU_NODES=OFF`:
 
-```bash
-python3 tools/scenario.py scenarios/setup_sim_cpu.yaml
-```
+    ```bash
+    python3 tools/scenario.py scenarios/setup_sim_cpu.yaml
+    ```
 
-### Option B: GPU TensorRT Setup (`ml_gsc` + Camera Realism Stage)
+=== "GPU TensorRT (`ml_gsc`)"
 
-Requires CUDA 12.x (`nvcc`) and TensorRT 10.3:
+    Requires CUDA 12.x (`nvcc`) and TensorRT 10.3:
 
-```bash
-# 1. Install in-repo ONNX weights and build local TensorRT engines
-bash tools/fetch_models.sh
-python3 onboard/net_engine.py build models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx --decode rtmo_dcc_cpu
-python3 onboard/net_engine.py build models/learned/gsc_e2l_640x384.qb_int8.onnx --precision int8 --decode none
+    ```bash
+    # 1. Install in-repo ONNX weights and build local TensorRT engines
+    bash tools/fetch_models.sh
+    python3 onboard/net_engine.py build models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx --decode rtmo_dcc_cpu
+    python3 onboard/net_engine.py build models/learned/gsc_e2l_640x384.qb_int8.onnx --precision int8 --decode none
 
-# 2. Build Betaflight SITL, CUDA native modules, and GPU ROS 2 workspace
-python3 tools/scenario.py scenarios/setup_sim.yaml
-```
+    # 2. Build Betaflight SITL, CUDA native modules, and GPU ROS 2 workspace
+    python3 tools/scenario.py scenarios/setup_sim.yaml
+    ```
 
 ---
 
 ## Step 3: Fly Your First Closed-Loop Race
 
-### CPU-Only Race (`v3` Classical Detector)
+=== "CPU-Only (No GPU / CUDA)"
 
-```bash
-python3 tools/scenario.py sim/scenarios/course_gazebo_v3_cpu.yaml
-```
+    ```bash
+    python3 tools/scenario.py sim/scenarios/course_gazebo_v3_cpu.yaml
+    ```
 
-What this flies:
-- **Course:** `courses/pq1/traj_loop21_yaw_tilt00_lap60.csv` (2 laps, 23 gate passes, 0° camera mount, ~57 s/lap).
-- **Perception:** Classical C++ `V3` detector running on CPU (`detector_mode: v3`, `v3_cuda: "false"`), with the CUDA camera realism stage off (`stage: false`) and the per-frame deadline relaxed (`frame_deadline_ms: "0"`).
-- **Control & FC:** SE(3) + tilt-prioritized SO(3) geometric rate tracker commanding Betaflight 4.4.3 Lockstep SITL in `RATE` mode at `rtf: 0.5`.
+    What this flies:
 
-### GPU TensorRT Race (`ml_gsc` Learned Detector + Camera Stage)
+    - **Course:** `courses/pq1/traj_loop21_yaw_tilt00_lap60.csv` (2 laps, 23 gate passes, 0° camera mount, ~57 s/lap).
+    - **Perception:** Classical C++ `V3` detector running on CPU (`detector_mode: v3`, `v3_cuda: "false"`), with the CUDA camera realism stage off (`stage: false`) and the per-frame deadline relaxed (`frame_deadline_ms: "0"`).
+    - **Control & FC:** SE(3) + tilt-prioritized SO(3) geometric rate tracker commanding Betaflight 4.4.3 Lockstep SITL in `RATE` mode at `rtf: 0.5`.
 
-```bash
-python3 tools/scenario.py sim/scenarios/course_gazebo_tilt00_lap60.yaml
-```
+=== "GPU TensorRT (`ml_gsc`)"
 
-Want to test a fast 25° competition trajectory on the walked venue course?
+    ```bash
+    python3 tools/scenario.py sim/scenarios/course_gazebo_tilt00_lap60.yaml
+    ```
 
-```bash
-python3 tools/scenario.py sim/scenarios/course_gazebo_tilt25_race16.yaml
-```
+    Want to test a fast 25° competition trajectory on the walked venue course?
+
+    ```bash
+    python3 tools/scenario.py sim/scenarios/course_gazebo_tilt25_race16.yaml
+    ```
 
 ---
 

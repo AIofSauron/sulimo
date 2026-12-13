@@ -4,6 +4,11 @@ description: Build brand-new custom drone racing tracks in Gazebo, fly external 
 
 # Tutorial 5: Building Custom Tracks, Worlds, and Simulation Experiments
 
+!!! abstract "Tutorial Overview"
+    - **Goal:** Create a custom race track package (`courses/<my_track>/`), generate its dynamic Gazebo world, fly external CSV trajectories, and run custom ROS 2 simulation experiments.
+    - **Tutorial level:** Intermediate
+    - **Estimated time:** ~20 minutes
+
 You do **not** need our competition track, our quadcopters, or even an NVIDIA GPU to use Sulimo as a simulation testbed. This guide shows how to:
 
 1. Pick the right simulator mode for your experiment (fast headless physics, CPU Gazebo, or full GPU Gazebo).
@@ -352,4 +357,4 @@ Because Sulimo runs as a standard ROS 2 Humble node graph, you can swap out indi
 
 - Model your own custom quadcopter frame (5", 7", 10", etc.) in [Tutorial 2: Adding a New Drone](add-and-tune-drone.md).
 - Inspect every parameter layer and safe override pattern in [Tutorial 3: Changing Parameters](changing-parameters.md).
-- Plot your custom run's 3D tracking error and gate clearances in [Tutorial 6: Reading and Analyzing Flight Logs](analyzing-flight-logs.md).
+- Plot your custom run's 3D tracking error and gate clearances in [Tutorial 7: Reading and Analyzing Flight Logs](analyzing-flight-logs.md).

@@ -1,5 +1,11 @@
 # Vision
 
+!!! abstract "At a Glance (Live ROS 2 Stack)"
+    - **Role:** Monocular gate-corner perception converting raw camera frames into 3D body-frame gate sightings (range, bearing, normal, or partial close-range edges).
+    - **Live ROS 2 nodes & C++ libraries:** `ml_gsc_node` (default GPU TensorRT FP16 main net + INT8 GSC in one process, `native/gate_net/` + `native/gsc/`) or `vision_node` (zero-GPU classical `v3`, `native/detector/` + `native/detector_v2/`).
+    - **Inputs / outputs:** Camera frames (Jetson Argus/GStreamer or Gazebo transport) → capture-timestamped gate sightings (`/vision/sightings`) to `estimator_node`.
+    - **Key references:** [Choosing a Gate Detector](../detectors.md), [Main Net Real-Time](mlnet-realtime.md), [GSC Real-Time](gsc-realtime.md). *(The sections below detail the classical v1/v2/V1pV2 geometry, PnP localization, and run-0185 parity baseline.)*
+
 Vision is the only live source of gate positions. The detector finds the red gates in the
 camera frame and uses the known gate size and the calibrated camera to turn each one into a
 body-frame position, gate normal and bearing. [Map fusion](mapping-guidance.md) then feeds
