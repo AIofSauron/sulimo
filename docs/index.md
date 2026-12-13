@@ -108,6 +108,7 @@ At the **2026 AI Grand Prix Finals**, Sulimo recorded a **23.92 s official two-l
 | Calibrate 6-side accelerometer, static gyro drift, ChArUco camera intrinsics, mount tilt & hover throttle | [Tutorial 6: Calibrating a Real Quadcopter](tutorials/calibrating-quadcopter.md) |
 | Map a new physical course by walking it with the drone (Gate SLAM) | [Walk the course](runbooks/walk-the-course.md) |
 | Run preflight checks and fly safely props-off → props-on | [Deploy and fly](runbooks/deploy-and-fly.md), [Flight test procedure](runbooks/flight-test.md) |
+| Set up a PC-to-drone Wi-Fi → Fast SBUS control link (bench & indoor lab testing) | [ER4 Wi-Fi to Fast SBUS Bridge](runbooks/er4-wifi-sbus-bridge.md) |
 
 ---
 
