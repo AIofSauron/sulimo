@@ -5,6 +5,7 @@
     - **Live ROS 2 node & C++ library:** `fc_link_node` (`ros2_ws/src/aigp_nodes/`) wrapping `native/fc_link/` (`aigp_core`).
     - **Safety boundary:** The code never arms motors; a human pilot always retains hardware RC **ARM/DISARM** (AUX1) and **MSP OVERRIDE** (AUX5) switches.
     - **Key references:** [Architecture Overview](overview.md), [Timing & Latency](timing.md), [Glossary & Notation](../glossary.md). *(The sections below document MSP framing, polling cadence, override verification, and stall-guard behavior.)*
+    - **Alternative PC-to-FC bench/indoor link:** For direct PC-to-Betaflight UDP control without a Jetson UART, see [ER4 Wi-Fi to Fast SBUS Bridge](../runbooks/er4-wifi-sbus-bridge.md).
 
 The Jetson talks to the Betaflight flight controller over one UART, in MSP. Everything the
 sequence knows about the FC (IMU, attitude, barometer, status, the sticks it sees, the battery)

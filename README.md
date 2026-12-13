@@ -145,7 +145,7 @@ python3 tools/preflight_day_one.py --drone <drone> --run runs/planned/ml_gsc_cou
 ros2 launch aigp_nodes drone.launch.py run:=runs/planned/ml_gsc_course_tilt00_lap60.yaml drone:=<drone>
 ```
 
-Full onboarding guides: [Tutorial 2: Adding and Tuning a New Drone](docs/tutorials/add-and-tune-drone.md), [Tutorial 6: Calibrating a Real Quadcopter](docs/tutorials/calibrating-quadcopter.md), and [How to Fly a Flight Test](docs/runbooks/flight-test.md).
+Full onboarding guides: [Tutorial 2: Adding and Tuning a New Drone](docs/tutorials/add-and-tune-drone.md), [Tutorial 6: Calibrating a Real Quadcopter](docs/tutorials/calibrating-quadcopter.md), [How to Fly a Flight Test](docs/runbooks/flight-test.md), and [ER4 Wi-Fi to Fast SBUS Bridge](docs/runbooks/er4-wifi-sbus-bridge.md) (PC-to-FC bench/indoor control link).
 
 ---
 

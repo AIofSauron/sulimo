@@ -117,6 +117,7 @@ nav:
           - runbooks/calibrate-a-drone.md
           - runbooks/deploy-and-fly.md
           - runbooks/day-one-preflight.md
+          - ER4 Wi-Fi to Fast SBUS Bridge: runbooks/er4-wifi-sbus-bridge.md
       - Flight Operations & Troubleshooting:
           - runbooks/flight-test.md
           - runbooks/flight-test-commands.md
