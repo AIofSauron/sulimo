@@ -4,6 +4,12 @@ description: Reflash a RadioMaster ER4 (ESP8285) receiver into a Wi-Fi UDP to In
 
 # PC-to-Drone Control: RadioMaster ER4 Wi-Fi → Fast SBUS Bridge
 
+!!! abstract "At a Glance"
+    - **Goal:** Reflash a RadioMaster ER4 (`ESP8285`) ExpressLRS receiver into a **Wi-Fi → UDP → Inverted Fast SBUS (200k)** bridge for direct PC-to-Betaflight control.
+    - **Hardware:** RadioMaster ER4 (`CH2 / GPIO 1`) wired to SpeedyBee F405 Mini (`SBUS(R2)` / UART2, Betaflight 4.4.2).
+    - **Features:** 2.4 GHz home Wi-Fi (`http://er4.local`), automatic `ER4-Rescue` fallback AP (`192.168.4.1`), browser `/update` OTA, 300 ms `RXLOSS` failsafe, and 100% reversible back to stock ExpressLRS.
+    - **Use case:** Bench testing, tethered tests, and controlled indoor/lab flight (~6–15 ms typical raw PC → Betaflight latency).
+
 This guide documents how to reflash a **RadioMaster ER4 (`ESP8285`)** ExpressLRS receiver into a **Wi-Fi → UDP → Inverted Fast SBUS (200k)** bridge so a PC can send live RC channel commands to a **SpeedyBee F405 Mini** flight controller over a regular 2.4 GHz Wi-Fi network (while keeping PC internet access), with automatic fallback AP recovery and browser-based OTA updates.
 
 ```mermaid
@@ -13,7 +19,7 @@ flowchart LR
     ER4 -->|"Inverted Fast SBUS (200k 8E2)"| FC["SpeedyBee F405 Mini (SBUS(R2) / UART2)"]
 ```
 
-!!! warning "Safety Requirements"
+!!! danger "Safety Requirements"
     - **Physically remove all 4 propellers** during all bench, receiver, and latency testing.
     - **Indoor / controlled use:** Wi-Fi introduces latency jitter and drops abruptly at range. Use this setup for bench testing, tethered tests, and controlled indoor/lab flight—not high-speed outdoor flight.
     - **Built-in failsafe:** If the ER4 receives no UDP packet for **300 ms**, it stops emitting SBUS frames so Betaflight triggers `RXLOSS` (`DROP`) failsafe.
