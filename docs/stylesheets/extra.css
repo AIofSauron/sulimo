@@ -28,3 +28,30 @@
 .md-typeset .grid.cards > ol > li:hover {
   border-color: var(--md-accent-fg-color);
 }
+
+/* Sulimo brand mark sizing & light/dark theme toggle */
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 1.65rem;
+  width: auto;
+}
+
+.sulimo-hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.sulimo-hero-brand img {
+  height: 3.5rem;
+  width: auto;
+}
+
+[data-md-color-scheme="slate"] .sulimo-logo-light {
+  display: none;
+}
+
+[data-md-color-scheme="default"] .sulimo-logo-dark {
+  display: none;
+}

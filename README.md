@@ -1,11 +1,21 @@
-# Sulimo
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
+    <img src="docs/assets/logo-light.svg" alt="Sulimo logo" width="110">
+  </picture>
+</p>
 
-[![Sulimo CI](https://github.com/AIofSauron/sulimo/actions/workflows/ci.yml/badge.svg)](https://github.com/AIofSauron/sulimo/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/docs-aiofsauron.github.io%2Fsulimo-indigo)](https://aiofsauron.github.io/sulimo/)
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-blue.svg)](LICENSE)
-[![ROS 2 Humble](https://img.shields.io/badge/ROS%202-Humble-22314E)](https://docs.ros.org/en/humble/)
-[![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C)](native/)
-[![Gazebo Harmonic](https://img.shields.io/badge/Sim-Gazebo%20Harmonic%20%2B%20Betaflight%20SITL-orange)](docs/tutorials/first-simulated-race.md)
+<h1 align="center">Sulimo</h1>
+
+<p align="center">
+  <a href="https://github.com/AIofSauron/sulimo/actions/workflows/ci.yml"><img src="https://github.com/AIofSauron/sulimo/actions/workflows/ci.yml/badge.svg" alt="Sulimo CI"></a>
+  <a href="https://aiofsauron.github.io/sulimo/"><img src="https://img.shields.io/badge/docs-aiofsauron.github.io%2Fsulimo-indigo" alt="Docs"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-blue.svg" alt="License: PolyForm Noncommercial 1.0.0"></a>
+  <a href="https://docs.ros.org/en/humble/"><img src="https://img.shields.io/badge/ROS%202-Humble-22314E" alt="ROS 2 Humble"></a>
+  <a href="native/"><img src="https://img.shields.io/badge/C%2B%2B-17-00599C" alt="C++17"></a>
+  <a href="docs/tutorials/first-simulated-race.md"><img src="https://img.shields.io/badge/Sim-Gazebo%20Harmonic%20%2B%20Betaflight%20SITL-orange" alt="Gazebo Harmonic"></a>
+</p>
 
 **Sulimo** is an open-source autonomous drone racing stack built on ROS 2 Humble, C++17, TensorRT, and Betaflight 4.4.3. It flies a 6S racing quadcopter autonomously from takeoff through a multi-gate race course and back to landing using only a monocular camera, an onboard IMU, and a gate map—with **zero external motion capture**.
 
