@@ -21,6 +21,8 @@ validation:
 theme:
   name: material
   custom_dir: overrides
+  logo: assets/logo-navbar.svg
+  favicon: assets/favicon.png
   features:
     - navigation.indexes
     - navigation.path
