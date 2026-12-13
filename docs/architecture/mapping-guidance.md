@@ -1,5 +1,11 @@
 # Mapping and guidance
 
+!!! abstract "At a Glance (Live ROS 2 Stack)"
+    - **Role:** Associates monocular gate sightings to the known course map (`MapFusion`, with view correlation and chi-squared gating) and tracks course progress, heading, and SE(3) reference look-ahead along the race path.
+    - **Live ROS 2 nodes & C++ libraries:** `estimator_node` (map fusion / association in `native/eskf/`) and `guidance_node` (trajectory progress & tracker in `native/control/`).
+    - **Inputs / outputs:** Verified `courses/<name>/` map + trajectory CSV + gate sightings → accepted ESKF pose updates and continuous trajectory references (`TAKEOFF → HOVER → COURSE → LAND`).
+    - **Key references:** [Estimation](estimation.md), [Control](control.md), [Course Mapping (Gate SLAM)](course-mapping.md), [What to Turn](../configuration/tuning.md). *(The sections below detail association rules, progress tracking, and the run-0185 course-law reference.)*
+
 What turns a gate sighting into a position fix, and a position into "where the nose and the
 drone go next". Four pieces: the map fusion matches each sighting to one of the surveyed
 course's 11 openings and fuses it into the ESKF; the course path is the spline the drone flies,

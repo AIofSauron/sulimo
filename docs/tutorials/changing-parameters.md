@@ -4,6 +4,11 @@ description: Learn Sulimo's 4-layer zero-environment-variable configuration syst
 
 # Tutorial 3: Changing Drone, Controller, and Trajectory Parameters
 
+!!! abstract "Tutorial Overview"
+    - **Goal:** Override airframe, SE(3) controller, ESKF, detector, and ROS 2 node settings cleanly across Sulimo's 4-layer zero-environment-variable configuration system.
+    - **Tutorial level:** Intermediate
+    - **Estimated time:** ~10 minutes
+
 Sulimo uses a strict, deterministic configuration system with **zero environment variables**. Every value that flies is traceable to an exact file or CLI flag in `resolved_run.json`. This tutorial explains the four configuration layers and walks through concrete examples of changing airframe, controller, detector, estimator, and trajectory settings.
 
 ---
@@ -149,3 +154,8 @@ python3 tools/gen_docs.py          # if flight_client/params.yaml or onboard/aut
 python3 tools/check_fast.py        # verifies hashes, no-env invariant, and generated docs
 python3 -m pytest -q tools/ros2/test_run_file.py
 ```
+
+## Next Steps
+
+- Generate faster or slower minimum-snap trajectory tables in [Tutorial 4: Generating Custom Trajectories](custom-trajectories.md).
+- Review every SE(3) controller bound and its empirical basis in [Limits on the SE(3) Course Law](../configuration/se3-limits.md) and [What to Turn](../configuration/tuning.md).

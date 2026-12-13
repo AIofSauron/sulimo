@@ -4,6 +4,11 @@ description: Generate custom minimum-snap quadcopter racing trajectories and cam
 
 # Tutorial 4: Generating Custom Trajectories
 
+!!! abstract "Tutorial Overview"
+    - **Goal:** Generate minimum-snap position tables and camera-tilt-aware heading plans with blind-gap verification using `tools/traj/make_tilt_tables.py`.
+    - **Tutorial level:** Intermediate
+    - **Estimated time:** ~15 minutes
+
 Sulimo's SE(3) geometric controller tracks precomputed, SHA-256-verified minimum-snap trajectory CSV tables paired with a camera-tilt-aware heading plan. Because the repository ships a compact curated set of reference tables (`courses/`), you can regenerate any camera tilt (`0°–45°`), lap speed, or heading style on demand using `tools/traj/make_tilt_tables.py`.
 
 !!! tip "Building a brand-new track or using your own planner?"
@@ -136,3 +141,8 @@ python3 tools/scenario.py scenarios/slam_demo.yaml
 ```
 
 See [Walk the course](../runbooks/walk-the-course.md) and [SLAM how-to](../runbooks/slam-how-to-run.md) for full details.
+
+## Next Steps
+
+- Design a brand-new track from scratch or fly external CSV planners in [Tutorial 5: Building Custom Tracks, Worlds, and Simulation Experiments](custom-tracks-and-sim.md).
+- Inspect tracking error and gate clearances on your generated trajectory in [Tutorial 7: Reading and Analyzing Flight Logs](analyzing-flight-logs.md).
