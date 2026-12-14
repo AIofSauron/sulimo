@@ -15,6 +15,6 @@ Task-oriented recipes and field checklists. Unlike [Tutorials](../tutorials/inde
 |---|---|
 | **Simulation & Scenarios** | [Full Stack in the Simulator](sim-full-stack.md), [Run Anything from a YAML](scenarios.md), [One Run File](run-file.md), [Get the Models](get-the-models.md), [Fake Flight](fake-flight.md) |
 | **Course Mapping & Trajectories** | [Walk the Course](walk-the-course.md), [Run Gate SLAM](slam-how-to-run.md), [Trajectories & Speed Tuning](trajectories-and-speed-tuning.md) |
-| **Hardware Setup & Preflight** | [Add a Drone](add-a-drone.md), [Calibrate a Drone](calibrate-a-drone.md), [Deploy and Fly](deploy-and-fly.md), [Day-One Preflight](day-one-preflight.md), [ER4 Wi-Fi to Fast SBUS Bridge](er4-wifi-sbus-bridge.md) |
+| **Hardware Setup & Preflight** | [Add a Drone](add-a-drone.md), [Calibrate a Drone](calibrate-a-drone.md), [Deploy and Fly](deploy-and-fly.md), [Day-One Preflight](day-one-preflight.md), [ESP8285 Wi-Fi to Fast SBUS Bridge](esp8285-wifi-sbus-bridge.md) |
 | **Flight Operations & Troubleshooting** | [How to Fly a Flight Test](flight-test.md), [Flight Test Command Playbook](flight-test-commands.md), [After Each Fast Flight](after-each-fast-flight.md), [Piloted Plant Flight](piloted-plant-flight.md), [Troubleshooting](troubleshooting.md) |
 | **Detectors & Diagnostics** | [Use GSC](use-gsc.md), [Fly V3](fly-v3.md), [Mode Probe Self-Check](mode-probe.md), [DLA Engines on Orin NX](dla-engines.md), [Tune a Parameter](tune-a-param.md), [Learned Detector Runtime](../learned/RUNTIME.md) |
