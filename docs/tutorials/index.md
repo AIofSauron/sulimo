@@ -23,7 +23,7 @@ Customize airframe physics, controller parameters, racing lines, and Gazebo worl
 |---|---|
 | [2. Adding a New Drone (Sim & Hardware)](add-and-tune-drone.md) | Model a custom quadcopter (5" to 10") in Gazebo SITL or onboard a physical Jetson + Betaflight airframe. |
 | [3. Changing Parameters](changing-parameters.md) | Safely override controller, estimator, detector, and node settings across Sulimo's configuration layers. |
-| [4. Generating Custom Trajectories](custom-trajectories.md) | Build minimum-snap position tables and camera-tilt-aware heading plans with `tools/traj/make_tilt_tables.py`. |
+| [4. Creating & Validating Trajectories](custom-trajectories.md) | Understand trajectory CSV requirements, generate SysID-backed min-snap & yaw plans (or import external planners), view/simulate in 3D, and pass the 5-gate validation checklist. |
 | [5. Custom Tracks, Worlds & Sim Experiments](custom-tracks-and-sim.md) | Design a new race course from scratch, generate a Gazebo world, record datasets, or plug in a custom ROS 2 node. |
 
 ## Hardware Bring-Up

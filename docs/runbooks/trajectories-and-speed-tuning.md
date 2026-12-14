@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08 | **Airframe:** `gimli` (ROS 2 C++ stack, `se3` RATE + `ml_gsc` + `g04`) | **Courses:** `cage_gate_7m10`, `pq1_walked_frodo_0212`
 
-This runbook documents the 2026-12-08 `gimli` hover and full-course flight logs (`0039`–`0051`), diagnoses the two `se3` blips observed on hardware, explains how to extend the finish run-out safely past Gate 2 so timed Lap 2 does not brake early, and provides a practical guide for generating new trajectories, creating run YAMLs, and relaxing conservative speed limits step by step. For the underlying SE(3) limit derivations see [se3-limits.md](../configuration/se3-limits.md).
+This runbook documents the 2026-12-08 `gimli` hover and full-course flight logs (`0039`–`0051`), diagnoses the two `se3` blips observed on hardware, explains how to extend the finish run-out safely past Gate 2 so timed Lap 2 does not brake early, and provides a practical guide for generating new trajectories, creating run YAMLs, and relaxing conservative speed limits step by step. For the full end-to-end trajectory contract (20/28-column CSV schema, SysID-to-optimization loop, external planners, 3D visualization, and 5-gate validation checklist), see [Tutorial 4: Creating, Simulating, and Validating Trajectories](../tutorials/custom-trajectories.md). For the underlying SE(3) limit derivations see [se3-limits.md](../configuration/se3-limits.md).
 
 ---
 
