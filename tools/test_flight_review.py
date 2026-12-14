@@ -116,6 +116,19 @@ def test_load_reads_the_run(tmp_path):
     assert os.path.isfile(R["table_path"])                     # the venue course's lap60 table is in this checkout
 
 
+def test_course_map_of_every_course():
+    """the map is the file course.json names, not always courses/NAME/course_map.json (PQ1's is in flight_client/)"""
+    root = os.path.join(flight_run.REPO, "courses")
+    names = [n for n in sorted(os.listdir(root)) if os.path.isfile(os.path.join(root, n, "course.json"))]
+    assert "pq1" in names
+    for name in names:
+        with open(os.path.join(root, name, "course.json"), encoding="utf-8") as f:
+            want = json.load(f)["openings"]
+        got = flight_run.course_map(name)
+        assert sorted(got) == sorted(str(x) for x in want), name
+        assert all(len(centre) == 3 and len(axis) == 3 for centre, axis in got.values()), name
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

@@ -186,7 +186,7 @@ All hashes and byte sizes are pinned in [`tools/models_manifests/models-2026-12-
 | `calibration/` | Per-airframe camera intrinsics, IMU calibration fits, and sanitized calibration logs |
 | `onboard/` | Jetson deployment configs (`autonomy.yaml`, `fc_config/`), Betaflight MSP/CLI utilities, and board provisioning scripts |
 | `sim/` & `scenarios/` | Gazebo Harmonic worlds, Betaflight SITL scenarios, automated flight scorers (`sim/tools/`), and test/setup scenarios |
-| `tools/` | `scenario.py`, `check_fast.py`, `gen_docs.py`, Gate SLAM (`tools/slam/`), trajectory planner (`tools/traj/`), flight analysis (`tools/plot_flight.py`, `tools/flight_run.py`) |
+| `tools/` | `scenario.py`, `check_fast.py`, `gen_docs.py`, Gate SLAM (`tools/slam/`), trajectory planner (`tools/traj/`), flight analysis (`tools/traj/plot_flight.py`, `tools/flight_run.py`) |
 | `ml_detector_models/` | In-repo ONNX weights, sidecars, and probe pose metadata |
 | `docs/` | Full MkDocs Material documentation site ([aiofsauron.github.io/sulimo](https://aiofsauron.github.io/sulimo/)) with 7 step-by-step tutorials, custom track/drone guides, architecture docs, and field runbooks |
 | `flight_client/` & `regression/` | Quarantined Python parity reference twin (`params.yaml`, ESKF/control/detector references) and golden regression baselines |

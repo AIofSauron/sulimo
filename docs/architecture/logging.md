@@ -3,7 +3,7 @@
 !!! abstract "At a Glance (Live ROS 2 Stack)"
     - **Role:** Captures lossless binary telemetry (`flight.aigplog`), human-readable phase/event timelines (`events.txt`), full runtime provenance (`bundle.json`, `resolved_run.json`), and onboard H.264 video (`camera.mkv`) with an in-memory pre-roll buffer.
     - **Live ROS 2 node & C++ library:** `logger_node` (`ros2_ws/src/aigp_nodes/`) wrapping `native/logging/` (`aigp_core`).
-    - **Post-flight tooling:** `./sync-drone.sh <drone> quick` / `pull`, `tools/export_aigplog.py`, `onboard/pad_run_report.py`, and `tools/plot_flight.py`.
+    - **Post-flight tooling:** `./sync-drone.sh <drone> quick` / `pull`, `onboard/export_aigplog.py`, `onboard/pad_run_report.py`, and `tools/traj/plot_flight.py`.
     - **Key references:** [Tutorial 7: Reading and Analyzing Flight Logs](../tutorials/analyzing-flight-logs.md), [After Each Fast Flight](../runbooks/after-each-fast-flight.md), [Log Replay](../testing/replay.md). *(The sections below document the binary log format, pre-roll mechanics, and post-flight diagnostics.)*
 
 Every flight `start_sequence.py` sees becomes one numbered run directory on the board:
