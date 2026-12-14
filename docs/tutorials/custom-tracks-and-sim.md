@@ -268,7 +268,7 @@ t,s,pn,pe,pd,vn,ve,vd,an,ae,ad,jn,je,jd,sn,se,sd,psi,psi_d,psi_dd
 | `sn, se, sd` | Snap (optional; `0` is valid if unused) | `m/s⁴` |
 | `psi, psi_d, psi_dd` | Heading (yaw from North toward East), yaw rate, yaw accel | `rad`, `rad/s`, `rad/s²` |
 
-To fly an externally generated CSV cleanly through `course.py`'s integrity check, place it inside `courses/<course>/`, compute its SHA-256, and add an entry under `"paced"` and `"aliases"` in `courses/<course>/tilt_tables.json` recording the course's `map_sha256` and `knots_sha256`. Then verify with `python3 tools/check_fast.py`.
+To fly an externally generated CSV cleanly through `course.py`'s integrity check, place it inside `courses/<course>/`, compute its SHA-256, and add an entry under `"paced"` and `"aliases"` in `courses/<course>/tilt_tables.json` recording the course's `map_sha256` and `knots_sha256`. Then verify with `python3 tools/check_fast.py`. For the complete 20-column and 28-column full-attitude CSV contract, using `gen_traj --reatt`, a ready-to-run manifest registration script, and the full 5-gate preflight validation checklist, see [Tutorial 4: Creating, Simulating, and Validating Trajectories](custom-trajectories.md).
 
 ---
 

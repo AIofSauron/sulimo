@@ -104,7 +104,7 @@ nav:
       - Intermediate (Sim & Customization):
           - 2. Adding a New Drone (Sim & Hardware): tutorials/add-and-tune-drone.md
           - 3. Changing Parameters: tutorials/changing-parameters.md
-          - 4. Generating Custom Trajectories: tutorials/custom-trajectories.md
+          - 4. Creating & Validating Trajectories: tutorials/custom-trajectories.md
           - 5. Custom Tracks, Worlds & Sim Experiments: tutorials/custom-tracks-and-sim.md
       - Hardware Bring-Up:
           - 6. Calibrating a Real Quadcopter: tutorials/calibrating-quadcopter.md
