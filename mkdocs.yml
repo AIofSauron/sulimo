@@ -51,6 +51,12 @@ theme:
 
 extra_css:
   - stylesheets/extra.css
+  - https://unpkg.com/katex@0/dist/katex.min.css
+
+extra_javascript:
+  - https://unpkg.com/katex@0/dist/katex.min.js
+  - https://unpkg.com/katex@0/dist/contrib/auto-render.min.js
+  - javascripts/katex.js
 
 plugins:
   - search
@@ -63,6 +69,8 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.details
   - pymdownx.highlight:
       anchor_linenums: true
@@ -140,7 +148,9 @@ nav:
           - architecture/timing.md
       - Estimation, Control & Mapping:
           - architecture/estimation.md
+          - State Estimation Math: architecture/estimation-math.md
           - architecture/control.md
+          - Control & Trajectory Math: architecture/control-math.md
           - architecture/mapping-guidance.md
           - architecture/course-mapping.md
           - architecture/fc-link.md

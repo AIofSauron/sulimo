@@ -4,7 +4,7 @@
     - **Role:** Turns the ESKF state estimate and trajectory reference into Betaflight `RATE`-mode body-rate + voltage-compensated throttle stick commands (`MSP_SET_RAW_RC`).
     - **Live ROS 2 node & C++ library:** `guidance_node` (`ros2_ws/src/aigp_nodes/`) wrapping `native/control/` (`aigp_core`, including SE(3) + tilt-prioritized SO(3) tracking).
     - **Inputs / outputs:** State estimate from `estimator_node` + phase commands from `sequencer_node` + SHA-256-verified trajectory CSV → clamped AETR stick commands to `fc_link_node`.
-    - **Key references:** [What to Turn](../configuration/tuning.md), [SE(3) Limits](../configuration/se3-limits.md), [Mapping and Guidance](mapping-guidance.md). *(The sections below cover the full control laws, thrust/rate mappings, and historical ANGLE/course-law baseline.)*
+    - **Key references:** [Control & Trajectory Mathematics](control-math.md) *(full equations & derivations)*, [What to Turn](../configuration/tuning.md), [SE(3) Limits](../configuration/se3-limits.md), [Mapping and Guidance](mapping-guidance.md). *(The sections below cover the full control laws, thrust/rate mappings, and historical ANGLE/course-law baseline.)*
 
 The arithmetic between a state estimate and the four sticks and throttle sent to the
 Betaflight FC over MSP. Three laws fly: the level law (sticks level, an altitude loop on the
