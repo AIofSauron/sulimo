@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Sulimo Coordinate Frames: World NED, Body FRD, and Tilted Camera Extrinsics</title>
+  <desc id="desc">Two-panel diagram showing World NED vs Body FRD with thrust and gravity vectors on the left, and the side-profile body-to-camera lever arm and upward camera tilt angle on the right.</desc>
+  <defs>
+    <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #162033; stroke: #334155; stroke-width: 1.5; }
+      .heading { font: 700 16px 'Segoe UI', Roboto, Arial, sans-serif; fill: #f8fafc; }
+      .sub { font: 500 11.5px 'Segoe UI', Roboto, Arial, sans-serif; fill: #94a3b8; }
+      .lbl { font: 600 12.5px 'Segoe UI', Roboto, Arial, sans-serif; fill: #e2e8f0; }
+      .lbl-sm { font: 500 11.5px 'Segoe UI', Roboto, Arial, sans-serif; fill: #cbd5e1; }
+      .eq { font: 600 12.5px 'Consolas', 'Roboto Mono', monospace; fill: #c7d2fe; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="440" rx="14"/>
+  <rect x="0" y="0" width="960" height="5" fill="#6366f1" rx="2"/>
+
+  <!-- Left Panel: World NED vs Body FRD -->
+  <rect class="panel" x="20" y="22" width="450" height="396" rx="10"/>
+  <text class="heading" x="38" y="48">1. World NED (W) vs. Body FRD (B)</text>
+  <text class="sub" x="38" y="68">R = [b₁, b₂, b₃] maps Body FRD → World NED; thrust acts along −b₃</text>
+
+  <!-- World NED Triad (bottom-left, cleanly above bottom box) -->
+  <g transform="translate(86, 258)">
+    <circle cx="0" cy="0" r="4" fill="#94a3b8"/>
+    <line x1="0" y1="0" x2="64" y2="-24" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-slate)"/>
+    <line x1="0" y1="0" x2="60" y2="20" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-slate)"/>
+    <line x1="0" y1="0" x2="0" y2="56" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr-slate)"/>
+    <text class="lbl-sm" x="68" y="-22">+x North (e₁)</text>
+    <text class="lbl-sm" x="64" y="26">+y East (e₂)</text>
+    <text class="lbl-sm" x="-30" y="74">+z Down (e₃)</text>
+    <text class="sub" x="-40" y="-14">World W</text>
+  </g>
+
+  <!-- Tilted Quadcopter Body -->
+  <g transform="translate(284, 198)">
+    <!-- Position vector p^w from World origin -->
+    <line x1="-194" y1="58" x2="-14" y2="5" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-slate)"/>
+    <text class="lbl-sm" x="-126" y="14" fill="#cbd5e1">pʷ (NED)</text>
+
+    <!-- Quad body tilted forward ~24 deg -->
+    <g transform="rotate(-24)">
+      <line x1="-54" y1="0" x2="54" y2="0" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="-52" cy="-6" rx="20" ry="5" fill="none" stroke="#818cf8" stroke-width="2"/>
+      <ellipse cx="52" cy="-6" rx="20" ry="5" fill="none" stroke="#818cf8" stroke-width="2"/>
+      <rect x="-17" y="-9" width="34" height="18" rx="4" fill="#312e81" stroke="#818cf8" stroke-width="1.5"/>
+
+      <!-- Thrust vector -c b3 (body up) -->
+      <line x1="0" y1="-10" x2="0" y2="-86" stroke="#34d399" stroke-width="3" marker-end="url(#arr-emerald)"/>
+      <!-- Body +x_b (b1 forward) -->
+      <line x1="0" y1="0" x2="84" y2="0" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-sky)"/>
+      <!-- Body +z_b (b3 down) -->
+      <line x1="0" y1="0" x2="0" y2="68" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#arr-violet)"/>
+    </g>
+
+    <!-- Upright labels -->
+    <text class="lbl" x="-92" y="-86" fill="#34d399">Thrust −c b₃</text>
+    <text class="lbl" x="78" y="-32" fill="#38bdf8">+x_b (b₁ Fwd)</text>
+    <text class="lbl" x="34" y="68" fill="#a78bfa">+z_b (b₃ Down)</text>
+
+    <!-- Gravity vector +g e3 (world down) -->
+    <line x1="0" y1="12" x2="0" y2="108" stroke="#f87171" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arr-rose)"/>
+    <text class="lbl" x="-42" y="128" fill="#f87171">Gravity +g e₃</text>
+
+    <!-- Velocity -->
+    <line x1="22" y1="-44" x2="96" y2="-64" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text class="lbl-sm" x="102" y="-62" fill="#fbbf24">vʷ</text>
+  </g>
+
+  <!-- Dynamics box -->
+  <rect x="36" y="362" width="418" height="40" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text class="eq" x="54" y="387">v̇ = g e₃ − c b₃ − R D Rᵀ v − k_q ‖v‖ v</text>
+
+  <!-- Right Panel: Side-Profile Camera Mount & Extrinsics -->
+  <rect class="panel" x="490" y="22" width="450" height="396" rx="10"/>
+  <text class="heading" x="508" y="48">2. Camera Lever Arm &amp; Mount Tilt (Side View)</text>
+  <text class="sub" x="508" y="68">Body FRD → Up-tilted camera frame (α_tilt up-positive, e.g. 25°)</text>
+
+  <!-- Ground plane -->
+  <line x1="514" y1="306" x2="920" y2="306" stroke="#475569" stroke-width="1.5" stroke-dasharray="4,4"/>
+  <text class="sub" x="518" y="324">Floor plane (pad datum, z = 0)</text>
+
+  <!-- Drone CG & Frame side view -->
+  <g transform="translate(592, 236)">
+    <!-- Landing height h_cam placed cleanly between CG and camera -->
+    <line x1="56" y1="10" x2="56" y2="68" stroke="#94a3b8" stroke-width="1.5" marker-start="url(#arr-slate)" marker-end="url(#arr-slate)"/>
+    <text class="lbl-sm" x="14" y="54">h_cam</text>
+
+    <!-- Body chassis -->
+    <rect x="-54" y="-12" width="108" height="22" rx="5" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <circle cx="0" cy="0" r="5" fill="#f8fafc"/>
+    <text class="lbl-sm" x="-36" y="-20">CG (Body B)</text>
+
+    <!-- Body FRD axes at CG -->
+    <line x1="0" y1="0" x2="176" y2="0" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr-sky)"/>
+    <line x1="0" y1="0" x2="0" y2="48" stroke="#a78bfa" stroke-width="2" marker-end="url(#arr-violet)"/>
+    <text class="lbl-sm" x="182" y="5" fill="#38bdf8">+x_b (Fwd)</text>
+    <text class="lbl-sm" x="-52" y="44" fill="#a78bfa">+z_b (Down)</text>
+
+    <!-- Lever arm t_cam^b -->
+    <line x1="0" y1="0" x2="66" y2="6" stroke="#fbbf24" stroke-width="2.6" marker-end="url(#arr-amber)"/>
+    <text class="lbl-sm" x="18" y="24" fill="#fbbf24">t_camᵇ</text>
+
+    <!-- Camera housing rotated UP by 25 deg -->
+    <g transform="translate(72, 6) rotate(-25)">
+      <rect x="-12" y="-10" width="24" height="20" rx="3" fill="#312e81" stroke="#34d399" stroke-width="2"/>
+      <!-- Camera optical axis +z_cv (forward) -->
+      <line x1="12" y1="0" x2="152" y2="0" stroke="#34d399" stroke-width="2.6" marker-end="url(#arr-emerald)"/>
+      <!-- Camera +y_cv (down in image) -->
+      <line x1="12" y1="0" x2="12" y2="54" stroke="#f87171" stroke-width="2" marker-end="url(#arr-rose)"/>
+      <!-- FOV cone -->
+      <line x1="12" y1="0" x2="142" y2="-44" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.65"/>
+      <line x1="12" y1="0" x2="142" y2="44" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.65"/>
+    </g>
+
+    <!-- Tilt angle arc -->
+    <path d="M 146 6 A 74 74 0 0 0 139 -25" fill="none" stroke="#fbbf24" stroke-width="2.2"/>
+    <text class="lbl" x="152" y="-14" fill="#fbbf24">α_tilt</text>
+
+    <!-- Camera axis labels (well inside right border x=940 -> local x<=338) -->
+    <text class="lbl" x="184" y="-82" fill="#34d399">+z_cv (Optical axis)</text>
+    <text class="lbl-sm" x="114" y="64" fill="#f87171">+y_cv (Image down)</text>
+    <text class="sub" x="154" y="-114">Gate center p_cv</text>
+    <circle cx="212" cy="-59" r="4.5" fill="#fbbf24"/>
+  </g>
+
+  <!-- Extrinsic equation box -->
+  <rect x="506" y="346" width="418" height="56" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text class="eq" x="520" y="369">p_b = R_y(α_tilt) P_(cv→mod) p_cv + t_camᵇ</text>
+  <text class="sub" x="520" y="391">OpenCV (+x right, +y down, +z fwd) → FRD (+x fwd, +y right, +z down)</text>
+</svg>

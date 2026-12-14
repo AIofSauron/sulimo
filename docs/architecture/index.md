@@ -17,9 +17,9 @@ Deep technical documentation for engineers and researchers exploring how Sulimo 
 
 | Subsystem | Pages |
 |---|---|
-| **State Estimation & FC Link** | [Estimation (15-State ESKF)](estimation.md), [The FC Link (MSP / Betaflight)](fc-link.md), [Logging & Provenance](logging.md) |
-| **Guidance, Control & Mapping** | [Control (SE(3) / SO(3))](control.md), [Mapping & Guidance](mapping-guidance.md), [Course Mapping (Gate SLAM)](course-mapping.md) |
-| **Perception** | [Vision Pipeline](vision.md), [Main Net Real-Time Runtime](mlnet-realtime.md), [GSC Real-Time Runtime](gsc-realtime.md) |
+| **State Estimation & FC Link** | [Estimation (15-State ESKF)](estimation.md), [State Estimation Mathematics](estimation-math.md), [The FC Link (MSP / Betaflight)](fc-link.md), [Logging & Provenance](logging.md) |
+| **Guidance, Control & Mapping** | [Control (SE(3) / SO(3))](control.md), [Control & Trajectory Mathematics](control-math.md), [Mapping & Guidance](mapping-guidance.md), [Course Mapping (Gate SLAM)](course-mapping.md) |
+| **Perception** | [Vision Pipeline](vision.md), [Main Net Real-Time Runtime](mlnet-realtime.md), [GSC Real-Time Runtime](gsc-realtime.md) *(mathematical derivation page planned)* |
 | **Simulation & Physics** | [Simulator Architecture](simulator.md), [First-Principles Quadcopter Plant](quad-model.md) |
 
 Looking for experimental perception probes, historical C++ port notes, or the 2026 Finals fleet records? See [Competition Fleet & Research Notes](../history/index.md).
