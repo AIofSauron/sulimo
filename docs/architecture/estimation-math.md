@@ -26,6 +26,8 @@ flowchart LR
 
 ## 1. State, Error-State & Augmented Manifold Definitions (`eskf15_core`)
 
+![World NED, Body FRD, and Camera Lever Arm Extrinsics](../assets/math_frames_camera_tilt.svg)
+
 ### 1.1 Nominal, Error, and Colored-Bias States
 
 Sulimo estimates a **16-DOF nominal state** $\mathbf{x}$ (`eskf15_core.hpp:42-43, 277`) paired with a **15-dimensional tangent-space error state** $\delta\mathbf{x} \in \mathbb{R}^{15}$:
@@ -113,6 +115,35 @@ I_3 & I_3 \Delta t & -\frac{1}{2} R_{\mathrm{eff}} S_a M\,\Delta t^2 & -\frac{1}
 $$
 
 Compared to first-order Solà Eq. (270), $F_x$ retains five exact discrete terms: (1) $-J_r D_k \Delta t$ on gyro bias, (2) half-step rotation $M$ on attitude-to-velocity/position coupling, (3) gyro-bias-to-velocity/position coupling through $R_{\mathrm{eff}}$, (4) $\Delta t^2$ position sensitivity blocks, and (5) calibration diagonals $D_{s_a}, D_k$.
+
+??? note "Full Derivation: Exact Discrete Error-State Transition Matrix $F_x$"
+    Let true quantities satisfy $\mathbf{p}_t = \mathbf{p} + \delta\mathbf{p}$, $\mathbf{v}_t = \mathbf{v} + \delta\mathbf{v}$, $R_t = R\exp([\delta\boldsymbol{\theta}]_\times)$, $\mathbf{a}_{b,t} = \mathbf{a}_b + \delta\mathbf{a}_b$, $\mathbf{w}_{b,t} = \mathbf{w}_b + \delta\mathbf{w}_b$.
+
+    1. **Attitude error block ($\delta\boldsymbol{\theta}_{k+1}$):** With true calibrated rate $\mathbf{w}_{c,t} = \mathbf{w}_c - D_k \delta\mathbf{w}_b$ and step increment $\delta\boldsymbol{\theta}_{\mathrm{step},t} = \delta\boldsymbol{\theta}_{\mathrm{step}} - D_k\delta\mathbf{w}_b \Delta t$:
+
+        $$
+        R_{k+1}\exp([\delta\boldsymbol{\theta}_{k+1}]_\times) = R_k \exp([\delta\boldsymbol{\theta}_k]_\times) \exp([\delta\boldsymbol{\theta}_{\mathrm{step}} - D_k\delta\mathbf{w}_b\Delta t]_\times).
+        $$
+
+        Left-multiplying by $R_{k+1}^T = R_\Delta^T R_k^T$ (where $R_\Delta = \exp([\delta\boldsymbol{\theta}_{\mathrm{step}}]_\times)$) and applying the adjoint identity $R_\Delta^T \exp([\delta\boldsymbol{\theta}_k]_\times) R_\Delta = \exp([R_\Delta^T \delta\boldsymbol{\theta}_k]_\times)$ plus the right-Jacobian linearization $\exp([\boldsymbol{\phi} + \delta\boldsymbol{\phi}]_\times) \approx \exp([\boldsymbol{\phi}]_\times)\exp([J_r(\boldsymbol{\phi})\delta\boldsymbol{\phi}]_\times)$ yields:
+
+        $$
+        \delta\boldsymbol{\theta}_{k+1} = R_\Delta^T \delta\boldsymbol{\theta}_k - J_r(\delta\boldsymbol{\theta}_{\mathrm{step}}) D_k \Delta t\,\delta\mathbf{w}_b.
+        $$
+
+    2. **Half-step attitude perturbation ($\delta\boldsymbol{\theta}_{1/2}$):** Applying the exact same identity over $\frac{1}{2}\delta\boldsymbol{\theta}_{\mathrm{step}}$ gives:
+
+        $$
+        \delta\boldsymbol{\theta}_{1/2} = M\,\delta\boldsymbol{\theta}_k - \frac{1}{2} J_{r,h} D_k \Delta t\,\delta\mathbf{w}_b, \qquad M = R\!\left(\operatorname{Exp}\!\left(\tfrac{1}{2}\delta\boldsymbol{\theta}_{\mathrm{step}}\right)\right)^T.
+        $$
+
+    3. **World acceleration perturbation ($\delta\mathbf{a}_w$):** Perturbing $\mathbf{a}_{w,t} = R_{\mathrm{eff}}(I_3 + [\delta\boldsymbol{\theta}_{1/2}]_\times)(\mathbf{a}_{\mathrm{eff}} - D_{s_a}\delta\mathbf{a}_b) + \mathbf{g}_{\mathrm{NED}}$ to first order and using $[\delta\boldsymbol{\theta}_{1/2}]_\times \mathbf{a}_{\mathrm{eff}} = -[\mathbf{a}_{\mathrm{eff}}]_\times \delta\boldsymbol{\theta}_{1/2} = -S_a \delta\boldsymbol{\theta}_{1/2}$:
+
+        $$
+        \delta\mathbf{a}_w = -R_{\mathrm{eff}} S_a M\,\delta\boldsymbol{\theta}_k - R_{\mathrm{eff}} D_{s_a}\,\delta\mathbf{a}_b + \frac{1}{2} R_{\mathrm{eff}} S_a J_{r,h} D_k \Delta t\,\delta\mathbf{w}_b.
+        $$
+
+    4. **Velocity & position blocks:** Substituting $\delta\mathbf{a}_w$ into $\delta\mathbf{v}_{k+1} = \delta\mathbf{v}_k + \delta\mathbf{a}_w \Delta t$ and $\delta\mathbf{p}_{k+1} = \delta\mathbf{p}_k + \delta\mathbf{v}_k \Delta t + \frac{1}{2}\delta\mathbf{a}_w \Delta t^2$ reproduces every block of $F_x$ in `eskf15_core.cpp:449-504` verbatim.
 
 Covariance and optional `ColoredBias` states propagate via (`eskf15_core.cpp:507-580`):
 
@@ -202,6 +233,8 @@ $$
 
 ### 4.3 Range-vs-Transverse Noise, View-Correlated Deweighting & R5 Ray Inflation
 
+![Anisotropic PnP Uncertainty, R5 Inflation, Bearing-Only and GSC Subspace](../assets/math_pnp_anisotropic_cov.svg)
+
 Monocular PnP depth error scales quadratically/anisotropically along the viewing ray while lateral pixel error remains much tighter. With camera ray $\mathbf{p}_c = \mathbf{p}_b - \mathbf{t}_{\mathrm{cam}}^b$, range $r = \|\mathbf{p}_c\|$, and unit ray $\mathbf{u} = \mathbf{p}_c / r$ (`map_fusion.cpp:283-354`):
 
 $$
@@ -264,6 +297,31 @@ $$
 | **FC level anchor** | $[-\sin\theta, \sin\phi\cos\theta, \cos\phi\cos\theta]^T - R^T\mathbf{e}_3$ | $H_\theta = [R^T\mathbf{e}_3]_\times$ | $\sin^2(10^\circ) I_3$, `dof = 2` (off in flight in `course.yaml`) |
 
 On arming (`set_armed`), $P_{a_{b,z} a_{b,z}}$ is inflated to $(3.0 \times 0.10)^2 = 0.09\ \mathrm{(m/s^2)^2}$ (clearing cross-covariances) to absorb props-on vertical vibration rectification (`eskf15_core.cpp:759-777`).
+
+??? note "Full Derivation: Landmark Jacobian $H$ and ZYX Euler Yaw Jacobian $H_{\theta,\psi}$"
+    1. **Landmark body-frame Jacobian $H$:** For fixed world landmark $\mathbf{p}_L^w$, substitute $R_t^T = \exp(-[\delta\boldsymbol{\theta}]_\times) R^T \approx (I_3 - [\delta\boldsymbol{\theta}]_\times) R^T$ and $\mathbf{p}_t^w = \mathbf{p}^w + \delta\mathbf{p}$ into $\mathbf{h}(\mathbf{x}_t) = R_t^T(\mathbf{p}_L^w - \mathbf{p}_t^w)$:
+
+        $$
+        \mathbf{h}(\mathbf{x} \oplus \delta\mathbf{x}) \approx (I_3 - [\delta\boldsymbol{\theta}]_\times)\big(\mathbf{h}_0 - R^T\delta\mathbf{p}\big) \approx \mathbf{h}_0 - R^T\delta\mathbf{p} - [\delta\boldsymbol{\theta}]_\times \mathbf{h}_0 = \mathbf{h}_0 - R^T\delta\mathbf{p} + [\mathbf{h}_0]_\times \delta\boldsymbol{\theta},
+        $$
+
+        since $-[\mathbf{a}]_\times \mathbf{b} = +[\mathbf{b}]_\times \mathbf{a}$. The exact same perturbation applies to any world unit vector $\mathbf{n}_L$ observed in body frame ($\mathbf{h}_0 = R^T\mathbf{n}_L$), yielding $H_\theta = [\mathbf{h}_0]_\times$ for gate normals, pad gravity, and FC level updates.
+
+    2. **ZYX Euler yaw Jacobian $H_{\theta,\psi}$:** For intrinsic ZYX Euler angles $R = R_z(\psi) R_y(\theta) R_x(\phi)$, the body-frame angular velocity relates to Euler rates via:
+
+        $$
+        \boldsymbol{\omega} = \begin{bmatrix} \dot{\phi} \\ 0 \\ 0 \end{bmatrix} + R_x(-\phi)\begin{bmatrix} 0 \\ \dot{\theta} \\ 0 \end{bmatrix} + R_x(-\phi)R_y(-\theta)\begin{bmatrix} 0 \\ 0 \\ \dot{\psi} \end{bmatrix}
+        = \begin{bmatrix} 1 & 0 & -\sin\theta \\ 0 & \cos\phi & \sin\phi\cos\theta \\ 0 & -\sin\phi & \cos\phi\cos\theta \end{bmatrix}
+        \begin{bmatrix} \dot{\phi} \\ \dot{\theta} \\ \dot{\psi} \end{bmatrix}.
+        $$
+
+        Inverting the lower-right $2\times 2$ block for $\delta\psi$ in terms of body-frame infinitesimal rotation $\delta\boldsymbol{\theta} = \boldsymbol{\omega}\,dt$ yields the third row directly:
+
+        $$
+        \delta\psi = \frac{\sin\phi}{\cos\theta}\,\delta\theta_y + \frac{\cos\phi}{\cos\theta}\,\delta\theta_z \implies H_{\theta,\psi} = \begin{bmatrix} 0 & \dfrac{\sin\phi}{\cos\theta} & \dfrac{\cos\phi}{\cos\theta} \end{bmatrix},
+        $$
+
+        matching `yaw_H` in `eskf15_orch.cpp:240` (with singularity guard $|\cos\theta| \ge 10^{-6}$).
 
 ---
 
@@ -329,6 +387,27 @@ $$
 $$
 G = \operatorname{blkdiag}\!\left(I_6,\ I_3 - \left[\tfrac{1}{2}\delta\boldsymbol{\theta}\right]_\times,\ I_6\right), \qquad P \leftarrow \operatorname{sym}(G P_1 G^T).
 $$
+
+??? note "Full Derivation: Schmidt Consider Projection & Covariance Invariance"
+    Suppose $C \in \mathbb{R}^{15\times c}$ has orthonormal columns ($C^T C = I_c$) spanning unobservable or consider directions (e.g., the vertical stack axis $\hat{\mathbf{a}}$ between `9t` and `9b`).
+
+    1. **Zero state update along $C$:** Setting $K_s = (I - C C^T) K$ gives:
+
+        $$
+        C^T K_s = C^T(I - C C^T)K = (C^T - C^T)K = 0 \implies C^T \delta\mathbf{x} = C^T K_s \mathbf{r} = \mathbf{0}.
+        $$
+
+    2. **Exact covariance invariance along $C$:** Substituting $K_s$ into the Joseph-form update $P_1 = (I - K_s H) P_0 (I - K_s H)^T + K_s V K_s^T$ and projecting left and right by $C^T$ and $C$:
+
+        $$
+        C^T (I - K_s H) = C^T - (C^T K_s) H = C^T,
+        $$
+
+        $$
+        C^T P_1 C = C^T P_0 C + (C^T K_s) V (K_s^T C) = C^T P_0 C.
+        $$
+
+        Meanwhile, cross-covariances $C^T P_1 (I - C C^T) = C^T P_0 (I - K_s H)^T (I - C C^T)$ remain consistent, $P_1$ remains strictly positive semi-definite (unlike the standard $(I - K H)P_0$ shortcut, which can lose symmetry/PSD when $K$ is modified!), and the innovation covariance $S = H P_0 H^T + V$ still reflects the full prior uncertainty along $C$.
 
 ---
 

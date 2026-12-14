@@ -35,6 +35,8 @@ flowchart LR
 
 ## 1. Coordinate Frames, Rigid-Body Dynamics & Conventions
 
+![World NED vs Body FRD and Camera Mount Extrinsics](../assets/math_frames_camera_tilt.svg)
+
 | Symbol | Definition | Frame / Convention | Source |
 |---|---|---|---|
 | $\mathcal{W}$ | World frame (NED) | $+x$ North ($\mathbf{e}_1$), $+y$ East ($\mathbf{e}_2$), $+z$ Down ($\mathbf{e}_3 = [0,0,1]^T$). Altitude up is $-p_z$. | `flatness.hpp:6-16` |
@@ -117,6 +119,22 @@ Accumulating overlapping $2r \times 2r$ blocks $A_i^{-T} Q_i A_i^{-1}$ into the 
 $$
 \mathbf{d}_P^* = -R_{PP}^{-1} R_{PF}\,\mathbf{d}_F, \qquad \mathbf{c}_i = A_i^{-1} \begin{bmatrix} \mathbf{d}_i \\ \mathbf{d}_{i+1} \end{bmatrix}.
 $$
+
+??? note "Full Derivation: Endpoint-Derivative QP Reduction (Richter et al. 2016)"
+    1. **Cost in segment coefficients:** On segment $i$ with $p_i(t) = \sum_{j=0}^{2r-1} c_{i,j} t^j$, the $r$-th derivative is $p_i^{(r)}(t) = \sum_{j=r}^{2r-1} \frac{j!}{(j-r)!} c_{i,j} t^{j-r}$. Squaring and integrating over $[0, T_i]$ yields:
+
+        $$
+        \int_0^{T_i} \big(p_i^{(r)}(t)\big)^2 dt = \sum_{a=r}^{2r-1}\sum_{b=r}^{2r-1} c_{i,a} c_{i,b} \frac{a!}{(a-r)!}\frac{b!}{(b-r)!} \int_0^{T_i} t^{a+b-2r}\,dt = \mathbf{c}_i^T Q_i \mathbf{c}_i.
+        $$
+
+    2. **Change of variables to knot derivatives:** Evaluating derivatives $0\dots r-1$ at $t=0$ and $t=T_i$ gives the linear bijection $A_i \mathbf{c}_i = [\mathbf{d}_i;\,\mathbf{d}_{i+1}]$. Substituting $\mathbf{c}_i = A_i^{-1}[\mathbf{d}_i;\,\mathbf{d}_{i+1}]$ transforms the segment cost into $[\mathbf{d}_i^T,\ \mathbf{d}_{i+1}^T]\,(A_i^{-T} Q_i A_i^{-1})\,[\mathbf{d}_i;\,\mathbf{d}_{i+1}]$. Because adjacent segments share the exact same knot vector $\mathbf{d}_i$, $C^{r-1}$ continuity is satisfied *automatically* by construction without Lagrange multipliers.
+    3. **Unconstrained optimality:** Permuting the assembled global vector $\mathbf{D}$ into fixed values $\mathbf{d}_F$ and free interior derivatives $\mathbf{d}_P$ gives:
+
+        $$
+        J(\mathbf{d}_P) = \begin{bmatrix} \mathbf{d}_F^T & \mathbf{d}_P^T \end{bmatrix} \begin{bmatrix} R_{FF} & R_{FP} \\ R_{PF} & R_{PP} \end{bmatrix} \begin{bmatrix} \mathbf{d}_F \\ \mathbf{d}_P \end{bmatrix} = \mathbf{d}_F^T R_{FF}\mathbf{d}_F + 2\mathbf{d}_P^T R_{PF}\mathbf{d}_F + \mathbf{d}_P^T R_{PP}\mathbf{d}_P.
+        $$
+
+        Since $R_{PP} \succ 0$ is symmetric positive definite for all $T_i > 0$, setting $\nabla_{\mathbf{d}_P} J = 2(R_{PF}\mathbf{d}_F + R_{PP}\mathbf{d}_P) = \mathbf{0}$ yields the unique global minimizer $\mathbf{d}_P^* = -R_{PP}^{-1} R_{PF}\mathbf{d}_F$.
 
 ### 2.3 Gate Keyframes, Time Allocation & Collision Repair
 
@@ -231,6 +249,36 @@ A\dot{\boldsymbol{\omega}}_{\mathrm{up}} = \begin{bmatrix}
 $$
 
 Finally, map back to NED/FRD: $R = C R_{\mathrm{up}} C$, $\boldsymbol{\omega} = C\boldsymbol{\omega}_{\mathrm{up}}$, $\dot{\boldsymbol{\omega}} = C\dot{\boldsymbol{\omega}}_{\mathrm{up}}$. Because Betaflight executes the inner 4 kHz PID torque loop, `Se3Tracker::step` consumes $(R, c, \boldsymbol{\omega})$ and leaves torque generation to the FC.
+
+??? note "Full Derivation: Differential Flatness Body-Rate System $A\boldsymbol{\omega} = \mathbf{b}$ (Faessler et al. 2018)"
+    Starting from the $z$-up translational dynamics $\mathbf{a} + g\mathbf{z}_W + \mathbf{f}_q = c\mathbf{z}_B - R D R^T \mathbf{v}$:
+
+    1. **Attitude axes ($\mathbf{x}_B, \mathbf{y}_B, \mathbf{z}_B$):** Rearranging yields $\mathbf{a} + g\mathbf{z}_W + d_x\mathbf{v} + \mathbf{f}_q = c\mathbf{z}_B + R(d_x I_3 - D)R^T\mathbf{v}$. Because the $x_B$-component of $(d_x I_3 - D)$ is zero, $\boldsymbol{\alpha} = \mathbf{a} + g\mathbf{z}_W + d_x\mathbf{v} + \mathbf{f}_q$ lies entirely in the $(\mathbf{y}_B, \mathbf{z}_B)$ plane (orthogonal to $\mathbf{x}_B$). Combined with the heading constraint $\mathbf{y}_C \cdot \mathbf{x}_B = 0$, $\mathbf{x}_B$ must be orthogonal to both $\mathbf{y}_C$ and $\boldsymbol{\alpha}$, giving $\mathbf{x}_B = (\mathbf{y}_C \times \boldsymbol{\alpha})/\|\mathbf{y}_C \times \boldsymbol{\alpha}\|$. Identically, $\boldsymbol{\beta} = \mathbf{a} + g\mathbf{z}_W + d_y\mathbf{v} + \mathbf{f}_q$ has zero $\mathbf{y}_B$-component, so $\mathbf{y}_B = (\boldsymbol{\beta} \times \mathbf{x}_B)/\|\boldsymbol{\beta} \times \mathbf{x}_B\|$ and $\mathbf{z}_B = \mathbf{x}_B \times \mathbf{y}_B$.
+    2. **Differentiating translational dynamics (rows 1 & 2 of $A\boldsymbol{\omega} = \mathbf{b}$):** Differentiating $\mathbf{a} + \mathbf{f}_q = c\mathbf{z}_B - g\mathbf{z}_W - R D R^T \mathbf{v}$ using $\dot{R} = R[\boldsymbol{\omega}]_\times$ and $\dot{\mathbf{z}}_B = \omega_y \mathbf{x}_B - \omega_x \mathbf{y}_B$:
+
+        $$
+        \mathbf{j} + \dot{\mathbf{f}}_q = \dot{c}\mathbf{z}_B + c(\omega_y\mathbf{x}_B - \omega_x\mathbf{y}_B) - R([\boldsymbol{\omega}]_\times D + D[\boldsymbol{\omega}]_\times^T)R^T\mathbf{v} - R D R^T\mathbf{a}.
+        $$
+
+        Projecting onto $\mathbf{x}_B$ (where $\mathbf{x}_B^T R = \mathbf{e}_1^T$) and noting $\mathbf{e}_1^T([\boldsymbol{\omega}]_\times D - D[\boldsymbol{\omega}]_\times)\mathbf{v}_B = (d_z - d_x)\omega_y v_z + (d_x - d_y)\omega_z v_y$ produces Row 1:
+
+        $$
+        \big(c - (d_z - d_x)v_z\big)\omega_y - (d_x - d_y)v_y\omega_z = \mathbf{x}_B\cdot(\mathbf{j} + \dot{\mathbf{f}}_q) + d_x(\mathbf{x}_B\cdot\mathbf{a}).
+        $$
+
+        Projecting onto $-\mathbf{y}_B$ produces Row 2 identically:
+
+        $$
+        \big(c + (d_y - d_z)v_z\big)\omega_x + (d_x - d_y)v_x\omega_z = -\mathbf{y}_B\cdot(\mathbf{j} + \dot{\mathbf{f}}_q) - d_y(\mathbf{y}_B\cdot\mathbf{a}).
+        $$
+
+    3. **Differentiating the heading constraint (row 3):** Differentiating $\mathbf{y}_C \cdot \mathbf{x}_B = 0$ with $\dot{\mathbf{y}}_C = -\dot{\psi}\mathbf{x}_C$ and $\dot{\mathbf{x}}_B = \omega_z \mathbf{y}_B - \omega_y \mathbf{z}_B$ yields:
+
+        $$
+        (-\mathbf{y}_C\cdot\mathbf{z}_B)\omega_y + (\mathbf{y}_C\cdot\mathbf{y}_B)\omega_z = \dot{\psi}(\mathbf{x}_C\cdot\mathbf{x}_B),
+        $$
+
+        where $\mathbf{y}_C\cdot\mathbf{y}_B = \|\mathbf{y}_C \times \mathbf{z}_B\| = \gamma_{yz}$ because $\mathbf{y}_C \perp \mathbf{x}_B$. Differentiating one order further yields $A\dot{\boldsymbol{\omega}} = \mathbf{b}_d$ with the exact same coefficient matrix $A$.
 
 ### 3.2 Singularity-Free Inverted Flatness (`flat_ref_continuous`)
 
@@ -360,6 +408,8 @@ $$
 
 ## 6. Tilt-Prioritized SO(3) Attitude Control, Recovery & Rate Inversion
 
+![Tilt-Prioritized SO(3) Attitude Control and Upright Thrust Cone](../assets/math_tilt_prioritized_so3.svg)
+
 ```mermaid
 flowchart TB
     F["Desired Thrust Vector F"] --> MODE{"Tilt-Prioritized or<br/>Full-Att / Inverted?"}
@@ -404,6 +454,38 @@ $$
 At an exact $180^\circ$ flip ($n_{wz} \le 10^{-6}$, $\mathbf{q}_e \approx [0, q_x, q_y, 0]^T$), yaw is unobservable and $\boldsymbol{\omega}_{\mathrm{fb}} = [2 k_{rp} q_x,\ 2 k_{rp} q_y,\ 0]^T$ devotes 100% of control authority to restoring tilt.
 
 *(In legacy upright-only mode without `tilt_prioritized`, Sulimo uses the Lee 2010 matrix error $\mathbf{e}_R = \frac{1}{2}(R_{\mathrm{des}}^T R - R^T R_{\mathrm{des}})^\vee$ with $\boldsymbol{\omega}_{\mathrm{fb}} = -\operatorname{diag}(k_R, k_R, k_{R,\mathrm{yaw}})\,\mathbf{e}_R$.)*
+
+??? note "Full Derivation: Reduced-Attitude vs. Yaw Quaternion Factorization (Brescianini & D'Andrea 2018)"
+    We seek unit quaternions $\mathbf{q}_{e,\mathrm{red}} = [r_w, r_x, r_y, 0]^T$ (pure tilt, zero body-$z$ component) and $\mathbf{q}_{e,\mathrm{yaw}} = [y_w, 0, 0, y_z]^T$ (pure yaw about body-$z$) such that $\mathbf{q}_e = \mathbf{q}_{e,\mathrm{red}} \otimes \mathbf{q}_{e,\mathrm{yaw}}$.
+
+    1. **Direct Hamilton product:** Expanding $\mathbf{q}_{e,\mathrm{red}} \otimes \mathbf{q}_{e,\mathrm{yaw}}$ gives:
+
+        $$
+        \begin{bmatrix} q_w \\ q_x \\ q_y \\ q_z \end{bmatrix}
+        =
+        \begin{bmatrix} r_w y_w \\ r_x y_w + r_y y_z \\ r_y y_w - r_x y_z \\ r_w y_z \end{bmatrix}.
+        $$
+
+    2. **Solving for $\mathbf{q}_{e,\mathrm{yaw}}$:** From rows 1 and 4, $q_w^2 + q_z^2 = r_w^2(y_w^2 + y_z^2) = r_w^2$, so $r_w = n_{wz} = \sqrt{q_w^2 + q_z^2} > 0$, immediately yielding:
+
+        $$
+        y_w = \frac{q_w}{n_{wz}}, \qquad y_z = \frac{q_z}{n_{wz}} = \sin\!\left(\frac{\Delta\psi}{2}\right).
+        $$
+
+    3. **Solving for $(r_x, r_y)$:** Right-multiplying $\mathbf{q}_{e,\mathrm{red}} = \mathbf{q}_e \otimes \mathbf{q}_{e,\mathrm{yaw}}^*$ gives:
+
+        $$
+        \begin{bmatrix} r_x \\ r_y \end{bmatrix}
+        =
+        \begin{bmatrix} y_w & -y_z \\ y_z & y_w \end{bmatrix}
+        \begin{bmatrix} q_x \\ q_y \end{bmatrix}
+        =
+        \frac{1}{n_{wz}}
+        \begin{bmatrix} q_w q_x - q_y q_z \\ q_w q_y + q_x q_z \end{bmatrix}.
+        $$
+
+        One can check $r_w^2 + r_x^2 + r_y^2 = n_{wz}^2 + (q_x^2 + q_y^2) = \|\mathbf{q}_e\|^2 = 1$ and $r_z = (q_z q_w - q_w q_z)/n_{wz} = 0$ identically.
+    4. **Rate feedback equivalence:** For small angle errors, $2 r_x \approx \delta\phi$, $2 r_y \approx \delta\theta$, and $2 y_z \approx \delta\psi$, so $\boldsymbol{\omega}_{\mathrm{fb}} = [2 k_{rp} r_x,\, 2 k_{rp} r_y,\, 2 k_{\mathrm{yaw}} y_z]^T$ matches linear PD gains $(k_{rp}, k_{\mathrm{yaw}})$ while remaining globally well-defined and prioritizing tilt over yaw even at large yaw errors.
 
 ### 6.2 Gimbal-Lock-Free SO(3) Inverted Recovery (`RateLevel`, `so3_upright_rates`)
 

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">Anisotropic Monocular PnP Uncertainty, R5 Ray Inflation, Bearing-Only and GSC Subspace Updates</title>
+  <desc id="desc">Two-panel geometric diagram showing anisotropic PnP range-vs-transverse error ellipse and R5 along-ray inflation on the left, and bearing-only orthogonal projection plus GSC rank-k subspace and Schmidt consider directions on the right.</desc>
+  <defs>
+    <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #162033; stroke: #334155; stroke-width: 1.5; }
+      .heading { font: 700 16px 'Segoe UI', Roboto, Arial, sans-serif; fill: #f8fafc; }
+      .sub { font: 500 11.5px 'Segoe UI', Roboto, Arial, sans-serif; fill: #94a3b8; }
+      .lbl { font: 600 12.5px 'Segoe UI', Roboto, Arial, sans-serif; fill: #e2e8f0; }
+      .lbl-sm { font: 500 11.5px 'Segoe UI', Roboto, Arial, sans-serif; fill: #cbd5e1; }
+      .eq { font: 600 12.5px 'Consolas', 'Roboto Mono', monospace; fill: #c7d2fe; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="440" rx="14"/>
+  <rect x="0" y="0" width="960" height="5" fill="#6366f1" rx="2"/>
+
+  <!-- Left Panel: Anisotropic PnP Covariance & R5 Ray Inflation -->
+  <rect class="panel" x="20" y="22" width="450" height="396" rx="10"/>
+  <text class="heading" x="38" y="48">1. Anisotropic PnP Noise &amp; R5 Ray Inflation</text>
+  <text class="sub" x="38" y="68">Tight transverse bearing σ_t vs. elongated depth uncertainty σ_r along ray u</text>
+
+  <!-- Drone camera icon at bottom-left -->
+  <g transform="translate(78, 272)">
+    <polygon points="0,0 -18,-10 -18,10" fill="#312e81" stroke="#38bdf8" stroke-width="2"/>
+    <circle cx="0" cy="0" r="4" fill="#38bdf8"/>
+    <text class="lbl-sm" x="-38" y="28">Camera</text>
+    <text class="sub" x="-36" y="44">(t_camᵇ)</text>
+
+    <!-- Viewing ray u to gate -->
+    <line x1="4" y1="-2" x2="294" y2="-118" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <line x1="8" y1="-3" x2="88" y2="-35" stroke="#38bdf8" stroke-width="2.6" marker-end="url(#arr-sky)"/>
+    <text class="lbl" x="48" y="-48" fill="#38bdf8">unit ray u</text>
+
+    <!-- Gate center & rotated covariance ellipses -->
+    <g transform="translate(224, -90) rotate(-22)">
+      <!-- R5 Inflated radial ellipse -->
+      <ellipse cx="0" cy="0" rx="112" ry="26" fill="#f87171" fill-opacity="0.12" stroke="#f87171" stroke-width="2" stroke-dasharray="6,4"/>
+      <!-- Nominal V0 ellipse -->
+      <ellipse cx="0" cy="0" rx="68" ry="24" fill="#6366f1" fill-opacity="0.25" stroke="#818cf8" stroke-width="2.2"/>
+      <!-- Transverse sigma_t arrow -->
+      <line x1="0" y1="0" x2="0" y2="-24" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr-emerald)"/>
+      <!-- Radial sigma_r arrow -->
+      <line x1="0" y1="0" x2="66" y2="0" stroke="#fbbf24" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+      <!-- Gate bar icon -->
+      <rect x="-4" y="-38" width="8" height="76" rx="2" fill="none" stroke="#e2e8f0" stroke-width="1.8" opacity="0.65"/>
+      <circle cx="0" cy="0" r="4.5" fill="#f8fafc"/>
+    </g>
+
+    <!-- Cleanly separated upright labels -->
+    <text class="lbl" x="92" y="-128" fill="#34d399">σ_t (transverse)</text>
+    <text class="lbl" x="260" y="-60" fill="#fbbf24">σ_r (range)</text>
+    <text class="lbl-sm" x="242" y="-164" fill="#f87171">R5 inflation when</text>
+    <text class="lbl-sm" x="242" y="-148" fill="#f87171">r_a² / S_a &gt; 3.841</text>
+    <text class="sub" x="116" y="-8">View-corr temporal factor f ≥ 1 scales V ← f V₀</text>
+  </g>
+
+  <rect x="36" y="346" width="418" height="56" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text class="eq" x="48" y="369">V₀ = σ_t² I₃ + (σ_r² − σ_t²) u uᵀ + M_body</text>
+  <text class="sub" x="48" y="391">R5 inflates along u uᵀ only — lateral gate bearing stays uncorrupted</text>
+
+  <!-- Right Panel: Bearing-Only & GSC Partial Subspace -->
+  <rect class="panel" x="490" y="22" width="450" height="396" rx="10"/>
+  <text class="heading" x="508" y="48">2. Bearing-Only &amp; GSC Rank-k Subspaces</text>
+  <text class="sub" x="508" y="68">Projecting out unobservable depth or stacked-gate ambiguity</text>
+
+  <!-- Top half: Bearing-only projection -->
+  <text class="lbl" x="512" y="100" fill="#38bdf8">A. Bearing-Only Update (r &gt; 18 m or untrusted PnP)</text>
+  <g transform="translate(534, 170)">
+    <circle cx="0" cy="0" r="4" fill="#38bdf8"/>
+    <text class="sub" x="-16" y="20">Cam</text>
+    <!-- Measured ray u -->
+    <line x1="0" y1="0" x2="310" y2="-40" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arr-sky)"/>
+    <text class="lbl-sm" x="296" y="-48" fill="#38bdf8">ray u</text>
+    <!-- Predicted gate h_c -->
+    <line x1="0" y1="0" x2="230" y2="18" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-slate)"/>
+    <circle cx="230" cy="18" r="4.5" fill="#94a3b8"/>
+    <text class="lbl-sm" x="240" y="24">predicted h_c</text>
+    <!-- Orthogonal projection p_proj -->
+    <circle cx="224" cy="-29" r="4.5" fill="#34d399"/>
+    <line x1="230" y1="16" x2="224" y2="-25" stroke="#34d399" stroke-width="2.6" marker-end="url(#arr-emerald)"/>
+    <text class="lbl-sm" x="236" y="-6" fill="#34d399">y = −(I−uuᵀ)h_c</text>
+    <text class="sub" x="52" y="-38">d_along = uᵀ h_c  (σ_r = 50 m)</text>
+  </g>
+
+  <line x1="510" y1="210" x2="920" y2="210" stroke="#334155" stroke-width="1.2"/>
+
+  <!-- Bottom half: GSC Partial Subspace & Stack Schmidt Consider -->
+  <text class="lbl" x="512" y="234" fill="#a78bfa">B. Close-Range GSC Subspace &amp; 9t/9b Schmidt Consider</text>
+  <g transform="translate(546, 286)">
+    <!-- Stacked gates 9t / 9b -->
+    <rect x="0" y="-40" width="46" height="35" fill="none" stroke="#f87171" stroke-width="2.5"/>
+    <rect x="0" y="-1" width="46" height="35" fill="none" stroke="#f87171" stroke-width="2.5"/>
+    <text class="lbl-sm" x="15" y="-18">9t</text>
+    <text class="lbl-sm" x="15" y="21">9b</text>
+
+    <!-- Stack consider axis a_hat -->
+    <line x1="68" y1="30" x2="68" y2="-36" stroke="#fbbf24" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+    <text class="lbl-sm" x="78" y="-24" fill="#fbbf24">Consider axis â</text>
+    <text class="sub" x="78" y="-8">(Cᵀ K = 0: zero vertical</text>
+    <text class="sub" x="78" y="8">state/cov collapse)</text>
+
+    <!-- Well-observed horizontal subspace U -->
+    <line x1="244" y1="-2" x2="344" y2="-2" stroke="#34d399" stroke-width="2.8" marker-end="url(#arr-emerald)"/>
+    <line x1="244" y1="-2" x2="294" y2="-36" stroke="#34d399" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
+    <text class="lbl-sm" x="242" y="20" fill="#34d399">Observed subspace U</text>
+    <text class="sub" x="242" y="36">(√λ_q ≤ 0.5 m, H_k = Uᵀ H)</text>
+  </g>
+
+  <rect x="506" y="346" width="418" height="56" rx="6" fill="#0f172a" stroke="#334155"/>
+  <text class="eq" x="520" y="369">H_k = Uᵀ H,   K_schmidt = (I − C Cᵀ) K</text>
+  <text class="sub" x="520" y="391">Joseph form guarantees Cᵀ P_post C = Cᵀ P₀ C along unobservable axis</text>
+</svg>
