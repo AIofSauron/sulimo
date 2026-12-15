@@ -38,7 +38,7 @@ Canonical definitions for the coordinate frames, acronyms, detector modes, and f
 |---|---|
 | **`ml_gsc`** *(default)* | Production GPU perception mode (`ml_gsc_node`): runs the TensorRT FP16 main gate-corner network and INT8 QAT GSC concurrently on two CUDA streams inside one process at 30+ fps on Jetson Orin NX. |
 | **RTMO / DCC** | The main learned gate-corner detector architecture (`sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx`) with CPU Dynamic Coordinate Classification (`rtmo_dcc_cpu`) decode. |
-| **GSC** | **Gate Segment Classifier** (`gsc_e2l_640x384.qb_int8.onnx`): INT8 quantized neural network producing partial close-range gate-edge sightings when the aircraft is too close to see all four corners. |
+| **GSC** | The out-of-frame gate net (`gsc_e2l_640x384.qb_int8.onnx`), named for the dense **gate-surface coordinates** it predicts per image cell: INT8 quantized neural network producing partial close-range gate sightings when the aircraft is too close to see all four corners. |
 | **`v3`** | Zero-GPU classical C++ gate detector (`vision_node`, color/contour/PnP). Used for CPU-only Gazebo simulation and hardware-free testing with zero ONNX weights. |
 | **`v1pv2`** | Earlier classical two-stage detector retained for historical replay comparison (`v1pv2_gsc`). |
 | **`cam_dt_ms`** | Camera capture-to-timestamp offset in milliseconds (negative means exposure occurred before driver timestamp; `-22.0 ms` on the Jetson Orin NX + IMX477 pipeline). |

@@ -2896,8 +2896,8 @@ def _pnp8_refine_regime1(outer_corners, img_bgr, bbox_xyxy,
     """Joint 8-corner pose refinement for a fully-visible (unclipped) gate whose
     inner opening is also cleanly segmentable.
 
-    Reimplements the competitor pattern (outer + inner corners into one
-    solvePnP, ayushc121/AndurilGP survey) as a REFINEMENT of the baseline
+    Joint outer + inner corner PnP (all 8 corners in one OpenCV solvePnP;
+    see docs/references.md) as a REFINEMENT of the baseline
     outer-square pose: the IPPE_SQUARE fit on the 4 outer corners seeds
     cv2.SOLVEPNP_ITERATIVE (useExtrinsicGuess) over all 8 concentric corners.
     The redundant, differently-sized inner square adds a depth/scale constraint
@@ -4147,7 +4147,7 @@ DET_P8 = params.get('DET_P8') or params.get('DET_POSE8')
 # (binding): DET8 must be a faithful upgrade grounded in the SAME literature the
 # detector's pose path is already built on -- Collins & Bartoli 2014,
 # "Infinitesimal Plane-based Pose Estimation" (IJCV 109:252-286, DOI
-# 10.1007/s11263-014-0725-5; PDF at repo root Collins_Bartoli_2014_IPPE.pdf).
+# 10.1007/s11263-014-0725-5; full citation in docs/references.md).
 # The unclipped pose path is cv2.SOLVEPNP_IPPE_SQUARE -- the 4-point square
 # specialisation of IPPE. The correct generalisation to a VISIBLE SUBSET of the
 # 8 coplanar model corners is cv2.SOLVEPNP_IPPE, the GENERAL planar variant from

@@ -23,7 +23,7 @@ Sulimo supports five detector modes selected by a single switch (`detector_mode:
 ## How Main Detectors and GSC Work Together
 
 1. **Main detector (`ml`, `v3`, or `v1pv2`):** Finds full or nearly full racing gates across the image and estimates 3D relative position (range + bearing) via PnP on the four inner gate corners.
-2. **Gate Segment Classifier (`gsc`):** A lightweight INT8 neural network that activates when the drone is close to a gate and only part of the frame (one or two edges/corners) remains inside the camera's field of view. Its partial sightings keep the ESKF locked through tight gates and sharp turns where full-gate detectors go blind.
+2. **GSC, the out-of-frame gate net (`gsc`, dense gate-surface coordinates):** A lightweight INT8 neural network that activates when the drone is close to a gate and only part of the frame (one or two edges/corners) remains inside the camera's field of view. Its partial sightings keep the ESKF locked through tight gates and sharp turns where full-gate detectors go blind.
 
 GSC can be paired with any main detector (`ml_gsc`, `v3_gsc`, `v1pv2_gsc`), or omitted (`ml`, `v3`).
 

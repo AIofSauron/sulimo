@@ -175,6 +175,7 @@ nav:
   - Reference & Testing:
       - reference/index.md
       - Glossary & Notation: glossary.md
+      - References (Detector Stack): references.md
       - ROS 2 Nodes & Topics: reference/nodes.md
       - Testing & Replay:
           - testing/running-tests.md

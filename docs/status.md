@@ -11,7 +11,7 @@ Sulimo is the cleaned public release of Team **AIofSauron**'s autonomous drone r
 | Subsystem | Default Runtime | Notes |
 |---|---|---|
 | **Flight Graph** | ROS 2 Humble C++17 (`ros2_ws/`) | Single-host intra-process graph (`fc_link`, `estimator`, `guidance`, `sequencer`, `ml_gsc` / `vision`, `logger`). |
-| **Perception** | `ml_gsc` (TensorRT 10.3 FP16 main net + INT8 GSC) | Concurrent main-net corner regression + out-of-frame Gate Segment Classifier at 30 Hz on Jetson Orin NX; CPU classical `v3` available for GPU-less simulation. |
+| **Perception** | `ml_gsc` (TensorRT 10.3 FP16 main net + INT8 GSC) | Concurrent main-net corner regression + out-of-frame gate-surface-coordinate net at 30 Hz on Jetson Orin NX; CPU classical `v3` available for GPU-less simulation. |
 | **State Estimation** | 15-state ESKF + view-correlated `MapFusion` | 200 Hz IMU propagation, partial gate-edge updates, Schmidt consider directions, and 0.22 s out-of-sequence measurement (OOSM) rewind replay. |
 | **Control** | SE(3) + tilt-prioritized SO(3) in Betaflight RATE | Tracks time-parameterized min-snap CSV tables over 200 Hz MSP `SET_RAW_RC` with voltage-scaled throttle mapping and hardware failsafe leveling. |
 | **Course Mapping** | Hand-carried Gate SLAM (`tools/slam/`) | Surveyed or walked monocular course reconstruction with SHA-256-verified `course_map.json`, `knots.json`, and `tilt_tables.json`. |

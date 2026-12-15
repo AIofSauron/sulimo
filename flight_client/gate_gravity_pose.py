@@ -11,8 +11,8 @@ WHY THREE CORNERS ARE ENOUGH HERE. A race gate stands on its stand: its plane is
 unknowns (the heading about the vertical and the three translations), not six, once the camera's attitude gives the
 vertical. Each corner gives two equations, so two corners fix the pose up to a two-fold ambiguity and three leave TWO
 redundant equations, a residual to judge the fit by (the minimal solvers of Kukelova, Bujnak, Pajdla, "Closed-form
-solutions to the minimal absolute pose problems with known vertical direction", ACCV 2010; Sweeney et al., "Solving for
-relative pose with a partially known rotation is a quadratic eigenvalue problem", 3DV 2014; the same constraint is
+solutions to the minimal absolute pose problems with known vertical direction", ACCV 2010; Sweeney, Flynn, Nuernberger, Turk, Hollerer, "Efficient
+computation of absolute pose for gravity-aware augmented reality", ISMAR 2015; the same constraint is
 what a gravity-aligned PnP in visual-inertial odometry uses). It needs the frame's `gate_upright.Upright`
 (--gate-upright level); with none the arm does nothing.
 

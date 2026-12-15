@@ -170,7 +170,7 @@ def implied_pose(pos_body, normal_body, gate, side, roll, pitch, yaw_filter=None
     The returned yaw is always the one the gate normal implies: that is what the
     caller tests the side against. `yaw_filter` changes only which yaw BUILDS THE
     POSITION -- "de-rotation", the filter's attitude with the PnP's relative
-    translation (References/2601.15222v1.pdf, MonoRace, Fig. 7b).
+    translation (MonoRace, arXiv:2601.15222, Fig. 7b).
 
     **Measured on run 0045 (2026-09-17) and it is WORSE here: leave it off.**
     Lost 54 -> 107 s, frames with a fix 41 -> 22 %, terminal sigma 36 m -> 1.2 km.
@@ -1619,7 +1619,7 @@ class MapFusion:
                 # feeds the ESKF's vertical channel directly, and the vertical channel is
                 # what aborted three of the seven takeoffs. board_vs_checkout.md 2.3, H3.
                 #
-                # De-rotation on the MAIN path (MonoRace Fig. 7b, 2512.20475 VI.C.3):
+                # De-rotation on the MAIN path (MonoRace Fig. 7b, 2512.20475 Sec. IV.C.2):
                 # a single gate's PnP attitude is unusable past ~5 m, so past
                 # `normal_max_range_m` the normal is not fused as attitude at all --
                 # the filter's own is better, and the normal has already done its

@@ -5,7 +5,7 @@
     The 60 fps budgets below are the study's, not a requirement.
 
 **Why.** At 60 fps on the Orin NX at 25 W the frame budget is 16.7 ms of GPU (`perception-60fps-25w.md`).
-- Today's main net (RTMO-s-like, top-K 64, FP16) is predicted at about 23.8 ms pessimistic on its own.
+- Today's main net (RTMO-t, top-K 64, FP16) is predicted at about 23.8 ms pessimistic on its own.
 - With GSC at 30 Hz and the solver after lever 3, the main net would have to come down to about 8 ms pessimistic for ml_gsc to fit.
   That is roughly a 3x cut.
 
@@ -38,7 +38,7 @@
   - RTMO (Lu et al., CVPR 2024, arXiv 2312.07526) adds the Dynamic Coordinate Classifier (1-D bins per coordinate on the top
     anchors) because plain regression was less accurate. That accuracy is what our PnP needs, so a regression head has to prove
     its corner error on our data, not on COCO.
-  - SimCC / RTMPose (Li et al., ECCV 2022) show the 1-D classification can live inside a small dense head.
+  - SimCC (Li et al., ECCV 2022) / RTMPose (Jiang et al., 2023) show the 1-D classification can live inside a small dense head.
 - **The encoder.** RT-DETR (Zhao et al., CVPR 2024) put one attention layer (AIFI) on the coarsest map only, as cheap; on our small
   maps its LayerNorm / reshape kernels are part of the 24 % "other".
 - **Gate racing.**
