@@ -10,7 +10,7 @@ of blur-fragile corner pixels. What is still available in those frames is a
 LOT of red-mask EDGE pixels along whatever gate members are visible.
 
 This module implements the classical fiducial-refinement idea the AIRR-winning
-pipeline (De Wagter et al. 2021, sec 3.2) and modern marker trackers use, adapted
+pipeline (De Wagter et al. 2022, sec 3.2; docs/references.md) and modern marker trackers use, adapted
 to the assets this sim uniquely gives us:
 
   * an EXACTLY-known wireframe model  -> the two concentric squares (2.72 m outer

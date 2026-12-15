@@ -4,6 +4,8 @@
 // visibilities and the 192-d pose vector; net_decode.cpp's rtmo_dcc_cpu decoder keeps the instances exactly as rtmo_head does
 // (score cut, stable sort, greedy NMS on the boxes, the cap), then this turns each survivor's pose vector into its 8 corners.
 //
+// Adapted from MMPose's rtmo_head.py (Apache-2.0, OpenMMLab; THIRD_PARTY_NOTICES.md). RTMO: arXiv:2312.07526.
+//
 // Per instance, the deploy-switched DCC.forward_test of mmpose's rtmo_head.py, same weights:
 //   kpt     pose_to_kpts (Linear P -> K*C with the BN folded in), reshaped K x C (K 8 keypoints, C 128)
 //   GAU     x / max(|x| * ln_scale, eps) * g; uv = act(x Wuv^T); u, v, base = split(e, e, s); q = base * gamma_q + beta_q,

@@ -59,7 +59,7 @@ flowchart LR
 ### Core Capabilities
 
 - **ROS 2 Humble C++ Flight Graph (`ros2_ws/src/aigp_nodes/`, `native/`):** Deterministic, bundle-configured C++ nodes (`estimator_node`, `guidance_node`, `sequencer_node`, `fc_link_node`, `ml_gsc_node` / `vision_node`, `logger_node`) communicating over localhost-only Fast DDS shared memory + loopback on the drone.
-- **Perception (`ml_gsc` & `v3`):** Combined TensorRT FP16 main gate-corner network + INT8 QAT out-of-frame Gate Segment Classifier (GSC) running at 30+ fps on Jetson Orin NX (25 W), plus a zero-GPU classical C++ detector (`v3`) for CPU-only simulation and testing.
+- **Perception (`ml_gsc` & `v3`):** Combined TensorRT FP16 main gate-corner network + INT8 QAT out-of-frame gate-surface-coordinate net (GSC) running at 30+ fps on Jetson Orin NX (25 W), plus a zero-GPU classical C++ detector (`v3`) for CPU-only simulation and testing.
 - **State Estimation (`native/eskf/`):** 15-state Error-State Kalman Filter fusing high-rate IMU telemetry with view-correlated gate-map measurements and partial close-range GSC updates.
 - **Trajectory Generation & Control (`native/control/`, `tools/traj/`):** Minimum-snap trajectory generator with camera-tilt-aware heading planning (`make_tilt_tables.py`) and SE(3) + tilt-prioritized SO(3) geometric rate control into Betaflight `RATE` mode via MSP override.
 - **Gate SLAM (`tools/slam/`, `tools/course/`):** Carry-by-hand course mapping pipeline that builds a verified `courses/<name>/` package (`course.json`, `course_map.json`, `knots.json`, and SHA-256-locked trajectory tables).
@@ -156,7 +156,7 @@ Exactly two ONNX models are used—one per perception role. Both ONNX weights an
 | Role (detector modes) | File | Recommended since | What it is | sha256 | Source (in `ml_detector_models/`) | Installed at |
 |---|---|---|---|---|---|---|
 | ML main net (`ml_gsc`, `ml`) | `sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx` (+ `.onnx.json`, `.onnx.dcc`) | 2026-11-23 | L0-rewritten top-64 RTMO gate-corner detector with CPU DCC decode (`rtmo_dcc_cpu`): ~33% faster than full GPU decode with identical accuracy | `80f0ac0cf918` | `ml_main_net/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx` | `models/learned/sim90_exposure_wide_epoch_1_head_only.l0.top64.dcccpu.onnx` |
-| GSC (`ml_gsc`, `v3_gsc`, `v1pv2_gsc`) | `gsc_e2l_640x384.qb_int8.onnx` (+ `.onnx.json`) | 2026-12-08 (g04) | E2-L INT8 QAT out-of-frame Gate Segment Classifier with venue head calibration (`g04`). Rebuild the TensorRT engine after updating ONNX weights | `0768637d87a1` | `gsc/gsc_e2l_640x384.qb_int8.onnx` | `models/learned/gsc_e2l_640x384.qb_int8.onnx` |
+| GSC (`ml_gsc`, `v3_gsc`, `v1pv2_gsc`) | `gsc_e2l_640x384.qb_int8.onnx` (+ `.onnx.json`) | 2026-12-08 (g04) | E2-L INT8 QAT out-of-frame gate-surface-coordinate net with venue head calibration (`g04`). Rebuild the TensorRT engine after updating ONNX weights | `0768637d87a1` | `gsc/gsc_e2l_640x384.qb_int8.onnx` | `models/learned/gsc_e2l_640x384.qb_int8.onnx` |
 
 **Install and verify:**
 
@@ -235,6 +235,12 @@ mkdocs build     # strict static build into site/
 
 ---
 
+## Acknowledgements
+
+Sulimo's gate detectors build on RTMO and MMPose (OpenMMLab) for the main net, pretrained OpenMMLab RTMO-t and YOLOX-tiny weights, the dense-correspondence pose literature for the GSC, IPPE (Collins & Bartoli) and OpenCV for gate pose, and two KAIST drone-racing papers for the labelling recipe. Details are in [docs/references.md](docs/references.md); licenses for adapted code and weights are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
 ## How to Cite
 
 If you use Sulimo in your research, coursework, or autonomous drone racing projects, please cite it using the BibTeX below (or GitHub's **"Cite this repository"** button via [CITATION.cff](CITATION.cff)):
@@ -257,7 +263,8 @@ If you use Sulimo in your research, coursework, or autonomous drone racing proje
 - **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **Safety & Security:** See [SECURITY.md](SECURITY.md).
 - **Citation:** See [CITATION.cff](CITATION.cff).
-- **License:** Sulimo is released under the **PolyForm Noncommercial License 1.0.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)). Third-party vendored libraries (`Eigen 3.4.0`, `pybind11 2.13.6`) are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **License:** Sulimo is released under the **PolyForm Noncommercial License 1.0.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)). Third-party vendored libraries (`Eigen 3.4.0`, `pybind11 2.13.6`), adapted MMPose code and pretrained model weights are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **References:** See [docs/references.md](docs/references.md).
 - **Changelog:** See [CHANGELOG.md](CHANGELOG.md).
 
 Required Notice: Copyright (c) 2026 The Sulimo Authors (https://github.com/AIofSauron/sulimo)

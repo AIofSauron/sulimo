@@ -2,6 +2,8 @@
 // (rtmo_head, yolo_head), line for line, so the board's C++ and the laptop's Python agree on every
 // kept instance given the same raw outputs (flight_client/test_gate_net_native.py holds them to it).
 //
+// rtmo_head decode: follows MMPose's RTMOHead (Apache-2.0; THIRD_PARTY_NOTICES.md).
+//
 //   keep    score > tau, compared in float32 (numpy compares a float32 array to the float32 of tau)
 //   order   descending score, stable (ties keep prior order: np.argsort(-s, kind="stable"))
 //   NMS     greedy, IoU on xyxy in double with no +1, inter / max(A + B - inter, 1e-12), suppress IoU > thr

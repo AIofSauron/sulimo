@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Structured GitHub issue forms (`.github/ISSUE_TEMPLATE/`) and pull request template (`.github/PULL_REQUEST_TEMPLATE.md`).
 - `requirements.txt` and `requirements-docs.txt` to keep local installs, documentation builds, and CI dependencies aligned.
 - `CHANGELOG.md` for in-repository release tracking.
+- `docs/references.md`: citations for the gate detector stack (papers followed, adapted code, pretrained weights); README Acknowledgements section; `references` in `CITATION.cff`; MMPose (adapted code) and pretrained weights in `THIRD_PARTY_NOTICES.md`; source comments in the detector code.
 
 ### Changed
 - Aligned ROS 2 package manifests (`aigp_core`, `aigp_msgs`, `aigp_nodes`) to version `1.0.0`, license `PolyForm-Noncommercial-1.0.0`, Team AI of Sauron organization maintainer metadata, and repository URLs.

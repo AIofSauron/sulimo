@@ -1,6 +1,7 @@
 // gate_prior's chamfer refinement (DET_PRIOR): pose_from_corners, mask_edge_distance_transform,
 // chamfer_refine_translation (_lm_stage, _project_rotated, _sample_dt, _robust_cost),
 // chamfer_accept, opencv_pose_to_body, refine_detection_pose.
+// Idea after De Wagter et al. 2022 (docs/references.md).
 #include <algorithm>
 #include <cmath>
 #include <atomic>

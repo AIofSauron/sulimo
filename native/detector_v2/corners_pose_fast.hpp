@@ -5,6 +5,8 @@
 // frame would pay 3-6 CPU waits on the GPU (~0.1 ms each on the Orin) for work this file does in ~11 us a solve on the CPU
 // (OpenCV: ~220-370 us).
 //
+// Transcribed from OpenCV's ippe.cpp (BSD-3-Clause, Copyright 2017 Toby Collins) and CvLevMarq; see THIRD_PARTY_NOTICES.md.
+//
 // pose::solve_square: the IPPE_SQUARE twins, their polish and their _make_solution, and the DLT-seeded rescue, in
 // fixed-size doubles with no cv::Mat and no heap allocation but the result vector. pose::leave_one_out / solve_points: the
 // seeded ITERATIVE and every polish pass (SQPNP and the from-scratch ITERATIVE stay OpenCV's calls, corners_pose.cpp).

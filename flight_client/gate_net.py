@@ -23,6 +23,8 @@
          DET_NET_GAP_FILL_V2 (gap only, off by default): V1pV2's ranged v2 rows also fill a blob the net saw unranged
       -> map_fusion / ESKF, unchanged.
 
+Model: RTMO-t (arXiv:2312.07526), fine-tuned from OpenMMLab's body7 checkpoint with MMPose. Sources: docs/references.md.
+
 Nothing downstream of the corners is re-implemented here: the net's GateCorners go through the code
 that publishes v2's. What this module adds is the model, its decode, the corner -> GateCorners
 step, the fallback decision and the `netdet` record (one per frame, start_sequence's topic).

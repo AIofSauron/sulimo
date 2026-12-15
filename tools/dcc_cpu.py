@@ -12,6 +12,8 @@ Offline tooling, used by export_head_size.py --dcc-cpu:
   topk_rows(in, out, K)  that graph -> its K best-scoring rows (TopK of the scores, the indices sorted ascending, each output gathered:
                        topk_head.py's index nodes, so the rows and their order are the top-K graph's), plus anchor_idx (1, K) float32
 
+Adapted from MMPose's rtmo_head.py (Apache-2.0, OpenMMLab; THIRD_PARTY_NOTICES.md). RTMO: arXiv:2312.07526.
+
 Why the top-K form and not all 1200 rows: the decode's input (scores, boxes, the anchors and their order) is then the deployed
 top-K graph's, built by the same TopK / sort nodes, so the instance selection is unchanged by construction; and the engine copies
 K x 205 floats to the host instead of 1200 x 205.
